@@ -114,6 +114,9 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
+# Amplify Gen 3 build output
+/.amplify/
+
 # macOS metadata
 .DS_Store
 
