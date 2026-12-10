@@ -21,3 +21,9 @@
 - Stage 3: public GitHub repo created by the Kiro agent (Apache-2.0, Node .gitignore); build evidence screenshots kept local-only until reviewed.
 
 Evidence (local, docs/build-evidence/): 01-amplify-skill-installed, 02-kiro-confirms-amplify-skill, 03-kiro-creates-repo.
+
+## 10 Dec 2026 — Stage 5
+
+- $10/month budget alert created inside the competition account (management-account route was blocked by a billing-view access error).
+
+- Uptime check: GitHub Actions every 15 min (curl only, no third-party actions, read-only permissions), URL held in a repo variable so production is a one-line change later. First run passed.
