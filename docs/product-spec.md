@@ -1,0 +1,108 @@
+# Nineties Auto Care — Product Spec (competition build)
+
+*Built for the AWS "Amplify Your Ideas" competition · Category: Commercial Potential · All people and data in this project are fictional.*
+
+## 1. The problem and who it's for
+**Nineties Auto Care helps a Lagos workshop bring customers back on time — and catch the ones about to leave.**
+
+- **Tunde** (fictional) is a service adviser at a long-established workshop in Lagos. Services are tracked in a paper book, so reminders depend on memory, and he only notices a customer has gone elsewhere when they stop coming.
+- **Bola** (fictional) lives in Ogun State and drives into Lagos for work every day. Her car reaches its service mileage weeks before a date-based reminder would fire.
+
+**Market:** Greater Lagos — Lagos and nearby Ogun towns — where long daily drives make mileage-based reminders essential. Built in Lagos, designed for any Nigerian workshop.
+
+## 2. How it works: a closed loop
+**Remind → Reply → AI understands → Action → Customer returns (or not) → System learns → Remind…**
+
+## 3. Features in this build
+| # | Feature | What it does |
+|---|---|---|
+| F1 | Sign-in, roles, workshop separation | Staff sign in; roles (owner, manager, service adviser, mechanic) control what each person sees; each workshop's data is separated inside the database with row-level security, so many workshops can share the app safely. |
+| F2 | Customer & vehicle records + CSV import | Add, edit and search customers, vehicles and service records; import a spreadsheet; phone numbers and plates are tidied automatically; possible duplicates (same phone, plate or VIN) are shown for staff to decide — never merged automatically. |
+| F3 | Daily reminder engine | Every morning (07:00 Lagos time) a scheduled job finds vehicles due by **date** or by **estimated mileage**, at 30, 14, 7 and 0 days before; never sends a duplicate; skips anyone without consent or who opted out. |
+| F4 | Dashboard, one-tap WhatsApp and AI reply sorting | Lists due soon, overdue, contacted, booked and lost-to-follow-up; each reminder opens WhatsApp with a ready-written message; the customer's reply comes back in via **Share** (Android) or paste; AI sorts it into book / reschedule / unhappy / stop / other and picks out any mileage mentioned; a person always confirms; unhappy customers are flagged for a call-back. |
+| F5 | QR service passport | A public page per vehicle showing its verified service history (dates and service types only), reachable by a QR sticker — useful when the car is sold. No owner details are shown. |
+| S1 | Works during network drops *(stretch goal)* | Today's list opens with no signal; logged replies sync later. |
+
+**Not in this build (roadmap):** fully automatic WhatsApp messaging (WhatsApp Business API), SMS/email/voice, online payments, photo uploads, Excel import. The data model leaves room for each.
+
+**Why click-to-chat WhatsApp:** it works today with no approvals or fees, on the WhatsApp every Lagos customer already uses. Fully automatic messaging is the next roadmap step.
+
+## 4. Architecture
+```
+Staff phone/laptop (browser, mobile-first, installable on Android)
+        │
+        ▼
+AWS Amplify (new Amplify, free Basic plan, eu-west-1)
+ ├─ Hosting: React single-page app
+ ├─ Small server API (/api/*) — only for the AI call
+ │     └─ Amazon Bedrock (Amazon Nova) via Amplify's Bedrock integration, permission for one model only
+ └─ Backend: PostgreSQL + sign-in + Data API, row-level security on every table
+        ▲
+        │ server-side only
+AWS Lambda "daily-reminders" ◄── Amazon EventBridge Scheduler (daily, 07:00 Africa/Lagos)
+        (defined as infrastructure as code with AWS SAM)
+```
+New Amplify has no built-in scheduled jobs, so the daily job runs as a Lambda function triggered by EventBridge Scheduler.
+
+## 5. Data model
+Every business table includes `workshop_id` and is protected by row-level security.
+
+| Table | Key fields |
+|---|---|
+| `workshops` | id, name, city, whatsapp_number, default_km_per_day (starts at 30), created_at |
+| `workshop_members` | workshop_id, user_id, role (`owner` / `manager` / `service_adviser` / `mechanic`) |
+| `customers` | id, workshop_id, full_name, phone_e164, whatsapp_e164, email, address, customer_type, preferred_channel, notes, created_at |
+| `consents` | id, customer_id, channel, purpose (`service_reminders` / `marketing`), status (`given` / `withdrawn`), captured_at, captured_by, source |
+| `vehicles` | id, workshop_id, customer_id, make, model, year, vehicle_use (`private` / `ride_hailing` / `fleet` / `commercial`), plate_normalised, vin, fuel_type, current_mileage, mileage_updated_at, km_per_day, km_per_day_source (`own_history` / `workshop_average` / `default`), notes |
+| `odometer_readings` | id, workshop_id, vehicle_id, reading_km, read_at, source (`service_visit` / `customer_reply` / `staff`), confirmed_by, estimate_at_time, error_pct |
+| `service_records` | id, workshop_id, vehicle_id, last_service_date, service_interval_days, last_service_mileage, mileage_interval, next_due_date, next_due_mileage, service_type, parts_used, labour_cost, total_cost, technician, status, notes, invoice_reference, photos, warranty_period_days |
+| `reminders` | id, workshop_id, vehicle_id, service_record_id, trigger (`date` / `mileage`), lead_days (30/14/7/0), due_on, status (`queued` / `sent` / `delivered` / `failed` / `replied` / `booked` / `opted_out`), channel, sent_at, outcome (`returned` / `not_returned` / `pending`); unique (service_record_id, lead_days) |
+| `customer_replies` | id, reminder_id, reply_text, capture_method (`share` / `paste`), ai_category, ai_confidence, ai_reason, ai_extracted_mileage, needs_callback, reviewed_by, reviewed_at |
+| `vehicle_passports` | vehicle_id, public_token (random), active |
+| `audit_log` | id, workshop_id, actor, action, entity, entity_id, at |
+
+- `next_due_date = last_service_date + service_interval_days`; `next_due_mileage = last_service_mileage + mileage_interval`.
+- When a new service record is saved, the latest open reminder for that vehicle becomes `outcome = returned`; no visit 30 days after due → `not_returned`. The dashboard shows the return rate.
+- The public passport is served by a database function readable by anonymous users via the token; it shows workshop name, make/model/year, a masked plate and service dates/types only.
+
+## 6. Reminder rules
+1. Daily at 07:00 Lagos time, for each active service record:
+   - **Date trigger:** days until `next_due_date` is 30, 14, 7 or 0 (or overdue).
+   - **Mileage trigger:** estimated mileage today = last known reading + `km_per_day` × days since that reading; trigger at the same lead points by estimated distance to `next_due_mileage`.
+2. Whichever comes first wins; never twice for the same record and lead point.
+3. Skip if there is no `given` consent for `service_reminders` or the customer opted out.
+4. New reminders are `queued` and shown as "Today's reminders"; staff tap **Send on WhatsApp** → `sent`. The message ends: *"Reply with your current mileage and we'll keep your reminders accurate."*
+5. Reply captured → AI suggests a category → staff confirm → status updates; unhappy sets `needs_callback`.
+6. No reply 7 days after the 0-day reminder → lost-to-follow-up list.
+
+### Self-correcting mileage
+- Every real reading (service visit, staff entry, or a mileage from a reply that staff confirmed) is stored with what the system had estimated and the % error.
+- Each vehicle's `km_per_day` is recalculated from its own readings (recent ones weighted more).
+- Vehicles with fewer than two readings use the workshop average for the same vehicle use (once 5+ vehicles of that use have history), otherwise the workshop default (30 km/day, adjustable).
+- Dashboard card: "Mileage estimates are now within X% of actual readings" (median error, last 30 days).
+
+### AI reply sorting
+- Output: one of `book | reschedule | unhappy | stop | other`, a confidence, a one-line reason, and any odometer figure mentioned (e.g. "48k" → 48,000).
+- Handles English, Nigerian Pidgin and mixed text. A person always confirms before anything changes.
+- Only the reply text is sent to the model — never names or phone numbers.
+- A test set of at least 30 fictional replies (English, Pidgin, mixed) with expected labels; accuracy reported in the README.
+
+## 7. CSV import
+Template columns: customer name, phone, WhatsApp, email, plate, VIN, make, model, year, vehicle use, last service date, last service mileage, service type, interval days, interval km, consent (Y/N).
+Validation: required fields; Nigerian phone normalisation (080… → +23480…); plates upper-case without spaces; dates DD/MM/YYYY. Possible duplicates (phone, then plate, then VIN) are shown for staff to merge or skip.
+
+## 8. Security and privacy
+- Row-level security on every table; deny by default.
+- Role-appropriate access: owners/managers see everything in their workshop; service advisers manage customers and reminders; mechanics see vehicles and records and can add mileage readings.
+- No secrets in code; the AI permission covers one model only; the Lambda has least privilege; an audit log records changes and consent updates.
+- Consent per customer and purpose; one-tap opt-out; no marketing messages; privacy notice page in the app.
+- Designed with the Nigeria Data Protection Act 2023 in mind.
+
+## 9. Build order
+1. Data foundation — tables, row-level security, roles, fictional demo data, isolation tests.
+2. Records and CSV import.
+3. Reminder engine with self-correcting mileage and outcomes (Lambda + EventBridge Scheduler, AWS SAM).
+4. Dashboard, WhatsApp links, Share/paste reply capture and AI.
+5. QR service passport.
+6. *(Stretch)* Offline list.
+7. Polish, tests and README.
