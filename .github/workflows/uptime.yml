@@ -1,0 +1,39 @@
+name: Uptime check
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uptime:
+    name: Check site is up
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check ${{ vars.APP_URL }}
+        run: |
+          STATUS=$(curl \
+            --silent \
+            --output /dev/null \
+            --write-out "%{http_code}" \
+            --max-time 20 \
+            --retry 3 \
+            --retry-delay 30 \
+            --retry-all-errors \
+            "${{ vars.APP_URL }}")
+          TIME=$(curl \
+            --silent \
+            --output /dev/null \
+            --write-out "%{time_total}" \
+            --max-time 20 \
+            "${{ vars.APP_URL }}")
+          echo "HTTP status : $STATUS"
+          echo "Response time: ${TIME}s"
+          if [ "$STATUS" != "200" ]; then
+            echo "❌ Expected HTTP 200, got $STATUS"
+            exit 1
+          fi
+          echo "✅ Site is up"
