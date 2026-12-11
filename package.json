@@ -1,0 +1,21 @@
+{
+  "name": "nineties-auto-care",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Nineties Auto Care: service reminders for a Lagos workshop",
+  "type": "module",
+  "scripts": {
+    "test": "tsx --test --test-concurrency=1 \"tests/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0"
+  },
+  "devDependencies": {
+    "@aws-sdk/credential-providers": "^3.1188.0",
+    "@types/node": "^26.6.12",
+    "fast-check": "^4.11.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,158 @@
+# Nineties Auto Care — Design System
+
+Every screen follows this file. If a screen needs something not covered here, ask before inventing it.
+
+## 1. Principles
+
+- **Concept: "Pit Wall".** The home screen is a ranked work queue, like a race timing tower: the most urgent car is at the top, each row has one plain-English reason and one clear action.
+
+- **Motorsport-inspired, never motorsport-branded.** Borrow the grammar (rank, delta, status colour, pit board), never the assets: no F1 or team logos, fonts, liveries, driver names or circuit shapes. Describe it as "motorsport-inspired", never "F1 for workshops".
+
+- **Plain language first.** Clear Nigerian English. Every racing term is a small eyebrow label; the plain-English label beside it is at least as large and always visible.
+
+- **Built for the workshop floor.** One hand, bright sunlight, a screen protector, a weak network. Big text, big targets, one obvious next action.
+
+- **Quiet by default, loud when it matters.** Overdue takes the top of the list in red; everything else stays calm.
+
+## 2. Vocabulary
+
+| Racing term (eyebrow) | Plain-English label (always shown) | Where |
+|---|---|---|
+| Pit Wall | Today's reminders | Home screen title |
+| Grid | All active vehicles | List header |
+| P1, P2, P3 | Priority 1, 2, 3 | Row rank |
+| Red flag | Overdue | Status chip, filter |
+| Box, box | Bring customer in now | Primary action on an overdue row |
+| Pit window | Due soon | Status chip, filter |
+| Out lap | Contacted | Status after sending |
+| In pit | Booked | Status after booking |
+| Retired | No response / lost | Collapsed filter |
+| Finish rate | Return rate | Workshop Health strip |
+| Strategy accuracy | Mileage estimate accuracy | Workshop Health strip |
+| Race control | Manager alerts | Top summary strip |
+| Formation lap | Getting started | Empty state, onboarding |
+| Pit board | Message preview | Send confirmation sheet |
+
+Never use: DRS, ERS, undercut, overcut, scrub, marbles, parc fermé, or any team name.
+
+## 3. Status → data mapping
+
+| Status | Colour token | Icon | Comes from |
+|---|---|---|---|
+| Overdue | --status-overdue | flag | due date or estimated mileage passed, not yet contacted |
+| Due now / due soon | --status-due | clock | reminder lead point 0 / 7–30 days |
+| Contacted | --status-contacted | paper plane | reminders.status = sent |
+| Booked | --status-booked | check | reminders.status = booked; show the day from reminders.booked_for (e.g. "Booked Thursday") |
+| Lost | --status-lost | dash | calculated: no reply 7 days after the 0-day reminder, or "Mark lost" (sets reminders.outcome = not_returned) |
+| Return rate | — | — | reminders.outcome |
+| Mileage accuracy | — | — | odometer_readings.error_pct (median, last 30 days) |
+
+Every status always shows icon + text label + position. Never colour alone.
+
+## 4. Design tokens
+
+```css
+:root {
+  --color-bg: #F3F1EB; --color-surface: #FFFFFF; --color-surface-alt: #E8E5DD;
+  --color-ink: #12161C; --color-muted: #4F5866;
+  --color-brand: #D71920; --color-on-brand: #FFFFFF;
+  --color-volt: #C6F000; --color-on-volt: #12161C;
+  --color-night-bg: #0B0E12; --color-night-surface: #151A21;
+  --color-night-ink: #F5F7FA; --color-night-muted: #A7B0BE;
+  --status-overdue: #C8102E; --status-due: #A34A00; --status-booked: #0B6E4F;
+  --status-contacted: #1D4ED8; --status-lost: #5B6472; --status-on: #FFFFFF;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, monospace;
+  --text-display: 2rem; --text-h1: 1.75rem; --text-h2: 1.375rem;
+  --text-body: 1rem; --text-small: 0.875rem; --text-micro: 0.75rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  --shadow-sheet: 0 -8px 24px rgb(18 22 28 / 0.16);
+  --border-hairline: 1px solid #D8D3C7; --border-night: 1px solid #2A313B;
+  --motion-tap: 120ms; --motion-enter: 180ms; --motion-count: 240ms; --motion-max: 300ms;
+  --ease-race: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-theme="night"] {
+  --color-bg: var(--color-night-bg); --color-surface: var(--color-night-surface);
+  --color-surface-alt: #1D242D; --color-ink: var(--color-night-ink);
+  --color-muted: var(--color-night-muted); --border-hairline: var(--border-night);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+```
+
+- **Themes:** Daylight is the default. A visible Daylight/Night toggle in the header; don't rely only on the system setting.
+
+- **Fonts** (all SIL Open Font License, self-hosted, only these weights): Barlow Condensed 700 (display and big numbers), Archivo 400/600 (UI and body), JetBrains Mono 500/700 (mileage, dates, deltas).
+
+- **Type rules:** body 16px minimum; critical labels 18px; never Barlow Condensed below 16px.
+
+- **Surfaces:** borders, not shadows, for cards. Shadow only on bottom sheets.
+
+## 5. Components
+
+- **Header (56px):** workshop name, date, Daylight/Night toggle, settings. A thin brand-red line under it is the only decoration.
+
+- **Race Control strip:** "N cars need action today" as the hero number, plus filter chips: All, Overdue, Due soon, Contacted, Booked, Lost.
+
+- **Reminder row (min 88px):** 4px status bar on the left, rank, customer name, vehicle and mileage, a plain-English reason, a signed delta ("−12 days", "+9 days"), and two 48px actions. Lead with customer and car, not the plate. Tap expands in place.
+
+- **Send button:** a plain text button, "Send on WhatsApp", with our own neutral chat-bubble icon. **Never the WhatsApp logo or anything that looks like it** (no green phone bubble). It opens a bottom sheet with the message preview and a "Send on WhatsApp" button that opens a click-to-chat (wa.me) link.
+
+- **Book action:** an outlined button that opens a date and time picker with 48px targets. Saves to reminders.booked_for and status = booked.
+
+- **Mark lost:** a button, with a second tap to confirm. No swipe gestures, no snooze.
+
+- **Workshop Health strip:** two labelled numbers with trend arrows, Return rate and Mileage estimate accuracy. Tap shows a one-line definition. No decorative gauges.
+
+- **Add vehicle:** a full-width bottom button, not a floating button.
+
+- **Offline:** an amber banner "Offline — showing last saved data". (A full offline queue is a later decision.)
+
+- **Icons:** 24px stroke icons, 2px stroke (Lucide, ISC licence). No brand logos of any kind.
+
+## 6. QR passport page (public)
+
+- **Feel:** a race-car spec sheet meets a stamped service book.
+
+- **Hero:** "Next service due", with date **or** mileage and an interval bar ("80% of interval").
+
+- **Vehicle spec:** make, model, year, fuel type and masked plate only.
+
+- **History:** completed services, newest first: date, mileage, plain-English service type, and a "Verified by [workshop]" stamp drawn in CSS/SVG. No technician name.
+
+- **"Contact workshop" button:** a click-to-chat link to the **workshop's** number only.
+
+- **Never shown:** owner name, phone, email, address, VIN, prices, technician, notes or internal codes.
+
+- **Footer:** "This passport shows verified workshop records only. No owner contact details or prices are published."
+
+- **Image:** a generic CSS/SVG vehicle silhouette, never a real car photo or brand shape. Under 100KB of critical assets.
+
+## 7. Motion
+
+- One entrance on first load: rows snap in 40ms apart, under 300ms in total.
+
+- Tap 120ms, row reorder 180ms, number count-up 240ms. Nothing loops.
+
+- Under reduced motion: instant changes, opacity fades only.
+
+## 8. Accessibility and performance
+
+- WCAG 2.1 AA contrast (4.5:1 text; every token pair above passes). 48×48px targets.
+
+- Visible focus ring: 3px --color-volt outline with a 2px dark offset.
+
+- Semantic HTML (main, nav, ul, button, a). Announce reorders and status changes with aria-live="polite".
+
+- Works at 200% text zoom without sideways scrolling.
+
+- Target first meaningful paint under 2.5s on throttled 3G. Inline critical CSS. No heavy component library, no WebGL, no video.
+
+## 9. Words to use
+
+"Today's reminders", "Send on WhatsApp", "Bring customer in now", "Booked", "No response", "Mark lost", "Add mileage reading", "Set up your workshop". Calm, respectful wording about customers ("needs a call", never "lost cause").

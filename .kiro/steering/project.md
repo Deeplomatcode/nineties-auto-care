@@ -29,6 +29,7 @@ A mobile-first web app that helps a Lagos workshop bring customers back for serv
 - Small, clear commits with descriptive messages. Push only after tests pass.
 
 ## Product and code style
+- All UI work must follow docs/design-system.md.
 - Mobile-first, simple screens a non-technical mechanic can use; large tap targets; clear Nigerian English labels.
 - Accessible: proper labels, contrast, keyboard focus.
 - Friendly, specific error messages ("We couldn't import row 12: the phone number is missing") — never raw stack traces.

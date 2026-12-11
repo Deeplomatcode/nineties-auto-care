@@ -122,3 +122,6 @@ vite.config.ts.timestamp-*
 
 # Build evidence (local only)
 docs/build-evidence/
+
+.secrets/
+/amplify.local.json
