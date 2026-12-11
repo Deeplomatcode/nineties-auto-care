@@ -156,3 +156,47 @@ Every status always shows icon + text label + position. Never colour alone.
 ## 9. Words to use
 
 "Today's reminders", "Send on WhatsApp", "Bring customer in now", "Booked", "No response", "Mark lost", "Add mileage reading", "Set up your workshop". Calm, respectful wording about customers ("needs a call", never "lost cause").
+
+## 10. Public landing page and demo
+
+- **Route:** `/`. Public, no sign-in, built for a judge or a workshop owner seeing the product for the first time.
+
+- **Problem line:** one sentence under the hero, stating the problem in plain Nigerian English (for example: "Workshops lose customers because nobody remembers to call them back on time."). No racing term here — the landing page opens in plain language before any vocabulary from Section 2 is introduced.
+
+- **Hero preview card:** beside the headline and problem line, a mini, non-interactive Pit Wall card: 4 sample rows, ranked P1–P4, each with its status colour bar (Section 3) and a plain-English reason, exactly like a real reminder row (Section 5) but smaller and inert — no tap targets, no live data, nothing it links to. It is the first thing a visitor sees of the actual product, before they read a single word of vocabulary.
+
+- **Six-step loop:** a numbered strip of the six steps from the product's closed loop (Remind → Reply → AI understands → Action → Customer returns (or not) → System learns), each step a short label and one line of plain-English explanation. No step is a racing term.
+
+- **Before/after table:** two columns, "Without Nineties Auto Care" and "With Nineties Auto Care", each row a plain-English contrast (for example: "Reminders depend on memory" vs. "Reminders go out automatically, by date or mileage"). Same card border style as the rest of the app (`--border-hairline`), not a marketing-site gradient. No tilt or other motion on these cards — the hero preview card (above) is the landing page's one motion moment, not this table.
+
+- **"Built on AWS" strip:** a plain text line, for example "Built on AWS Amplify, with Amazon Bedrock for AI reply sorting." **Text only, no AWS or partner logos**, consistent with Section 1's no-borrowed-assets rule.
+
+- **Buttons:** two primary actions, same button styling as the rest of the app (no gradients, no shadow beyond `--shadow-sheet` where a sheet opens):
+  - **"Try the live demo"** — opens the dashboard signed in as a demo account.
+  - **"Scan a sample passport"** — opens a sample QR passport page (Section 6) directly, no camera needed on desktop.
+
+- **Demo banner:** shown across every screen reached from "Try the live demo", including the sample passport: "Demo: fictional data, resets every night." A calm, neutral strip: `background: var(--color-ink); color: var(--color-bg);` — the two tokens swap together under `[data-theme="night"]`, so the banner stays dark-on-light in Daylight and light-on-dark in Night, always readable, never a fixed colour that could wash out in either theme. Never the amber of the offline banner in Section 5, so the two are never mistaken for each other: amber only ever means a connection problem, never means "this is a demo".
+
+- **Footer:** a "Privacy notice" link, a "Source code (GitHub)" link, and the line "Built in Lagos, designed for any Nigerian workshop. Made for the AWS Amplify Your Ideas Competition."
+
+- **Motion:** the only motion on the landing page is on the hero preview card, applied once on hover/focus, not looping: a slight 3D tilt that straightens out on interaction, as if the card is being picked up and squared to the viewer.
+  ```css
+  .landing-hero-card {
+    perspective: 800px;
+  }
+  .landing-hero-card__inner {
+    transition: transform var(--motion-enter) var(--ease-race);
+    transform: rotateY(-6deg) rotate(-1deg);
+  }
+  .landing-hero-card:hover .landing-hero-card__inner,
+  .landing-hero-card:focus-within .landing-hero-card__inner {
+    transform: rotateY(0deg) rotate(0deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .landing-hero-card__inner {
+      transform: none;
+      transition: none;
+    }
+  }
+  ```
+  This sits alongside, and is covered by, the global reduced-motion block in Section 4: under reduced motion the card sits flat from the start, with no tilt and no straightening transition.
