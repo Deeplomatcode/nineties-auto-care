@@ -7,7 +7,23 @@
   "deploy": {
     "install": "true",
     "build": "true",
-    "output_directory": "public"
+    "output_directory": "dist"
   },
-  "backend": {}
+  "backend": {
+    "auth": {
+      "appName": "Nineties Auto Care",
+      "emailAndPassword": {
+        "enabled": true
+      },
+      // CORS + redirect allow-list for origins Amplify does not host. Our Vite dev server is
+      // started by hand (`npm run dev`), not by `aws amplifygen3 local run`, so it is not one of
+      // the dev servers `local run` trusts automatically — it needs its own entry here.
+      // Preview and production need no entry: a deploy sends each environment's own Amplify-hosted
+      // domains (its `Visit:` URL, custom domains, recent preview URLs) to the backend automatically
+      // (backend-auth-config.md).
+      "trustedOrigins": [
+        "http://localhost:5173"
+      ]
+    }
+  }
 }

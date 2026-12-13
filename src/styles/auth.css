@@ -1,0 +1,41 @@
+/* Sign-in screen. Tokens only; mobile-first; 48px tap targets. */
+.auth { max-width: 28rem; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+/* Wider variant for list/record screens (customers, mechanic view), which need more horizontal
+ * room than a single sign-in form. */
+.auth-wide { max-width: 48rem; }
+.auth > p { margin: 0; }
+.auth-form { display: flex; flex-direction: column; gap: var(--space-4); }
+.auth-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.auth-field label { font-weight: 600; }
+.auth-field input {
+  min-height: 48px; padding: 0 var(--space-3);
+  font-family: var(--font-body); font-size: var(--text-body);
+  background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-md);
+}
+.auth-button { width: 100%; }
+.auth-button--primary { background: var(--color-brand); color: var(--color-on-brand); border-color: var(--color-brand); }
+.auth-button--primary:hover { background: var(--color-brand); filter: brightness(0.92); }
+.auth-button:disabled { opacity: 0.6; cursor: not-allowed; }
+.auth-error {
+  margin: 0; padding: var(--space-3); border-radius: var(--radius-md);
+  border: 2px solid var(--status-overdue); color: var(--color-ink); background: var(--color-surface);
+}
+.auth-note { color: var(--color-muted); }
+.auth-link { display: inline-flex; align-items: center; min-height: 48px; color: var(--color-ink); font-weight: 600; }
+.auth-note .auth-link { min-height: 0; }
+
+/* Account settings. Reuses the .auth-* form styles. */
+.auth-section { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-4); border-top: var(--border-hairline); }
+/* Section heading style per docs/design-system.md §4 (same recipe as .landing-h2 / .privacy-h2). */
+.auth-h2 { font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); margin: 0; }
+.auth-select {
+  min-height: 48px; padding: 0 var(--space-3);
+  font-family: var(--font-body); font-size: var(--text-body);
+  background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-md);
+}
+.auth-success {
+  margin: 0; padding: var(--space-3); border-radius: var(--radius-md);
+  border: 2px solid var(--color-brand); color: var(--color-ink); background: var(--color-surface);
+}

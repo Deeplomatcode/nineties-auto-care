@@ -1,0 +1,114 @@
+:root {
+  --color-bg: #F3F1EB; --color-surface: #FFFFFF; --color-surface-alt: #E8E5DD;
+  --color-ink: #12161C; --color-muted: #4F5866;
+  --color-brand: #D71920; --color-on-brand: #FFFFFF;
+  --color-volt: #C6F000; --color-on-volt: #12161C;
+  --color-night-bg: #0B0E12; --color-night-surface: #151A21;
+  --color-night-ink: #F5F7FA; --color-night-muted: #A7B0BE;
+  --status-overdue: #C8102E; --status-due: #A34A00; --status-booked: #0B6E4F;
+  --status-contacted: #1D4ED8; --status-lost: #5B6472; --status-on: #FFFFFF;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-data: "JetBrains Mono", ui-monospace, monospace;
+  --text-display: 2rem; --text-h1: 1.75rem; --text-h2: 1.375rem;
+  --text-body: 1rem; --text-small: 0.875rem; --text-micro: 0.75rem;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-pill: 999px;
+  --shadow-sheet: 0 -8px 24px rgb(18 22 28 / 0.16);
+  --border-hairline: 1px solid #D8D3C7; --border-night: 1px solid #2A313B;
+  --motion-tap: 120ms; --motion-enter: 180ms; --motion-count: 240ms; --motion-max: 300ms;
+  --ease-race: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-theme="night"] {
+  --color-bg: var(--color-night-bg); --color-surface: var(--color-night-surface);
+  --color-surface-alt: #1D242D; --color-ink: var(--color-night-ink);
+  --color-muted: var(--color-night-muted); --border-hairline: var(--border-night);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Base */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--color-bg); color: var(--color-ink);
+  font-family: var(--font-body); font-size: var(--text-body); line-height: 1.5;
+}
+h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--text-h1); margin: 0 0 var(--space-4); }
+
+/* Focus ring (design-system §8): 3px volt outline, 2px dark offset */
+:focus-visible {
+  outline: 3px solid var(--color-volt);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-on-volt);
+}
+
+/* Header (design-system §5): 56px, thin brand-red line is the only decoration */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  min-height: 56px; padding: 0 var(--space-4);
+  background: var(--color-surface); color: var(--color-ink);
+  border-bottom: 2px solid var(--color-brand);
+}
+.app-header__id { flex: 1 1 0; min-width: 0; }
+.app-header__name, .app-header__date { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-header__name { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
+.app-header__date { font-family: var(--font-data); font-weight: 500; font-size: var(--text-body); line-height: 1.2; color: var(--color-muted); }
+.app-header__actions { display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; }
+
+.app-tap {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-width: 48px; min-height: 48px; padding: 0 var(--space-3);
+  background: transparent; color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-md);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-body);
+  text-decoration: none; cursor: pointer;
+  transition: background-color var(--motion-tap) var(--ease-race);
+}
+.app-tap:hover { background: var(--color-surface-alt); }
+
+/* Second, thin row under the 56px header: signed-in navigation by role. Keeps the header itself
+ * exactly at 56px (design-system §5); this row is its own strip, shown only when signed in. */
+.app-nav {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface-alt); color: var(--color-ink);
+  border-bottom: var(--border-hairline);
+  overflow-x: auto;
+}
+.app-nav-link { border: none; min-height: 40px; }
+
+/* Small, quiet text link: staff-only, so it should not compete with the customer-facing header. */
+.app-staff-sign-in { padding: 0 var(--space-2); font-size: var(--text-small); color: var(--color-muted); }
+
+.app-main { padding: var(--space-4); max-width: 72rem; margin: 0 auto; }
+
+/* Due status badge: icon + text label + reason, never colour alone (design-system §3). */
+.due-status-badge { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; }
+.due-status-badge__label { color: inherit; }
+.due-status-badge__reason { color: var(--color-muted); font-weight: 500; font-size: var(--text-small); }
+
+/* Demo banner (design-system §10): shown on every screen reached through a Demo_Session, the
+ * sample passport included. The two tokens swap together under [data-theme="night"] (§4), so
+ * this stays dark-on-light in Daylight and light-on-dark in Night, and is never the offline
+ * banner's amber (§5): amber only ever means a connection problem. */
+.demo-banner {
+  margin: 0; padding: var(--space-2) var(--space-4); text-align: center;
+  font-weight: 600; font-size: var(--text-small);
+  background: var(--color-ink); color: var(--color-bg);
+}
+
+/* CSV import (Checkpoint G): preview table and its per-row status pills. Reuses the same
+ * surface/border tokens as every other card in the app; status colours borrow the existing
+ * reminder-workflow tokens (overdue=red for an error row, due=amber for a flagged duplicate,
+ * booked=green for ready), never a brand-new token for a one-screen need. */
+.import-table { width: 100%; border-collapse: collapse; margin: var(--space-4) 0; font-size: var(--text-small); }
+.import-table th, .import-table td { text-align: left; padding: var(--space-2); border-bottom: var(--border-hairline); vertical-align: top; }
+.import-status { display: inline-block; padding: 2px var(--space-2); border-radius: var(--radius-sm); font-weight: 600; }
+.import-status--error { color: var(--status-overdue); }
+.import-status--duplicate { color: var(--status-due); }
+.import-status--ok { color: var(--status-booked); }
+.import-status--note { color: var(--color-muted); font-weight: 500; }

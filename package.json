@@ -5,17 +5,34 @@
   "description": "Nineties Auto Care: service reminders for a Lagos workshop",
   "type": "module",
   "scripts": {
-    "test": "tsx --test --test-concurrency=1 \"tests/**/*.test.ts\""
+    "test": "tsx --test --test-concurrency=1 \"tests/**/*.test.ts\"",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/build-for-env.sh preview",
+    "build:production": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/build-for-env.sh production",
+    "check:no-localhost": "scripts/check-no-localhost.sh",
+    "deploy:preview": "npm run build:preview && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e preview",
+    "deploy:production": "npm run build:production && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e production"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
-    "@aws-amplifygen3/backend-client-js": "^1.0.0"
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@aws-sdk/credential-providers": "^3.1188.0",
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "fast-check": "^4.11.0",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
   }
 }

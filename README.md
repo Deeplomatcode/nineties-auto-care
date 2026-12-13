@@ -2,7 +2,153 @@
 
 [![Uptime](https://github.com/Deeplomatcode/nineties-auto-care/actions/workflows/uptime.yml/badge.svg)](https://github.com/Deeplomatcode/nineties-auto-care/actions/workflows/uptime.yml)
 
-A web application being built for the AWS **"Amplify Your Ideas"** competition.
+Built for the AWS **"Amplify Your Ideas"** competition · Category: Commercial Potential.
+*All people, phone numbers and vehicle records shown anywhere in this project are fictional.*
+
+**Customers don't leave. They forget.** A Lagos workshop's service adviser used to track visits
+in a paper book, so a reminder depended on memory — and a customer with a long commute could
+reach their service mileage early, with no reminder until it was already overdue. Nineties Auto
+Care gives the workshop one shared record of its customers, vehicles and services, so a
+reminder reaches the customer on whichever comes first, date or mileage, with a person
+confirming before anything changes — built on AWS Amplify, PostgreSQL and row-level security.
+
+**Live app:** https://preview-5n7d--nineties-auto-care.amplify.app
+*(Preview environment, deployed from Checkpoint I. Replaced with the production URL at final
+submission.)*
+
+## How it was built
+
+Built with [Kiro](https://kiro.dev), using the AWS Amplify skill from the AWS Agent Toolkit for
+every Amplify Gen 3 command. Spec-driven: each part of the build has its own written
+requirements, design and task list under `.kiro/specs/` —
+[`data-foundation`](.kiro/specs/data-foundation) (the database schema, roles and row-level
+security) and [`records-and-import`](.kiro/specs/records-and-import) (this spec: customer and
+vehicle records, CSV import) — worked through in checkpoints, each one built, tested and
+reviewed before the next began. The day-to-day account of what was built and why is in
+[`docs/build-diary.md`](docs/build-diary.md).
+
+## Try it in 2 minutes
+
+Click **"Try the live demo"** on the landing page. It signs you in instantly, with no sign-up and
+no credentials to type, into a dedicated **Demo Workshop** stocked with realistic fictional data.
+The demo account can only ever see and change the Demo Workshop's own data — every other
+workshop's rows are invisible to it, enforced by the same row-level security every real workshop
+relies on. (The demo is meant to reset to a clean slate every night; that scheduled reset is
+built in a later spec — see **Known gaps**, below.)
+
+Once you're in, in about two minutes you can:
+
+1. **See the landing page's hero card** — four ranked sample rows with status colours, the same
+   pattern the real in-app queue will use once the reminder engine (a later spec) is built.
+2. **Open Customers** and search by name, phone or plate.
+3. **Open a vehicle's service history** and see its due-status badge — *Overdue*, *Due soon* or
+   *OK*, computed from whichever of date or mileage comes first, never colour alone.
+4. **Import the sample CSV** (`docs/samples/sample-import.csv`) from the Import screen: watch it
+   flag a deliberate duplicate and a deliberate validation error, choose "Skip" or link an
+   existing record, and see the import summary.
+5. The **mechanic view** hides every customer name, phone number and cost, enforced by database
+   policy and proven by an exhaustive test, not a sample — see
+   [`tests/mechanic-view.test.ts`](tests/mechanic-view.test.ts).
+
+## Architecture
+
+- **AWS Amplify (Gen 3), Basic plan.** The React + Vite single-page app is built locally and
+  deployed with `amplifygen3 deploy --prebuilt`, so Amplify's own build service never runs and no
+  build minutes are spent on a deploy.
+- **PostgreSQL with row-level security (RLS) on every business table.** Every table carries a
+  `workshop_id`, and a policy denies by default — a table with no policy returns nothing, not
+  everything. One workshop's staff can never read or write another workshop's rows, regardless of
+  role.
+- **An atomic save for completed services.** Recording a service, its cost, and the mileage
+  reading taken at the visit used to be three separate writes; a `record_service(...)` Postgres
+  function now wraps all of them (plus moving the vehicle's own current-mileage figure forward,
+  never backward) in one transaction, so a partial failure can never leave an orphaned record.
+  The function runs with the caller's own permissions (`SECURITY INVOKER`), so it grants nothing
+  RLS does not already grant.
+- **Multi-workshop from day one.** The schema, the seed data, and the test suite all assume more
+  than one workshop exists side by side; isolation between them is proven by the test suite, not
+  just assumed.
+- **A small set of pure, dependency-free functions** (phone normalisation, plate normalisation,
+  CSV row validation, due-status calculation) carry every business rule that benefits from being
+  tested exhaustively and run identically in the browser and under the test suite.
+
+## Security model, in plain words
+
+- **Four roles per workshop:** `owner`, `manager`, `service_adviser`, `mechanic`. Role gates are
+  enforced by database policy, not only by what the screen shows — a mechanic's own client
+  cannot reach customer, consent or cost data even by calling the API directly.
+- **A mechanic sees vehicles and service history only.** No customer name, phone number, consent
+  status or cost figure is ever selected by any query the mechanic's screen issues, let alone
+  rendered — checked by an exhaustive, not sampled, test against every query that screen makes.
+- **Consent is append-only.** A consent decision is inserted, never updated or deleted; the
+  customer's current status is always read from the latest decision on record, so there is no
+  "silently edited" consent history.
+- **The demo account is contained, not just hidden.** While signed in as the demo user, the app
+  hides every account-settings control and the "set up a new workshop" entry point, regardless of
+  that account's real membership count — but this is a UI-level mitigation, not a backend
+  permission removed. See **Known gaps** below for what that does and doesn't cover.
+- **No real customer data anywhere** — not in code, not in tests, not in the demo. Every seeded
+  phone number is `+234 800 000 0xxx`, every email `@example.com`, every demo plate starts `DEM`.
+
+### Known gaps (honest, by design)
+
+- **The demo is a shared public account.** It will reset nightly (built in a later spec), so you
+  may see changes other visitors made.
+- A full analysis of this trade-off and its mitigations lives in the project's own design
+  documentation and build diary (`docs/build-diary.md`), not here.
+
+## Running it locally
+
+```bash
+npm install
+aws amplifygen3 local run  # boots the local Postgres + auth backend AND the Vite dev server together
+npm test                   # full test suite (see "Testing", below), in a separate terminal
+npm run build               # production build -> dist/
+```
+
+
+`local run` is the one command: it starts the local backend, applies any pending migration, then
+runs the frontend's own dev server in the foreground, because the backend only trusts the dev
+server that `local run` itself started. Running the backend and `npm run dev` apart is not
+supported.
+
+## Testing
+
+- **362 tests** as of this spec's close (Checkpoint G), run with `npm test`
+  (`tsx --test --test-concurrency=1`, deliberately not run in parallel — several tests touch the
+  same seeded rows). This count will grow with each later spec; look at the test runner's own
+  summary line for the current total rather than treating this number as fixed.
+- **Three layers:** pure-function property tests (phone/plate normalisation, CSV row validation,
+  due-status, the service-interval cap) run hundreds of generated cases per rule with
+  [fast-check](https://fast-check.dev/); example tests cover fixed, named scenarios (a specific
+  seeded vehicle's due status, a specific role's screen); integration tests run against a real
+  local Amplify Gen 3 backend as a real signed-up test user, and clean up every row and user they
+  create, pass or fail.
+- Role-boundary and row-level-security claims are backed by tests that attempt the forbidden
+  action and assert it is rejected — not only by a comment saying it would be.
+
+## Honest limits
+
+This is Spec 2 of a build done in order. Not yet built:
+
+- The **daily reminder engine** (date- or mileage-triggered, self-correcting mileage estimates).
+- **One-tap WhatsApp and AI reply sorting.**
+- The **public QR service passport** page (the landing page's link to it is a "coming soon"
+  placeholder today).
+- Working offline (a stated stretch goal, not committed).
+
+All data in this build — the demo workshop included — is fictional. No real workshop, customer,
+or phone number has ever been entered into this project.
+
+## Built in Lagos, designed for any workshop
+
+The product is built first for a Lagos workshop's own day-to-day Nigerian English, phone numbers
+and WhatsApp habits — but nothing about a specific country is hard-coded into the rules
+themselves. A workshop's country is its own setting (`workshops.country_code`, defaulting to
+Nigeria), and phone normalisation reads that setting from a small per-country table
+(`COUNTRY_RULES` in `src/lib/normalisePhone.ts`) rather than assuming a `+234` prefix anywhere in
+the logic. Adding a new country today is one more table entry, not a new code path. The same
+principle will extend to messaging and data-residency rules as later specs build them.
 
 ## License
 

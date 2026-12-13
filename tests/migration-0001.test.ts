@@ -95,6 +95,7 @@ describe('migration 0001: catalog', () => {
     assert.deepEqual(updatable, [
       'workshop_members.role',
       'workshops.city',
+      'workshops.country_code', // added by the Spec 2 country-code migration
       'workshops.default_km_per_day',
       'workshops.name',
       'workshops.whatsapp_number',

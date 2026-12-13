@@ -78,7 +78,7 @@ Every business table includes `workshop_id` and is protected by row-level securi
 ### Self-correcting mileage
 - Every real reading (service visit, staff entry, or a mileage from a reply that staff confirmed) is stored with what the system had estimated and the % error.
 - Each vehicle's `km_per_day` is recalculated from its own readings (recent ones weighted more).
-- Vehicles with fewer than two readings use the workshop average for the same vehicle use (once 5+ vehicles of that use have history), otherwise the workshop default (30 km/day, adjustable).
+- Vehicles with fewer than two readings use the workshop average for the same vehicle use (once 5+ vehicles of that use have history), otherwise a default by vehicle use (decision D23; see §10).
 - Dashboard card: "Mileage estimates are now within X% of actual readings" (median error, last 30 days).
 
 ### AI reply sorting
@@ -106,3 +106,34 @@ Validation: required fields; Nigerian phone normalisation (080… → +23480…)
 5. QR service passport.
 6. *(Stretch)* Offline list.
 7. Polish, tests and README.
+## 10. Key decisions
+
+Short, public-safe record of decisions later specs need to find without re-deriving them. No costs or other commercially sensitive figures here — see the project's own decision log for those.
+
+### D23 — Default km/day by vehicle use (approved 11 Dec)
+
+A vehicle's estimated daily mileage (`vehicles.km_per_day`) comes from a three-tier fallback:
+
+1. The vehicle's own odometer history, once it has enough readings.
+2. The workshop's own average for vehicles of the same `vehicle_use`, once 5+ such vehicles have history.
+3. A default by vehicle use (this decision), used only when neither of the above applies yet.
+
+The tier-3 defaults, by `vehicles.vehicle_use`:
+
+| Vehicle use | Default km/day |
+|---|---|
+| Private (`private`) | 12 |
+| Ride-hailing / taxi (`ride_hailing`) | 30 |
+| Commercial — delivery, business (`commercial`) | 30 |
+| Company / fleet (`fleet`) | 90 |
+
+These replace the single workshop-wide default that an earlier build kept as a `workshops.default_km_per_day` column. That column still exists in the database (unused by this fallback) as a possible future per-workshop override, not removed, and not written to by the app. The constants themselves live in code (`src/lib/kmPerDay.ts`), read by the reminder engine that computes `km_per_day` — not by this build, which only writes odometer readings.
+
+### Phone normalisation rule (confirmed with D23)
+
+`normalisePhone` (`src/lib/normalisePhone.ts`) reads a locally- or internationally-formatted phone number and returns E.164 (`^\+[1-9]\d{7,14}$`) or a typed error:
+
+- A leading `+` or `00` means international, the same as actually dialling it (`00` is the standard ITU prefix for Nigeria, the UK and most of the world outside North America).
+- Whatever is left after removing the trunk prefix (domestic reading) or `+`/`00` and the calling code (international reading) — the national number — must start with a non-zero digit (`1`-`9`) and fit the country's expected length. No supported country's national numbers start with `0`, so a candidate that starts with `0` under every reading is rejected outright (e.g. `000000000` is invalid for every supported country, never guessed at as a plausible domestic number).
+
+Supported countries and their rules live in a small table (`COUNTRY_RULES`), starting with Nigeria (`NG`), the United Kingdom (`GB`) and the United States (`US`); a new country is one more table entry, not a new code path.

@@ -1,0 +1,31 @@
+customer name,phone,whatsapp,email,plate,VIN,make,model,year,vehicle use,last service date,last service mileage,service type,interval days,interval km,consent
+Ngozi Eze,0800 000 0001,,ngozi.eze@example.com,DEM 001 AA,,Demo,Saloon,2016,private,10/01/2025,52000,Oil change,90,3000,Y
+Chidi Obi,0800 000 0002,0800 000 0002,chidi.obi@example.com,DEM 002 AB,,Demo,Hatchback,2018,private,15/01/2025,38000,General service,90,3000,N
+Amaka Nwosu,0800 000 0003,,amaka.nwosu@example.com,DEM 003 AC,,Demo,SUV,2019,ride_hailing,20/01/2025,61000,Brake service,60,2500,Y
+Tunde Bello,0800 000 0004,,tunde.bello@example.com,DEM 004 AD,,Demo,Saloon,2014,commercial,,,,,,N
+Kemi Adewale,0800 000 0005,,kemi.adewale@example.com,DEM 005 AE,,Demo,Van,2017,fleet,05/02/2025,70000,Full service,90,3000,Y
+Ifeoma Chukwu,0800 000 0006,,ifeoma.chukwu@example.com,DEM 006 AF,,Demo,Hatchback,2020,private,,,,,,N
+Emeka Okeke,0800 000 0007,,emeka.okeke@example.com,DEM 007 AG,,Demo,Saloon,2015,private,12/02/2025,48500,Oil change,90,3000,Y
+Bisi Alade,0800 000 0008,,bisi.alade@example.com,DEM 008 AH,,Demo,SUV,2021,private,,,,,,N
+Yusuf Garba,0800 000 0009,,yusuf.garba@example.com,DEM 009 AI,,Demo,Pickup,2013,commercial,18/02/2025,95000,Tyre change,90,3000,Y
+Grace Umeh,0800 000 0010,,grace.umeh@example.com,DEM 010 AJ,,Demo,Hatchback,2019,private,,,,,,N
+Chiamaka Nnamdi,0800 000 0011,,chiamaka.nnamdi@example.com,DEM 011 AK,,Demo,Saloon,2016,ride_hailing,22/02/2025,66000,Oil change,60,2500,Y
+Femi Ogundele,0800 000 0012,,femi.ogundele@example.com,DEM 012 AL,,Demo,SUV,2018,private,,,,,,N
+Hauwa Bello,0800 000 0013,,hauwa.bello@example.com,DEM 013 AM,,Demo,Hatchback,2020,private,01/03/2025,29000,General service,90,3000,Y
+Obinna Okafor,0800 000 0014,,obinna.okafor@example.com,DEM 014 AN,,Demo,Saloon,2017,fleet,,,,,,N
+Funke Ajayi,0800 000 0015,,funke.ajayi@example.com,DEM 015 AO,,Demo,Van,2015,fleet,05/03/2025,88000,Full service,90,3000,Y
+Musa Ibrahim,0800 000 0016,,musa.ibrahim@example.com,DEM 016 AP,,Demo,Pickup,2014,commercial,,,,,,N
+Adaeze Eze,0800 000 0017,,adaeze.eze@example.com,DEM 017 AQ,,Demo,Hatchback,2021,private,10/03/2025,15000,Oil change,90,3000,Y
+Seun Afolabi,0800 000 0018,,seun.afolabi@example.com,DEM 018 AR,,Demo,Saloon,2016,ride_hailing,,,,,,N
+Patience Okonkwo,0800 000 0019,,patience.okonkwo@example.com,DEM 019 AS,,Demo,SUV,2019,private,15/03/2025,42000,Brake service,90,3000,Y
+Danjuma Yakubu,0800 000 0020,,danjuma.yakubu@example.com,DEM 020 AT,,Demo,Pickup,2013,commercial,,,,,,N
+Ngozi Eze,0800 000 0001,,ngozi.eze@example.com,DEM 021 AU,,Demo,Hatchback,2020,private,,,,,,N
+Chinwe Obiora,0800 000 0021,,chinwe.obiora@example.com,DEM 022 AV,,Demo,Saloon,2018,private,20/03/2025,33000,General service,90,3000,Y
+Olumide Fashola,0800 000 0022,,olumide.fashola@example.com,DEM 023 AW,,Demo,Hatchback,2017,private,,,,,,N
+Zainab Suleiman,0800 000 0023,,zainab.suleiman@example.com,DEM 024 AX,,Demo,SUV,2020,fleet,25/03/2025,51000,Full service,90,3000,Y
+Ikechukwu Madu,0800 000 0024,,ikechukwu.madu@example.com,DEM 025 AY,,Demo,Saloon,2015,ride_hailing,,,,,,N
+Temitope Owolabi,0800 000 0025,,temitope.owolabi@example.com,DEM 026 AZ,,Demo,Van,2016,fleet,30/03/2025,77000,Oil change,90,3000,Y
+Ladi Fagbemi,0800 000 0026,,ladi.fagbemi@example.com,DEM 027 BA,,Demo,Hatchback,2019,private,,,,,,N
+Uche Anyanwu,0800 000 0027,,uche.anyanwu@example.com,DEM 028 BB,,Demo,Saloon,2018,private,invalid-date,40000,Oil change,90,3000,N
+Bashir Lawal,0800 000 0028,,bashir.lawal@example.com,DEM 029 BC,,Demo,Pickup,2014,commercial,02/04/2025,99000,Tyre change,90,3000,Y
+Rita Nwachukwu,0800 000 0029,,rita.nwachukwu@example.com,DEM 030 BD,,Demo,SUV,2021,private,,,,,,N

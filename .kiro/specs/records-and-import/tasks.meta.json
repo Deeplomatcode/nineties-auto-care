@@ -1,0 +1,213 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2. Scaffold the React + Vite app": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658176
+      },
+      {
+        "executionId": "12dd0be7-e7c2-4097-94fa-94a2c4b72c9f",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797036220046
+      },
+      {
+        "executionId": "12dd0be7-e7c2-4097-94fa-94a2c4b72c9f",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797037225941
+      }
+    ],
+    "3. Day/night theme toggle and shared layout shell": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658223
+      },
+      {
+        "executionId": "12dd0be7-e7c2-4097-94fa-94a2c4b72c9f",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797037245858
+      },
+      {
+        "executionId": "12dd0be7-e7c2-4097-94fa-94a2c4b72c9f",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797038850714
+      },
+      {
+        "executionId": "54a96948-458d-46bd-9525-d5c58875fa3e",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797040863635
+      },
+      {
+        "executionId": "54a96948-458d-46bd-9525-d5c58875fa3e",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797043827278
+      }
+    ],
+    "5. Privacy Notice page": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658286
+      },
+      {
+        "executionId": "54a96948-458d-46bd-9525-d5c58875fa3e",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797093766891
+      },
+      {
+        "executionId": "54a96948-458d-46bd-9525-d5c58875fa3e",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797100962859
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797101697994
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797103734741
+      }
+    ],
+    "6. Sign-in, sign-up, sign-out": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658316
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797104547628
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797105504284
+      }
+    ],
+    "8. Account settings screen (change password, change email)": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658343
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797105567692
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797106014446
+      }
+    ],
+    "15. Demo password file and build wiring": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658373
+      }
+    ],
+    "18. Import_Preview and Import_Summary screens": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658399
+      }
+    ],
+    "20. Build diary and manual restore command": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658441
+      }
+    ],
+    "21. Deploy to preview": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658509
+      }
+    ],
+    "22. Commit and push": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030658535
+      }
+    ],
+    "1. Migration: `workshops.country_code`": [
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797030704218
+      },
+      {
+        "executionId": "a39ea1d6-0c6c-4f23-82b1-98a209a0c673",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797031603906
+      }
+    ],
+    "4. Landing page content": [
+      {
+        "executionId": "dc706057-91a6-4178-ac8d-d8d911ccc899",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797039805017
+      },
+      {
+        "executionId": "54a96948-458d-46bd-9525-d5c58875fa3e",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797043869477
+      },
+      {
+        "executionId": "54a96948-458d-46bd-9525-d5c58875fa3e",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797093693344
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797101696825
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797103734962
+      }
+    ],
+    "7. Setup_Workshop_Flow and Workshop_Picker": [
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797106051975
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797106099705
+      },
+      {
+        "executionId": "ceb91996-c1ae-4b24-9b94-15e003a257ce",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797106573869
+      }
+    ],
+    "9. Phone and plate normalisers (`src/lib/normalisePhone.ts`, `src/lib/normalisePlate.ts`)": [
+      {
+        "executionId": "ba1e40fe-40fc-4bba-9ca3-51da9da9e182",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797120116629
+      },
+      {
+        "executionId": "ba1e40fe-40fc-4bba-9ca3-51da9da9e182",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797120128646
+      }
+    ]
+  }
+}
