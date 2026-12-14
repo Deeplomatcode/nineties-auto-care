@@ -25,28 +25,28 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - `aws amplifygen3 local migration apply`.
   - _Requirements: 1.1, 1.2, 1.5, 2.1, 2.5, 3.1, 3.2, 3.7, 4.1, 4.2, 4.3, 4.5, 4.6, 4.7, 5.1, 5.6, 5.7, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 8.9_
 
-- [ ]* 2.1 Write example tests for migration 0001
+- [x]* 2.1 Write example tests for migration 0001
   - Catalog checks: both tables exist with RLS on; `private.my_workshop_ids`/`private.my_role`/`check_last_owner`/`block_workshop_id_change` are in `private`; grants match the access matrix for `workshops`/`workshop_members`, with UPDATE scoped to columns only.
   - Fixed scenarios: `create_workshop` creates both rows atomically; anonymous call rejected; owner/manager can insert a membership for an existing user id; membership with a non-existent user id rejected.
   - _Requirements: 1.3, 1.6, 4.4, 4.8, 8.1, 8.2, 8.4, 8.5_
 
-- [ ]* 2.2 Write property test for Property 8 (whitespace-only workshop name rejection)
+- [x]* 2.2 Write property test for Property 8 (whitespace-only workshop name rejection)
   - Generate empty/whitespace-only and non-whitespace strings; assert rejection with zero rows created vs. acceptance with exactly two rows created.
   - _Requirements: 8.3_
 
-- [ ]* 2.3 Write property test for Property 9 (one role per user per workshop)
+- [x]* 2.3 Write property test for Property 9 (one role per user per workshop)
   - Generate `(user, workshop, role1, role2)` with `role1 ≠ role2`; assert the second insert is rejected.
   - _Requirements: 8.6_
 
-- [ ]* 2.4 Write property test for Property 10 (last-owner protection)
+- [x]* 2.4 Write property test for Property 10 (last-owner protection)
   - Generate a workshop with exactly one owner; assert any update/delete removing that owner's role is rejected.
   - _Requirements: 8.8_
 
-- [ ]* 2.5 Write property test for Property 11 (workshop_members update scope)
+- [x]* 2.5 Write property test for Property 11 (workshop_members update scope)
   - Generate attempted updates to `role`, `workshop_id`, `user_id`; assert only `role`-only updates can succeed.
   - _Requirements: 8.9_
 
-- [ ]* 2.6 Write property test for Property 2 (no workshop_id reassignment) on workshop_members
+- [x]* 2.6 Write property test for Property 2 (no workshop_id reassignment) on workshop_members
   - Generate an existing `workshop_members` row and an attempted `workshop_id` update to a different workshop, including when the caller belongs to both the source and destination workshop, and including a `service_role` attempt; assert rejection in every case.
   - _Requirements: 2.5_
 
@@ -65,24 +65,24 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - `local migration apply`.
   - _Requirements: 1.2, 2.1, 2.5, 2.6, 2.7, 3.3, 3.7, 4.1, 4.2, 4.3, 4.5, 4.6, 5.3, 5.4, 6.1, 6.2, 6.3, 7.3, 7.6, 9.1, 9.2, 9.6, 9.7, 10.1, 10.3_
 
-- [ ]* 3.1 Write example tests for migration 0002
+- [x]* 3.1 Write example tests for migration 0002
   - Catalog checks: grants on `customers`/`consents` (no DELETE on either, no UPDATE on `consents`, `captured_at` absent from the INSERT grant); indexes exist; view is `security_invoker`.
   - Fixed scenarios: two customers in the same workshop may share a phone number; inserting/reading a consent twice leaves two rows, never mutates the first.
   - _Requirements: 9.1, 9.2, 9.7, 10.1, 10.3_
 
-- [ ]* 3.2 Write property test for Property 4 (E.164 phone validation)
+- [x]* 3.2 Write property test for Property 4 (E.164 phone validation)
   - Generate strings; assert acceptance iff they match `^\+[1-9]\d{7,14}$`, for both `phone_e164` and `whatsapp_e164`.
   - _Requirements: 3.3_
 
-- [ ]* 3.3 Write property test for Property 13 (consent captured_by equality)
+- [x]* 3.3 Write property test for Property 13 (consent captured_by equality)
   - Generate `captured_by` values equal to and different from the caller's id for an `authenticated` insert; assert the RLS policy accepts only the equal case or an omitted value, and that a `service_role` insert with any `captured_by` value is accepted.
   - _Requirements: 9.6_
 
-- [ ]* 3.4 Write property test for Property 14 (latest-wins consent view)
+- [x]* 3.4 Write property test for Property 14 (latest-wins consent view)
   - Generate random sequences of consent rows per `(customer, channel, purpose)` with random, possibly-duplicate `captured_at`; assert the view returns exactly the row with the max `captured_at`, ties broken by the greatest `seq`.
   - _Requirements: 9.3, 9.4, 9.5_
 
-- [ ]* 3.5 Write property test for Property 2 (no workshop_id reassignment) on customers and consents
+- [x]* 3.5 Write property test for Property 2 (no workshop_id reassignment) on customers and consents
   - Same shape as 2.6, applied to `customers` and `consents`.
   - _Requirements: 2.5_
 
@@ -95,20 +95,20 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - `local migration apply`.
   - _Requirements: 1.2, 2.1, 2.5, 2.6, 2.7, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.5, 5.3, 5.4, 6.1, 6.2, 6.3, 7.1, 7.2, 7.6, 10.2, 10.3, 10.4, 10.5, 10.6_
 
-- [ ]* 4.1 Write example tests for migration 0003
+- [x]* 4.1 Write example tests for migration 0003
   - Catalog checks: no UPDATE/DELETE grant on `odometer_readings`; no DELETE grant on `vehicles`, UPDATE grant column-scoped; indexes exist.
   - Fixed scenarios: two vehicles in the same workshop may share a plate or VIN; a vehicle inserted without `km_per_day_source` stores `'default'`.
   - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.6_
 
-- [ ]* 4.2 Write property test for Property 6 (plate format validation)
+- [x]* 4.2 Write property test for Property 6 (plate format validation)
   - Generate strings; assert acceptance iff they match `^[A-Z0-9]*$`.
   - _Requirements: 3.5_
 
-- [ ]* 4.3 Write property test for Property 7 (non-negative numeric validation)
+- [x]* 4.3 Write property test for Property 7 (non-negative numeric validation)
   - Generate integers for `vehicles.current_mileage`, `odometer_readings.reading_km`; assert acceptance iff `n >= 0`.
   - _Requirements: 3.6_
 
-- [ ]* 4.4 Write property test for Property 2 (no workshop_id reassignment) on vehicles
+- [x]* 4.4 Write property test for Property 2 (no workshop_id reassignment) on vehicles
   - Same shape as 2.6, applied to `vehicles`.
   - _Requirements: 2.5_
 
@@ -125,31 +125,31 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - `local migration apply`.
   - _Requirements: 1.2, 2.1, 2.5, 2.6, 2.7, 3.6, 3.7, 4.1, 4.2, 4.3, 4.5, 5.3, 5.4, 6.1, 6.2, 6.3, 7.1, 7.3, 7.6, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11_
 
-- [ ]* 5.1 Write example tests for migration 0004
+- [x]* 5.1 Write example tests for migration 0004
   - Catalog checks: `labour_cost`/`total_cost`/`invoice_reference` exist only on `service_costs`; `photos` defaults to `'[]'` and is absent from any policy/function/view; `warranty_period_days` exists on `service_records`; no DELETE grant on either table.
   - _Requirements: 11.6, 11.8, 11.9, 11.10_
 
-- [ ]* 5.2 Write property test for Property 15 (due-date arithmetic)
+- [x]* 5.2 Write property test for Property 15 (due-date arithmetic)
   - Generate dates and positive interval days, plus null cases; assert `next_due_date` equals `date + interval` or null.
   - _Requirements: 11.1, 11.3_
 
-- [ ]* 5.3 Write property test for Property 16 (due-mileage arithmetic)
+- [x]* 5.3 Write property test for Property 16 (due-mileage arithmetic)
   - Generate non-negative mileages and positive intervals, plus null cases; assert `next_due_mileage` equals `mileage + interval` or null.
   - _Requirements: 11.2, 11.4_
 
-- [ ]* 5.4 Write property test for Property 17 (positive interval validation)
+- [x]* 5.4 Write property test for Property 17 (positive interval validation)
   - Generate integers for `service_interval_days`/`mileage_interval`; assert acceptance iff `n > 0`.
   - _Requirements: 11.5_
 
-- [ ]* 5.5 Write property test for Property 18 (non-negative warranty period validation)
+- [x]* 5.5 Write property test for Property 18 (non-negative warranty period validation)
   - Generate integers for `warranty_period_days`; assert acceptance iff `n >= 0`.
   - _Requirements: 11.11_
 
-- [ ]* 5.6 Write property test for Property 19 (one service_costs row per service record)
+- [x]* 5.6 Write property test for Property 19 (one service_costs row per service record)
   - Generate a service record with one `service_costs` row; assert a second insert for the same record is rejected.
   - _Requirements: 11.7_
 
-- [ ]* 5.7 Write property test for Property 2 (no workshop_id reassignment) on service_records and service_costs
+- [x]* 5.7 Write property test for Property 2 (no workshop_id reassignment) on service_records and service_costs
   - Same shape as 2.6, applied to `service_records` and `service_costs`.
   - _Requirements: 2.5_
 
@@ -162,32 +162,32 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - `local migration apply`.
   - _Requirements: 1.2, 2.1, 2.5, 2.6, 2.7, 3.4, 3.7, 4.1, 4.2, 4.3, 4.5, 5.5, 6.1, 6.3, 7.3, 7.6, 12.1, 12.2, 12.3, 12.4, 12.5, 12.6, 12.7, 12.8, 12.9_
 
-- [ ]* 6.1 Write example tests for migration 0005
+- [x]* 6.1 Write example tests for migration 0005
   - Catalog checks: no INSERT grant on `reminders` to `authenticated`/`anon`; UPDATE grant on `reminders` scoped to `status, outcome, sent_at, channel, booked_for`; `booked_for` is null on insert and only set via update; no DELETE grant on `reminders`/`customer_replies`.
   - Fixed scenarios: a `reminders` row inserted without `outcome` stores `'pending'`; a `service_role`-signed client can insert into `reminders`; a `customer_replies` row inserted without `needs_callback` stores `false`.
   - _Requirements: 12.3, 12.4, 12.5, 12.7, 18.1_
 
-- [ ]* 6.2 Write property test for Property 20 (one reminder per service_record + lead_days)
+- [x]* 6.2 Write property test for Property 20 (one reminder per service_record + lead_days)
   - Generate a `(service_record, lead_days)` pair with one existing reminder; assert a second insert is rejected.
   - _Requirements: 12.1_
 
-- [ ]* 6.3 Write property test for Property 21 (lead-days set membership)
+- [x]* 6.3 Write property test for Property 21 (lead-days set membership)
   - Generate integers; assert acceptance iff the value is in `{30, 14, 7, 0}`.
   - _Requirements: 12.2_
 
-- [ ]* 6.4 Write property test for Property 22 (AI confidence range validation)
+- [x]* 6.4 Write property test for Property 22 (AI confidence range validation)
   - Generate numbers; assert acceptance iff `0 <= x <= 1`.
   - _Requirements: 12.6_
 
-- [ ]* 6.5 Write property test for Property 5 (enum membership validation)
+- [x]* 6.5 Write property test for Property 5 (enum membership validation)
   - For each enum-constrained column across all migrations so far (`workshop_members.role`, `consents.purpose`, `consents.status`, `vehicles.vehicle_use`, `vehicles.km_per_day_source`, `odometer_readings.source`, `service_records.status`, `reminders.trigger`, `reminders.status`, `reminders.outcome`, `customer_replies.capture_method`, `customer_replies.ai_category`), generate strings and assert acceptance iff the value is in that column's fixed set.
   - _Requirements: 3.4_
 
-- [ ]* 6.6 Write property test for Property 12 (reminders update scope)
+- [x]* 6.6 Write property test for Property 12 (reminders update scope)
   - Generate attempted updates to `status`, `outcome`, `sent_at`, `channel`, `booked_for` (alone and combined) and to `vehicle_id`, `service_record_id`, `trigger`, `lead_days`, `due_on`, `workshop_id`, `created_at`; assert only the first group can succeed.
   - _Requirements: 12.1, 12.9_
 
-- [ ]* 6.7 Write property test for Property 2 (no workshop_id reassignment) on reminders and customer_replies
+- [x]* 6.7 Write property test for Property 2 (no workshop_id reassignment) on reminders and customer_replies
   - Same shape as 2.6, applied to `reminders` and `customer_replies`, including a `service_role` attempt on `reminders`.
   - _Requirements: 2.5_
 
@@ -204,28 +204,28 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - `local migration apply`.
   - _Requirements: 1.2, 1.5, 2.1, 2.5, 2.6, 2.7, 3.7, 4.1, 4.2, 4.3, 4.5, 4.7, 5.5, 6.1, 6.2, 7.3, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7_
 
-- [ ]* 7.1 Write example tests for migration 0006
+- [x]* 7.1 Write example tests for migration 0006
   - Catalog checks: `anon` has `EXECUTE` on `get_vehicle_passport` and no other function.
   - Fixed scenario: an active passport returns the exact expected field set and values for a seeded vehicle and its completed service records.
   - _Requirements: 13.2, 13.6_
 
-- [ ]* 7.2 Write property test for Property 23 (passport token uniqueness)
+- [x]* 7.2 Write property test for Property 23 (passport token uniqueness)
   - Generate a token already present; assert a second insert with the same token is rejected.
   - _Requirements: 13.1_
 
-- [ ]* 7.3 Write property test for Property 24 (plate masking)
+- [x]* 7.3 Write property test for Property 24 (plate masking)
   - Generate plate strings of varying length (including ≤3 characters); assert the function's masked output matches the reference masking rule.
   - _Requirements: 13.3_
 
-- [ ]* 7.4 Write property test for Property 25 (passport field exclusion)
+- [x]* 7.4 Write property test for Property 25 (passport field exclusion)
   - Generate vehicles with associated customer/service/cost data containing names, phone numbers, VINs, costs, technician names and notes; assert none of those values ever appear in the passport result.
   - _Requirements: 13.4_
 
-- [ ]* 7.5 Write property test for Property 26 (unknown/inactive token equivalence)
+- [x]* 7.5 Write property test for Property 26 (unknown/inactive token equivalence)
   - Generate random unknown tokens and known-but-inactive tokens; assert both return zero rows with no distinguishing error.
   - _Requirements: 13.5, 13.7_
 
-- [ ]* 7.6 Write property test for Property 2 (no workshop_id reassignment) on vehicle_passports
+- [x]* 7.6 Write property test for Property 2 (no workshop_id reassignment) on vehicle_passports
   - Same shape as 2.6, applied to `vehicle_passports`.
   - _Requirements: 2.5_
 
@@ -238,12 +238,12 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - `local migration apply`, then `local migration list` to confirm nothing pending.
   - _Requirements: 1.2, 1.6, 2.1, 4.1, 4.2, 4.3, 4.5, 5.2, 6.4, 7.3, 14.1, 14.2, 14.3, 14.4_
 
-- [ ]* 8.1 Write example tests for migration 0007
+- [x]* 8.1 Write example tests for migration 0007
   - Catalog checks: `entity_id` is `text`; no INSERT/UPDATE/DELETE grant on `audit_log` for `authenticated`/`anon`/`service_role` through the Data API.
   - Fixed scenario: calling `create_workshop` writes a `workshops` audit row and a `workshop_members` audit row with no type error, confirming the `text` `entity_id` fix.
   - _Requirements: 14.4_
 
-- [ ]* 8.2 Write property test for Property 27 (audit completeness and non-leakage)
+- [x]* 8.2 Write property test for Property 27 (audit completeness and non-leakage)
   - For each of the 8 audited tables, generate an insert/update/delete containing a random sensitive string in a text column; assert exactly one new `audit_log` row with correct `workshop_id`/`action`/`entity`/`entity_id` (compared as `text`)/`actor`, and assert the generated string never appears in any `audit_log` text column.
   - _Requirements: 14.1, 14.2, 14.3_
 
@@ -277,7 +277,7 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - Write every insert with `on conflict do nothing` (or equivalent) so re-running `seed.sql` leaves the same rows with no duplicates.
   - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 15.8, 15.9_
 
-- [ ]* 11.1 Write example tests for seed data
+- [x]* 11.1 Write example tests for seed data
   - Run `local backend seed` twice; assert identical row counts both times.
   - Assert the specific counts, consent mix, shared-phone pair, and phone/email/plate formats match Requirements 15.3–15.7.
   - _Requirements: 15.2, 15.3, 15.4, 15.5, 15.6, 15.7_
@@ -295,7 +295,7 @@ This plan builds the data foundation in seven migrations, applied and tested on 
 
 ## Checkpoint G — Preview deployment and verification
 
-- [~] 13. Deploy to preview and verify
+- [x] 13. Deploy to preview and verify
   - Run `aws sts get-caller-identity --profile nineties-comp` and confirm the account is the competition account (ID in .secrets/aws-account-id) before any deploying command.
   - Run `aws amplifygen3 deploy --prebuilt public --profile nineties-comp --region eu-west-1` (preview only; no `-e production` anywhere in this task).
   - Run `aws amplifygen3 migration list --env preview --profile nineties-comp` and confirm no pending migrations.
@@ -312,7 +312,7 @@ This plan builds the data foundation in seven migrations, applied and tested on 
   - Confirm the design's "Open items" section (customer erasure) is carried forward into the product backlog or next spec's notes, unchanged from this spec — not built here.
   - _Requirements: 18.2, 18.3, 18.4, 18.5_
 
-- [~] 15. Commit and push
+- [x] 15. Commit and push
   - Stage `migrations/`, `seed.sql`, `amplify.jsonc`, `package.json`/lock file, `tests/`, generated types file, and the documentation from task 14.
   - Confirm `.secrets/`, `amplify.local.json`, `.env*`, `.amplify/` and `docs/build-evidence/` are not staged.
   - Commit with a descriptive message and push only after Checkpoint F and Checkpoint G both passed.

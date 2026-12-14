@@ -37,3 +37,20 @@ jobs:
             exit 1
           fi
           echo "✅ Site is up"
+      # Demo-login health check (Spec 3). The script needs the repo and the backend client package,
+      # which the site-200 check above does not, so check out and install first.
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Sign in as the demo user, then sign out
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
+          PUBLISHABLE_KEY: ${{ vars.PUBLISHABLE_KEY }}
+          DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+        run: node .github/scripts/demo-login-health-check.mjs

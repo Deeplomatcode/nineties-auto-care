@@ -1,0 +1,93 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Parameters:
+  BackendUrl:
+    Type: String
+  BranchArn:
+    Type: String
+  ResetTargetEnv:
+    Type: String
+    AllowedValues: [preview, production]
+  ReminderLeadDays:
+    Type: String
+    Default: '30,14,7,0'
+    Description: Comma-separated reminder lead times in days, each one of 30, 14, 7, 0. An invalid value is logged and the default is used.
+
+Resources:
+  DailyReminderJob:
+    Type: AWS::Serverless::Function
+    # Pre-bundled by `npm run build:job` (esbuild, run from the repo root so the bundle includes
+    # src/lib/ and both dependencies). Deploy only with `npm run deploy:job:preview`, which always
+    # rebuilds first. No sam build step: SAM packages this folder as it is.
+    Properties:
+      CodeUri: daily-reminder-job/dist/
+      Handler: index.handler
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Timeout: 60
+      MemorySize: 256
+      Environment:
+        Variables:
+          AMPLIFY_BACKEND_URL: !Ref BackendUrl
+          RESET_TARGET_ENV: !Ref ResetTargetEnv
+          REMINDER_LEAD_DAYS: !Ref ReminderLeadDays
+      # Explicit role (14 Dec): SAM's generated role always attaches AWSLambdaBasicExecutionRole,
+      # which allows logs:* on every log group. This one grants only what the function needs.
+      Role: !GetAtt DailyReminderJobRole.Arn
+      Events:
+        Daily:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: 'cron(0 2 * * ? *)'
+            ScheduleExpressionTimezone: Africa/Lagos
+
+  # Same logical ID as the role SAM generated before, so CloudFormation updates it in place.
+  DailyReminderJobRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ConnectToBackendBranch
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ConnectToBackendBranch
+                Effect: Allow
+                Action: amplifygen3:Connect
+                Resource: !Ref BranchArn
+
+  # Separate from the role so there is no cycle (role -> function -> log group -> role).
+  DailyReminderJobLogsPolicy:
+    Type: AWS::IAM::Policy
+    Properties:
+      PolicyName: WriteOwnLogGroupOnly
+      Roles:
+        - !Ref DailyReminderJobRole
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: WriteOwnLogGroupOnly
+            Effect: Allow
+            Action:
+              - logs:CreateLogStream
+              - logs:PutLogEvents
+            Resource: !GetAtt DailyReminderJobLogGroup.Arn
+
+  DailyReminderJobLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${DailyReminderJob}'
+      RetentionInDays: 30
+
+Outputs:
+  FunctionName:
+    Value: !Ref DailyReminderJob
+  FunctionArn:
+    Value: !GetAtt DailyReminderJob.Arn

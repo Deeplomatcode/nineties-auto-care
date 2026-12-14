@@ -1,0 +1,195 @@
+-- migrations/<timestamp>_reset_demo_workshop_function.sql
+--
+-- reset_demo_workshop(): deletes every row belonging to the Demo Workshop and to any other
+-- workshop the Demo_User (demo@example.com) owns, then reseeds the Demo Workshop to exactly its
+-- documented fictional starting state — all in one transaction, so a visitor or the nightly job
+-- never sees a half-deleted or half-reseeded state, and a failure partway through rolls back to
+-- the state before the reset started rather than leaving the demo broken.
+--
+-- SECURITY DEFINER (like create_workshop and get_vehicle_passport): the tables this function
+-- deletes from grant no DELETE to `authenticated` or `anon` at all (Spec 1's design), so the
+-- function must run with elevated privilege to perform the delete step; the elevated privilege
+-- is scoped to exactly this one function's body, not handed out as a general grant.
+--
+-- EXECUTE is revoked from PUBLIC, authenticated and anon explicitly, and granted to no role at
+-- all: service_role bypasses every grant and policy by construction (per the Amplify Gen 3 Data
+-- API's own documented behaviour), so it can call this function with no EXECUTE grant whatsoever
+-- — the same mechanism that already lets service_role bypass RLS applies equally to a function's
+-- own EXECUTE privilege. The absence of a grant to any real role is itself the access control:
+-- there is no role a normal signed-in user (including an owner or manager of any real workshop)
+-- could hold that would let them call this function, by construction, not by a policy check
+-- inside the function body.
+create or replace function public.reset_demo_workshop()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_demo_workshop_id uuid := 'd0000000-0000-4000-9000-000000000001';
+  v_demo_user_id     text;
+  v_owned_workshop   uuid;
+begin
+  select id into v_demo_user_id from auth."user" where email = 'demo@example.com';
+
+  -- Delete every other workshop the Demo_User owns (the residual risk records-and-import's
+  -- design names: a leaked password used to call create_workshop directly). Looping one at a
+  -- time, rather than a single multi-row delete, keeps each workshop's own child-table cleanup
+  -- (below) scoped correctly per workshop_id without a more complex multi-workshop join.
+  if v_demo_user_id is not null then
+    for v_owned_workshop in
+      select wm.workshop_id
+      from public.workshop_members wm
+      where wm.user_id = v_demo_user_id
+        and wm.role = 'owner'
+        and wm.workshop_id <> v_demo_workshop_id
+    loop
+      delete from public.service_costs      where workshop_id = v_owned_workshop;
+      delete from public.service_records    where workshop_id = v_owned_workshop;
+      delete from public.odometer_readings  where workshop_id = v_owned_workshop;
+      delete from public.vehicle_passports  where workshop_id = v_owned_workshop;
+      delete from public.customer_replies   where workshop_id = v_owned_workshop;
+      delete from public.reminders          where workshop_id = v_owned_workshop;
+      delete from public.vehicles           where workshop_id = v_owned_workshop;
+      delete from public.consents           where workshop_id = v_owned_workshop;
+      delete from public.customers          where workshop_id = v_owned_workshop;
+      delete from public.workshop_members   where workshop_id = v_owned_workshop;
+      delete from public.workshops          where id = v_owned_workshop;
+    end loop;
+  end if;
+
+  -- Delete the Demo Workshop's own rows (children first), but keep the workshop and the
+  -- Demo_User's own membership row — only their data resets, not the tenancy relationship
+  -- itself, which the reseed step below expects to already exist (or creates, on a first run).
+  delete from public.service_costs      where workshop_id = v_demo_workshop_id;
+  delete from public.service_records    where workshop_id = v_demo_workshop_id;
+  delete from public.odometer_readings  where workshop_id = v_demo_workshop_id;
+  delete from public.vehicle_passports  where workshop_id = v_demo_workshop_id;
+  delete from public.customer_replies   where workshop_id = v_demo_workshop_id;
+  delete from public.reminders          where workshop_id = v_demo_workshop_id;
+  delete from public.vehicles           where workshop_id = v_demo_workshop_id;
+  delete from public.consents           where workshop_id = v_demo_workshop_id;
+  delete from public.customers          where workshop_id = v_demo_workshop_id;
+
+  -- Reseed: the Demo Workshop row itself, the Demo_User's membership, and every fictional
+  -- customer/vehicle/service record/odometer reading/cost from seed-demo-workshop.sql, verbatim
+  -- (dates relative to now()/current_date, per that file's own documented design).
+  insert into public.workshops (id, name, city, country_code, whatsapp_number) values
+    (v_demo_workshop_id, 'Demo Workshop', 'Lagos', 'NG', '+2348000000099')
+  on conflict (id) do nothing;
+
+  if v_demo_user_id is not null then
+    insert into public.workshop_members (workshop_id, user_id, role)
+    values (v_demo_workshop_id, v_demo_user_id, 'service_adviser')
+    on conflict (workshop_id, user_id) do nothing;
+  end if;
+
+  insert into public.customers (id, workshop_id, full_name, phone_e164, whatsapp_e164, email, customer_type, preferred_channel) values
+    ('d1000000-0000-4000-9000-000000000001', v_demo_workshop_id, 'Adeola Fagbenle',   '+2348000000101', '+2348000000101', 'adeola.fagbenle@example.com',   'private',    'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000002', v_demo_workshop_id, 'Amaka Nwosu',       '+2348000000102', '+2348000000102', 'amaka.nwosu@example.com',       'private',    'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000003', v_demo_workshop_id, 'Bola Adeniran',     '+2348000000103', '+2348000000103', 'bola.adeniran@example.com',     'ride_hailing','whatsapp'),
+    ('d1000000-0000-4000-9000-000000000004', v_demo_workshop_id, 'Chukwuemeka Obi',   '+2348000000104', '+2348000000104', 'chukwuemeka.obi@example.com',   'private',    'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000005', v_demo_workshop_id, 'Chinedu Okonkwo',   '+2348000000105', '+2348000000105', 'chinedu.okonkwo@example.com',   'private',    'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000006', v_demo_workshop_id, 'Ikechukwu Eze',     '+2348000000106', '+2348000000106', 'ikechukwu.eze@example.com',     'commercial', 'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000007', v_demo_workshop_id, 'Ngozi Chukwu',      '+2348000000107', '+2348000000107', 'ngozi.chukwu@example.com',      'private',    'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000008', v_demo_workshop_id, 'Oluwaseun Adeyemi', '+2348000000108', '+2348000000108', 'oluwaseun.adeyemi@example.com', 'fleet',      'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000009', v_demo_workshop_id, 'Grace Okoro',       '+2348000000109', '+2348000000109', 'grace.okoro@example.com',       'private',    'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000010', v_demo_workshop_id, 'Musa Abdullahi',    '+2348000000110', '+2348000000110', 'musa.abdullahi@example.com',    'ride_hailing','whatsapp'),
+    ('d1000000-0000-4000-9000-000000000011', v_demo_workshop_id, 'Chiamaka Nnamdi',   '+2348000000111', '+2348000000111', 'chiamaka.nnamdi@example.com',   'commercial', 'whatsapp'),
+    ('d1000000-0000-4000-9000-000000000012', v_demo_workshop_id, 'Adaeze Okafor',     '+2348000000112', '+2348000000112', 'adaeze.okafor@example.com',     'fleet',      'whatsapp');
+
+  insert into public.consents (id, workshop_id, customer_id, channel, purpose, status, captured_at, captured_by, source)
+  select gen_random_uuid(), v_demo_workshop_id, c.id, 'whatsapp', 'service_reminders', 'given',
+         now() - interval '60 days', 'system', 'seed-demo-workshop'
+  from public.customers c
+  where c.workshop_id = v_demo_workshop_id
+    and c.id <> 'd1000000-0000-4000-9000-000000000002';
+
+  insert into public.consents (id, workshop_id, customer_id, channel, purpose, status, captured_at, captured_by, source) values
+    ('d2000000-0000-4000-9000-000000000001', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000002', 'whatsapp', 'service_reminders', 'given',     now() - interval '58 days', 'system', 'seed-demo-workshop'),
+    ('d2000000-0000-4000-9000-000000000002', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000002', 'whatsapp', 'service_reminders', 'withdrawn', now() - interval '10 days', 'system', 'seed-demo-workshop');
+
+  insert into public.vehicles (id, workshop_id, customer_id, make, model, year, vehicle_use, plate_normalised, fuel_type, current_mileage, mileage_updated_at, km_per_day_source) values
+    ('d3000000-0000-4000-9000-000000000001', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000001', 'Demo', 'Saloon',    2016, 'private',     'DEM101AA', 'petrol', 58000,  now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000002', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000002', 'Demo', 'Hatchback', 2018, 'private',     'DEM102AA', 'petrol', 32000,  now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000003', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000003', 'Demo', 'Saloon',    2015, 'ride_hailing','DEM103BB', 'petrol', 149500, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000004', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000004', 'Demo', 'SUV',       2014, 'private',     'DEM104BB', 'petrol', 95200,  now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000005', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000005', 'Demo', 'Hatchback', 2019, 'private',     'DEM105CC', 'petrol', 21000,  now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000006', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000006', 'Demo', 'Pickup',    2017, 'commercial',  'DEM106CC', 'diesel', 142000, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000007', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000007', 'Demo', 'Saloon',    2013, 'private',     'DEM107DD', 'petrol', 118000, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000008', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000008', 'Demo', 'Bus',       2012, 'fleet',       'DEM108DD', 'diesel', 310000, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000009', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000008', 'Demo', 'Bus',       2013, 'fleet',       'DEM109EE', 'diesel', 287000, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000010', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000009', 'Demo', 'Hatchback', 2020, 'private',     'DEM110EE', 'petrol', 12000,  now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000011', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000010', 'Demo', 'Saloon',    2016, 'ride_hailing','DEM111FF', 'petrol', 165000, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000012', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000011', 'Demo', 'Pickup',    2015, 'commercial',  'DEM112FF', 'diesel', 176000, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000013', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000012', 'Demo', 'Bus',       2011, 'fleet',       'DEM113GG', 'diesel', 342000, now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000014', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000004', 'Demo', 'Hatchback', 2021, 'private',     'DEM114GG', 'petrol', 8000,   now() - interval '1 day', 'default'),
+    ('d3000000-0000-4000-9000-000000000015', v_demo_workshop_id, 'd1000000-0000-4000-9000-000000000007', 'Demo', 'SUV',       2018, 'private',     'DEM115HH', 'petrol', 46000,  now() - interval '1 day', 'default');
+
+  insert into public.service_records (id, workshop_id, vehicle_id, last_service_date, service_interval_days, last_service_mileage, mileage_interval, service_type, technician, status, notes) values
+    ('d4000000-0000-4000-9000-000000000001', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000001', current_date - 160, 90, 56500,  3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000002', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000001', current_date - 20,  90, 58000,  3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000003', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000002', current_date - 85,  90, 32000,  3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000004', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000003', current_date - 150, 90, 145000, 3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000005', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000003', current_date - 30,  90, 146500, 3000, 'Tyre rotation',           'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000006', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000004', current_date - 200, 90, 93500,  3000, 'Brake pads replacement',  'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000007', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000004', current_date - 120, 90, 94800,  3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000008', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000004', current_date - 40,  90, 95200,  3000, 'Tyre rotation',           'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000009', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000005', current_date - 5,   90, 21000,  3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000010', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', current_date - 320, 90, 134000, 3000, 'Full service',            'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000011', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', current_date - 230, 90, 137500, 3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000012', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', current_date - 140, 90, 140200, 3000, 'Brake pads replacement',  'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000013', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', current_date - 100, 90, 142000, 3000, 'Tyre rotation',           'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000014', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000007', current_date - 115, 90, 115000, 3000, 'Full service',            'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000015', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000008', current_date - 280, 90, 300000, 3000, 'Full service',            'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000016', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000008', current_date - 190, 90, 305000, 3000, 'Brake pads replacement',  'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000017', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000008', current_date - 100, 90, 310000, 3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000018', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000009', current_date - 83,  90, 287000, 3000, 'Full service',            'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000019', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000010', current_date - 15,  90, 12000,  3000, 'First service',           'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000020', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000011', current_date - 87,  90, 165000, 3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000021', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000012', current_date - 118, 90, 173000, 3000, 'Full service',            'Demo Technician', 'completed', 'Demo record'),
+    ('d4000000-0000-4000-9000-000000000022', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000013', current_date - 10,  90, 342000, 3000, 'Oil and filter change',   'Demo Technician', 'completed', 'Demo record');
+
+  insert into public.odometer_readings (id, workshop_id, vehicle_id, reading_km, read_at, source, confirmed_by) values
+    ('d5000000-0000-4000-9000-000000000001', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000001', 56500,  now() - interval '160 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000002', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000001', 58000,  now() - interval '20 days',  'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000003', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000002', 32000,  now() - interval '85 days',  'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000004', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000003', 145000, now() - interval '150 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000005', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000003', 146500, now() - interval '30 days',  'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000006', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000003', 149500, now() - interval '1 day',   'staff',          'system'),
+    ('d5000000-0000-4000-9000-000000000007', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000004', 93500,  now() - interval '200 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000008', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000004', 94800,  now() - interval '120 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000009', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000004', 95200,  now() - interval '40 days',  'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000010', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000005', 21000,  now() - interval '5 days',   'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000011', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', 134000, now() - interval '320 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000012', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', 137500, now() - interval '230 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000013', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', 140200, now() - interval '140 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000014', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000006', 142000, now() - interval '100 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000015', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000007', 115000, now() - interval '115 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000016', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000008', 300000, now() - interval '280 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000017', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000008', 305000, now() - interval '190 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000018', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000008', 310000, now() - interval '100 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000019', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000009', 287000, now() - interval '83 days',  'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000020', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000010', 12000,  now() - interval '15 days',  'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000021', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000011', 165000, now() - interval '87 days',  'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000022', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000012', 173000, now() - interval '118 days', 'service_visit', 'system'),
+    ('d5000000-0000-4000-9000-000000000023', v_demo_workshop_id, 'd3000000-0000-4000-9000-000000000013', 342000, now() - interval '10 days',  'service_visit', 'system');
+
+  insert into public.service_costs (id, workshop_id, service_record_id, labour_cost, total_cost, invoice_reference) values
+    ('d6000000-0000-4000-9000-000000000001', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000001', 5000,  18000, 'DEMO-INV-001'),
+    ('d6000000-0000-4000-9000-000000000002', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000002', 5000,  18000, 'DEMO-INV-002'),
+    ('d6000000-0000-4000-9000-000000000003', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000003', 5000,  18000, 'DEMO-INV-003'),
+    ('d6000000-0000-4000-9000-000000000004', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000006', 15000, 45000, 'DEMO-INV-004'),
+    ('d6000000-0000-4000-9000-000000000005', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000007', 5000,  18000, 'DEMO-INV-005'),
+    ('d6000000-0000-4000-9000-000000000006', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000010', 20000, 65000, 'DEMO-INV-006'),
+    ('d6000000-0000-4000-9000-000000000007', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000011', 5000,  18000, 'DEMO-INV-007'),
+    ('d6000000-0000-4000-9000-000000000008', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000014', 20000, 65000, 'DEMO-INV-008'),
+    ('d6000000-0000-4000-9000-000000000009', v_demo_workshop_id, 'd4000000-0000-4000-9000-000000000015', 25000, 80000, 'DEMO-INV-009');
+end;
+$$;
+
+-- No EXECUTE grant to anyone: service_role bypasses grants entirely (the same mechanism that
+-- lets it bypass RLS), so it needs none; every other role is explicitly denied so the absence of
+-- a grant can never be mistaken for an oversight later.
+revoke all on function public.reset_demo_workshop() from public;
+revoke execute on function public.reset_demo_workshop() from authenticated, anon;

@@ -56,7 +56,10 @@ describe('migration 0003: catalog', () => {
   it('workshop_id-immutability trigger is attached to both tables', () => {
     const rows = localQuery(
       `select tgrelid::regclass::text as tbl from pg_trigger
-       where tgrelid in ('public.vehicles'::regclass, 'public.odometer_readings'::regclass) and not tgisinternal and tgname not like '%write_audit_log' order by 1`,
+       where tgrelid in ('public.vehicles'::regclass, 'public.odometer_readings'::regclass) and not tgisinternal and tgname not like '%write_audit_log'
+         -- Spec 3 migration 2 adds odometer_readings_block_error_pct_change; match the
+         -- workshop_id trigger by name so that trigger does not count here.
+         and tgname like '%block_workshop_id_change' order by 1`,
     )
     assert.deepEqual(rows.map((r) => r.tbl), ['odometer_readings', 'vehicles'])
   })

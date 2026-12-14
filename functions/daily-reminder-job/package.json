@@ -1,0 +1,11 @@
+{
+  "name": "daily-reminder-job",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Nightly Reminder_Job Lambda (Spec 3). Scaffold only: steps 2 to 4 arrive in Checkpoints E and F.",
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-sdk/credential-providers": "^3.1188.0"
+  }
+}

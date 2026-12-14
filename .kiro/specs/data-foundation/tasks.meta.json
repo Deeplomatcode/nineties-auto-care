@@ -84,6 +84,11 @@
         "executionId": "0d8a94b1-1477-4913-81fa-676329ddb9d9",
         "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
         "timestamp": 1796918956995
+      },
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203345400
       }
     ],
     "14. Write the Lambda full-access finding and close out documentation": [
@@ -108,6 +113,11 @@
         "executionId": "0d8a94b1-1477-4913-81fa-676329ddb9d9",
         "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
         "timestamp": 1796918957079
+      },
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203346214
       }
     ],
     "2. Migration 0001 — workshops, members, helper functions, create_workshop": [
@@ -274,6 +284,272 @@
         "executionId": "722ca08e-ef5d-4e95-9bc3-6978168d6991",
         "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
         "timestamp": 1797000986057
+      }
+    ],
+    "2.1 Write example tests for migration 0001": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203298756
+      }
+    ],
+    "2.2 Write property test for Property 8 (whitespace-only workshop name rejection)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203300174
+      }
+    ],
+    "2.3 Write property test for Property 9 (one role per user per workshop)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203301373
+      }
+    ],
+    "2.4 Write property test for Property 10 (last-owner protection)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203302420
+      }
+    ],
+    "2.5 Write property test for Property 11 (workshop_members update scope)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203303516
+      }
+    ],
+    "2.6 Write property test for Property 2 (no workshop_id reassignment) on workshop_members": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203304626
+      }
+    ],
+    "3.1 Write example tests for migration 0002": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203305687
+      }
+    ],
+    "3.2 Write property test for Property 4 (E.164 phone validation)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203306800
+      }
+    ],
+    "3.3 Write property test for Property 13 (consent captured_by equality)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203307884
+      }
+    ],
+    "3.4 Write property test for Property 14 (latest-wins consent view)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203308984
+      }
+    ],
+    "3.5 Write property test for Property 2 (no workshop_id reassignment) on customers and consents": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203310126
+      }
+    ],
+    "4.1 Write example tests for migration 0003": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203311182
+      }
+    ],
+    "4.2 Write property test for Property 6 (plate format validation)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203311930
+      }
+    ],
+    "4.3 Write property test for Property 7 (non-negative numeric validation)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203313035
+      }
+    ],
+    "4.4 Write property test for Property 2 (no workshop_id reassignment) on vehicles": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203314181
+      }
+    ],
+    "5.1 Write example tests for migration 0004": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203315225
+      }
+    ],
+    "5.2 Write property test for Property 15 (due-date arithmetic)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203316330
+      }
+    ],
+    "5.3 Write property test for Property 16 (due-mileage arithmetic)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203317433
+      }
+    ],
+    "5.4 Write property test for Property 17 (positive interval validation)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203318530
+      }
+    ],
+    "5.5 Write property test for Property 18 (non-negative warranty period validation)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203319702
+      }
+    ],
+    "5.6 Write property test for Property 19 (one service_costs row per service record)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203320750
+      }
+    ],
+    "5.7 Write property test for Property 2 (no workshop_id reassignment) on service_records and service_costs": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203321816
+      }
+    ],
+    "6.1 Write example tests for migration 0005": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203322969
+      }
+    ],
+    "6.2 Write property test for Property 20 (one reminder per service_record + lead_days)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203324069
+      }
+    ],
+    "6.3 Write property test for Property 21 (lead-days set membership)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203325172
+      }
+    ],
+    "6.4 Write property test for Property 22 (AI confidence range validation)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203326223
+      }
+    ],
+    "6.5 Write property test for Property 5 (enum membership validation)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203327351
+      }
+    ],
+    "6.6 Write property test for Property 12 (reminders update scope)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203328426
+      }
+    ],
+    "6.7 Write property test for Property 2 (no workshop_id reassignment) on reminders and customer_replies": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203329661
+      }
+    ],
+    "7.1 Write example tests for migration 0006": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203330732
+      }
+    ],
+    "7.2 Write property test for Property 23 (passport token uniqueness)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203336665
+      }
+    ],
+    "7.3 Write property test for Property 24 (plate masking)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203337811
+      }
+    ],
+    "7.4 Write property test for Property 25 (passport field exclusion)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203338815
+      }
+    ],
+    "7.5 Write property test for Property 26 (unknown/inactive token equivalence)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203339921
+      }
+    ],
+    "7.6 Write property test for Property 2 (no workshop_id reassignment) on vehicle_passports": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203341373
+      }
+    ],
+    "8.1 Write example tests for migration 0007": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203342125
+      }
+    ],
+    "8.2 Write property test for Property 27 (audit completeness and non-leakage)": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203343564
+      }
+    ],
+    "11.1 Write example tests for seed data": [
+      {
+        "executionId": "a181e551-e9d7-4e15-bcc8-1b07bb43ca7b",
+        "chatSessionId": "sess_0306de9e-e5d9-499f-a851-dacaecc9bebf",
+        "timestamp": 1797203344350
       }
     ]
   }

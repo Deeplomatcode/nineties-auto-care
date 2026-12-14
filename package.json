@@ -13,7 +13,9 @@
     "build:production": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/build-for-env.sh production",
     "check:no-localhost": "scripts/check-no-localhost.sh",
     "deploy:preview": "npm run build:preview && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e preview",
-    "deploy:production": "npm run build:production && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e production"
+    "deploy:production": "npm run build:production && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e production",
+    "build:job": "esbuild functions/daily-reminder-job/index.mjs --bundle --platform=node --format=esm --target=node22 --minify --outfile=functions/daily-reminder-job/dist/index.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "deploy:job:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-job.sh preview"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

@@ -125,3 +125,9 @@ docs/build-evidence/
 
 .secrets/
 /amplify.local.json
+
+# AWS SAM build output and manual-invoke scratch files (Spec 3, functions/)
+.aws-sam/
+functions/.aws-sam/
+functions/daily-reminder-job/dist/
+out.json

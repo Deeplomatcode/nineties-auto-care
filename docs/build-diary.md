@@ -143,15 +143,9 @@ hiding from it:
    clean slate), which depends on a scheduled job (Lambda + EventBridge Scheduler) that Spec 3
    builds, not this one.
 
-**Manual password-restore command**, until that nightly job exists — generates a fresh password,
-sets it on the deployed demo account, and writes it to the file the next local build reads:
-
-```bash
-NEW_PW="$(openssl rand -base64 18)"; printf %s "$NEW_PW" | AWS_PROFILE=nineties-comp aws amplifygen3 backend user edit --env preview --email demo@example.com --password && printf %s "$NEW_PW" > .secrets/demo-password
-```
-
-Rebuild and redeploy afterward for the new password to take effect. This is a manual, occasional
-operator action, not run automatically by anything in this spec.
+**Password rotation** (generating a new demo password) is now documented under "Rotating the
+password (deliberate only)" in the Reminder engine (Spec 3) section. To put back the current
+password, use "Restoring the demo password by hand" there instead.
 
 ### Checkpoint I's browser-only bug: the built app never got a deployed backend URL
 
@@ -217,3 +211,136 @@ visitor, not only for the Node smoke tests. No console errors.
   reach this workshop's data — but it must never appear in a screenshot or the product video,
   which uses the Demo Workshop only. Preview is reset before production deploys regardless;
   clean up this seed data as part of that reset, not before.
+
+## Reminder engine (Spec 3)
+
+### The demo reset is one database function, not SQL sent over the Data API
+The first design had the nightly job run `seed-demo-workshop.sql` itself. That cannot work: the
+Data API only accepts table calls (`/rest/<table>`) and database-function calls
+(`POST /rest/rpc/<fn>`). It has no way to run an arbitrary SQL script, and replaying the file's
+18+ statements as separate table calls would give no transaction around them, so a failure
+halfway would leave the demo half-deleted.
+
+The fix is one Postgres function, `public.reset_demo_workshop()`, in
+`migrations/20261214011528_reset_demo_workshop_function.sql`. It deletes every row in the Demo
+Workshop, removes any other workshop the Demo_User owns, and reseeds the documented fictional
+data, all in one transaction. It is `SECURITY DEFINER` with an empty `search_path`, and no role
+has `EXECUTE` on it except its owner and `service_role` (which bypasses grants). Tests prove a
+real owner, `anon` and the signed-in Demo_User all get `42501`. `seed-demo-workshop.sql` is now a
+single `select public.reset_demo_workshop();`, so the file and the nightly job share one source of
+truth.
+
+**Delete-order fix (14 Dec).** Running the job by hand found two bugs in the first version, fixed
+in `migrations/20261214160914_reset_demo_workshop_fk_order.sql`:
+- It deleted `reminders` and `customer_replies` after `service_records`. Both are plain foreign
+  keys with no cascade, so once the job had created any demo reminder, every later reset failed
+  (SQLSTATE 23503) and rolled back. Deletes now go children before parents across every foreign
+  key into these tables, checked against the catalog.
+- Its loop over other Demo_User workshops deleted `workshop_members` while the workshop still
+  existed, which `private.check_last_owner()` refuses for a sole owner (P0001). Members now go
+  with their workshop through `ON DELETE CASCADE`.
+
+Tests now cover a reset with existing reminders and replies, and a reset when the Demo_User owns
+a second workshop. The original tests missed both because the Demo Workshop had no reminders when
+they were written.
+
+**What a failed reset does.** The handler logs one structured error line, still runs the
+`error_pct`, km/day and reminder steps, then ends the invocation as failed so it shows in Lambda.
+A demo-data failure must not stop real customers' reminders (decided 14 Dec). The same rule
+applies to the later steps, with one safeguard: if `error_pct` could not be written for a
+vehicle, that vehicle's km/day is not recomputed in the same run, because `error_pct` can never
+be corrected once set.
+
+### Deleting `consents` rows is consistent with Spec 1
+Spec 1 made `consents` append-only by giving `authenticated` and `anon` no `UPDATE` or `DELETE`
+grant. That is a restriction on those two roles, not an absolute rule in the database.
+`service_role`, and a `SECURITY DEFINER` function's body, bypass grants entirely. Spec 1's own
+test cleanup (`tests/helpers.ts`, `Cleanup`) already deletes `consents` rows through
+`service_role` for this reason. `reset_demo_workshop()` deleting the Demo Workshop's consent rows
+follows that same established pattern. Every real signed-in user still cannot change or delete a
+consent row.
+
+### The demo password: no automatic restore (D29 withdrawn)
+The plan was for the nightly job to restore the Demo_User's password, reading it from AWS Systems
+Manager Parameter Store (D29). Checked before building: the AWS Service Authorization Reference
+page for Amplify Gen 3 (service prefix `amplifygen3`) lists no IAM action for setting a user's
+password, so there is no narrowly scoped permission to give the job for `backend user edit`.
+Granting it something broader would break the least-privilege rule, so the automatic restore was
+dropped and D29 withdrawn. The job never reads or changes the password. Requirement 9.6 now says
+the password is restored by hand, using the procedure below.
+
+### Restoring the demo password by hand
+Use this when "Try the live demo" stops signing in on preview (for example after someone changed
+the demo password with the public credentials). It sets the password back to the value already
+in `.secrets/demo-password`. That is the value the deployed site was built with, so no rebuild is
+needed. It never generates a new password, and it never prints the value.
+
+1. Confirm the AWS account before changing anything. The account number printed must match
+   `.secrets/aws-account-id`:
+   ```bash
+   cd ~/Projects/nineties-auto-care && aws sts get-caller-identity --profile nineties-comp --query Account --output text
+   cat .secrets/aws-account-id
+   ```
+   If the SSO session has expired, run `aws sso login --profile nineties-comp` first.
+2. Set the password from the file. `printf %s` passes the value on standard input without the
+   file's trailing newline, so the newline never becomes part of the password, and the value
+   never appears in the output:
+   ```bash
+   cd ~/Projects/nineties-auto-care && printf %s "$(cat .secrets/demo-password)" | AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 backend user edit --env preview --email demo@example.com --password
+   ```
+   This is the same `backend user edit --password` call the rotation command below uses, given
+   the existing value instead of a new one. **Verified on 14 Dec 2026** against preview: after
+   the account check and this command, "Try the live demo" signed in.
+3. Check: open the preview site and click "Try the live demo". It should sign in and show the
+   demo banner.
+4. If the GitHub Actions demo-login health check exists by then, it reads the password from the
+   `DEMO_PASSWORD` repository secret. That secret must hold the same value as
+   `.secrets/demo-password`. A restore does not change the value, so the secret needs no update.
+
+Production follows the same steps with `--env production`, only after a production environment
+exists and only with an explicit go-ahead.
+
+### Rotating the password (deliberate only)
+This generates a **new** demo password, sets it on the deployed demo account and writes it to
+the file the next local build reads. Use it only as a deliberate decision to change the
+password, never to fix a broken demo sign-in (that is "Restoring the demo password by hand",
+above). It was first written in the Spec 2 section as the "manual password-restore command",
+before Spec 3 separated restoring from rotating.
+```bash
+NEW_PW="$(openssl rand -base64 18)"; printf %s "$NEW_PW" | AWS_PROFILE=nineties-comp aws amplifygen3 backend user edit --env preview --email demo@example.com --password && printf %s "$NEW_PW" > .secrets/demo-password
+```
+After rotating:
+1. Rebuild and redeploy the site, because the bundle carries the password.
+2. Update the `DEMO_PASSWORD` GitHub repository secret to the new value, once the health check
+   exists.
+3. Update the user's password manager entry.
+
+Confirm the AWS account first, exactly as step 1 of the restore procedure does.
+
+### Backend pause on the Basic plan: what is and is not documented
+On the free plan, Amplify pauses a backend once none of its branches has been used for 7 days.
+The documentation does not say whether a `service_role` Data API call, like the nightly job's,
+counts as "use". The job does real reads and writes against the backend's database every day, so
+it should count, but that is an expectation, not a documented fact. No automated AWS-side check
+was added: GitHub Actions has no AWS credentials in this project, and adding them would be a
+bigger change than the thing being checked. Instead, Checkpoint H has a one-time manual check:
+after the job's first scheduled run on preview, run
+`aws amplifygen3 app get --app nineties-auto-care --profile nineties-comp --region eu-west-1 --output json`
+and confirm the backend's "Last used" time moved to about 02:00 Africa/Lagos that day. If it did
+not, revisit this with that evidence.
+
+### Unscoped job run from a second agent session (14 Dec)
+At 15:44 UTC on 14 Dec the nightly job's steps ran by hand against the local stack across every
+workshop, not only the Demo Workshop. The run came from a second agent session working on Spec 3
+at the same time, not from this one. It wrote `error_pct` on 12 local readings, changed km/day on
+25 local vehicles and created 12 reminders (8 in the Demo Workshop, 4 in Nineties Auto Care). This
+is local test data only and was left as it is, with no local reset. That run also surfaced the
+delete-order bug above.
+
+Two guards now stop a repeat. `runNightlyJob` refuses to run across every workshop unless it is
+running inside Lambda or the caller passes `allWorkshops: true`. `scripts/run-job-local.mjs`
+requires `--workshop <id>` or `--all-workshops` and prints the workshops it will touch before
+running. **From now on, only one agent session works on Spec 3.**
+
+## Local reset checklist
+After every local reset: reload seed.sql and seed-demo-workshop.sql, and recreate demo@ and owner-local@ from .secrets/.
