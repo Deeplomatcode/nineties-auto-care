@@ -110,6 +110,12 @@ Validation: required fields; Nigerian phone normalisation (080… → +23480…)
 
 Short, public-safe record of decisions later specs need to find without re-deriving them. No costs or other commercially sensitive figures here — see the project's own decision log for those.
 
+### D9 — One AI feature, one scheduled daily job, no other new AWS services
+
+One AI feature via Amplify's Bedrock integration plus one scheduled daily job (Lambda +
+EventBridge Scheduler); no other new AWS services.
+The Lambda's own deployment plumbing (CloudFormation stack, SAM artifact bucket, log group) comes with any Lambda deploy and is not a new service.
+
 ### D23 — Default km/day by vehicle use (approved 11 Dec)
 
 A vehicle's estimated daily mileage (`vehicles.km_per_day`) comes from a three-tier fallback:

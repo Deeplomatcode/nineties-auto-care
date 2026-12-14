@@ -388,7 +388,7 @@ the demo looks freshly reset (task 19), and the real scheduled run's `Last used`
 
 ## Checkpoint J — Commit and push
 
-- [ ] 21. Commit and push
+- [x] 21. Commit and push
   - Show the user `git status` and the full list of files that will be committed, before
     staging anything. This list includes the `data-foundation` spec's `tasks.md` tracker update
     (the 40 tasks reconciled to `completed` earlier this session, left uncommitted on purpose
