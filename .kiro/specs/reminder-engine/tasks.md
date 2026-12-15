@@ -368,7 +368,7 @@ reflect the newly created reminders and any recomputed `km_per_day` correctly.
   - _Requirements: (verification, supports Requirement 1 and 9)_
   - **Done 14 Dec, manual browser check** on preview: the demo signs in, it is freshly reset (12 customers, Amaka's consent withdrawn), no console errors. Invoke returned 200 with no FunctionError; Demo Workshop reminders 30: 1, 7: 1, 0: 6 (8 total), Amaka 0.
 
-- [ ] 20. Post-deploy `Last used` verification — from the real scheduled run, not the manual invoke
+- [x] 20. Post-deploy `Last used` verification — from the real scheduled run, not the manual invoke
   - **Wait for the Scheduled_Trigger's first real 02:00 Africa/Lagos run on preview.** The
     evidence must come from that run, not from task 19's manual invoke (which only proves the
     code works, not that the schedule itself fires and that traffic registers as "use" on its
@@ -379,6 +379,16 @@ reflect the newly created reminders and any recomputed `km_per_day` correctly.
   - Report the result plainly either way — this is the evidence Requirement 12 asks for, not an
     assumption.
   - _Requirements: 12.1, 12.2_
+  - **Done 15 Dec, evidence changed with the user's agreement:** the first scheduled run fired at
+    01:00:16 UTC (02:00 Africa/Lagos), request `296b2091-1049-44d3-a20d-163fbe6fbda5`, the only
+    invocation after the two manual ones at 18:50 and 19:09 UTC on 14 Dec; no manual invoke was
+    made around 01:00. Its four log lines: `demo_reset` ok (preview); `error_pct` written 10;
+    `km_per_day` updated 15, unchanged 10; `reminders` created 8, noConsent 6, notDue 9, failed 0
+    on every step. `Backend.DatabaseUsage.LastUsedAt` read 2026-12-15T01:00:26Z.
+  - **What keeps the backend active:** the uptime workflow's demo sign-in every 15 minutes, not the
+    nightly job. `LastUsedAt` already moved every 15 minutes before the job's first scheduled run
+    (00:40 and 00:45 UTC), so a `LastUsedAt` near 01:00 cannot show on its own that the job's
+    traffic counts as use; the sign-in traffic alone prevents the Basic-plan 7-day pause.
 
 **Checkpoint H**: Deploy only after the user says to proceed, at each of tasks 16 and 17
 separately. Verified by: the `service_role` count query's output (task 19), a Chrome check that
