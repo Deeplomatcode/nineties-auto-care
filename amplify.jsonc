@@ -1,8 +1,26 @@
 {
   "name": "nineties-auto-care",
   "env": {
-    "production": {},
-    "preview": {}
+    // Invite-only on deployed environments (14 Dec): no self-sign-up; operators create staff
+    // accounts. An env block replaces the root auth block whole for that environment, so it repeats
+    // appName and emailAndPassword.enabled, and leaves out the localhost trusted origin. The local
+    // stack reads only the root block below, so sign-up stays on locally for the test suite.
+    "production": {
+      "backend": {
+        "auth": {
+          "appName": "Nineties Auto Care",
+          "emailAndPassword": { "enabled": true, "disableSignUp": true }
+        }
+      }
+    },
+    "preview": {
+      "backend": {
+        "auth": {
+          "appName": "Nineties Auto Care",
+          "emailAndPassword": { "enabled": true, "disableSignUp": true }
+        }
+      }
+    }
   },
   "deploy": {
     "install": "true",

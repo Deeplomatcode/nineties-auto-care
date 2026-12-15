@@ -13,7 +13,12 @@ import {
   setSessionWorkshop,
   takeReturnTo,
 } from '../src/session.ts'
-import { Cleanup, RUN_PASSWORD, makeWorkshop, signUpUser } from './helpers.ts'
+import { Cleanup, RUN_PASSWORD, TEST_ENV, makeWorkshop, signUpUser } from './helpers.ts'
+
+// These tests sign in through the app's own getBackend() client, which under tsx always targets the
+// local stack (src/backend.ts): the deployed URL exists only in a Vite build. A user created on
+// preview can never sign in there, so they run against the local stack only.
+const LOCAL_ONLY = { skip: TEST_ENV !== 'local' ? 'getBackend() targets the local stack under tsx' : false }
 
 // `resolveSession` reads through `getBackend()`'s own module-level client (the one the real app
 // uses), since that is the one piece of app state a start-up resolution has to work with: there
@@ -63,7 +68,7 @@ test('resolveSession: signed out finds no user, no workshop, and still marks its
   assert.equal(getSessionRole(), null)
 })
 
-test('resolveSession: a signed-in user with exactly one workshop is resolved with their role, in one call, with no interactive step', async () => {
+test('resolveSession: a signed-in user with exactly one workshop is resolved with their role, in one call, with no interactive step', LOCAL_ONLY, async () => {
   const cleanup = new Cleanup()
   const client = getBackend()
   try {
@@ -88,7 +93,7 @@ test('resolveSession: a signed-in user with exactly one workshop is resolved wit
   }
 })
 
-test('resolveSession: a signed-in user with zero workshops is resolved with no workshop (Setup_Workshop_Flow decides the rest interactively)', async () => {
+test('resolveSession: a signed-in user with zero workshops is resolved with no workshop (Setup_Workshop_Flow decides the rest interactively)', LOCAL_ONLY, async () => {
   const cleanup = new Cleanup()
   const client = getBackend()
   try {
@@ -110,7 +115,7 @@ test('resolveSession: a signed-in user with zero workshops is resolved with no w
   }
 })
 
-test('resolveSession: a signed-in user with several workshops is resolved with no workshop (the picker decides interactively)', async () => {
+test('resolveSession: a signed-in user with several workshops is resolved with no workshop (the picker decides interactively)', LOCAL_ONLY, async () => {
   const cleanup = new Cleanup()
   const client = getBackend()
   try {

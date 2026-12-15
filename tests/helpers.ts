@@ -42,20 +42,25 @@ export interface TestUser {
   client: Client
 }
 
-/** Signs up a fresh user (own client = own session) and signs in. */
-export async function signUpUser(label: string): Promise<TestUser> {
-  const email = `t-${label}-${randomUUID().slice(0, 8)}@example.com`
+/**
+ * Creates a user the way an operator would on an invite-only environment (server-side admin
+ * createUser, as service_role), then signs in with its own client (own session). Self-sign-up is off
+ * on preview and production, so tests never use signUp.email to make their users.
+ */
+export async function createUserAndSignIn(email: string, name: string): Promise<TestUser> {
+  const made = await adminAuth().createUser({ email, password: RUN_PASSWORD, name })
+  if (made.error) throw new Error(`createUser failed: ${made.error.message}`)
   const client = createClient(BACKEND_URL, PUBLISHABLE_KEY)
-  const up = await client.auth.signUp.email({ email, password: RUN_PASSWORD, name: `Test ${label}` })
-  if (up.error) throw new Error(`sign-up failed: ${up.error.message}`)
-  let id = up.data?.user?.id
-  if (!up.data?.session) {
-    const inn = await client.auth.signIn.email({ email, password: RUN_PASSWORD })
-    if (inn.error) throw new Error(`sign-in failed: ${inn.error.message}`)
-    id = inn.data?.user?.id ?? id
-  }
+  const inn = await client.auth.signIn.email({ email, password: RUN_PASSWORD })
+  if (inn.error) throw new Error(`sign-in failed: ${inn.error.message}`)
+  const id = inn.data?.user?.id ?? made.data?.user?.id
   if (!id) throw new Error('no user id returned')
   return { id, email, client }
+}
+
+/** A fresh test user with its own signed-in client. */
+export async function signUpUser(label: string): Promise<TestUser> {
+  return createUserAndSignIn(`t-${label}-${randomUUID().slice(0, 8)}@example.com`, `Test ${label}`)
 }
 
 /**

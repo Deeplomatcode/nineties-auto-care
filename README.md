@@ -13,18 +13,23 @@ reminder reaches the customer on whichever comes first, date or mileage, with a 
 confirming before anything changes — built on AWS Amplify, PostgreSQL and row-level security.
 
 **Live app:** https://preview-5n7d--nineties-auto-care.amplify.app
-*(Preview environment, deployed from Checkpoint I. Replaced with the production URL at final
-submission.)*
+*(Preview environment. Replaced with the production URL at final submission.)*
 
 ## How it was built
 
 Built with [Kiro](https://kiro.dev), using the AWS Amplify skill from the AWS Agent Toolkit for
 every Amplify Gen 3 command. Spec-driven: each part of the build has its own written
-requirements, design and task list under `.kiro/specs/` —
-[`data-foundation`](.kiro/specs/data-foundation) (the database schema, roles and row-level
-security) and [`records-and-import`](.kiro/specs/records-and-import) (this spec: customer and
-vehicle records, CSV import) — worked through in checkpoints, each one built, tested and
-reviewed before the next began. The day-to-day account of what was built and why is in
+requirements, design and task list under `.kiro/specs/`, worked through in checkpoints, each
+one built, tested and reviewed before the next began:
+
+1. [`data-foundation`](.kiro/specs/data-foundation): the database schema, roles and row-level
+   security.
+2. [`records-and-import`](.kiro/specs/records-and-import): customer and vehicle records, service
+   history, CSV import and the one-click demo.
+3. [`reminder-engine`](.kiro/specs/reminder-engine): the nightly job that creates date and
+   mileage reminders, corrects each vehicle's mileage estimate and resets the demo.
+
+The day-to-day account of what was built and why is in
 [`docs/build-diary.md`](docs/build-diary.md).
 
 ## Try it in 2 minutes
@@ -33,13 +38,12 @@ Click **"Try the live demo"** on the landing page. It signs you in instantly, wi
 no credentials to type, into a dedicated **Demo Workshop** stocked with realistic fictional data.
 The demo account can only ever see and change the Demo Workshop's own data — every other
 workshop's rows are invisible to it, enforced by the same row-level security every real workshop
-relies on. (The demo is meant to reset to a clean slate every night; that scheduled reset is
-built in a later spec — see **Known gaps**, below.)
+relies on. The Demo Workshop resets to a clean slate every night at 02:00 Lagos time.
 
 Once you're in, in about two minutes you can:
 
 1. **See the landing page's hero card** — four ranked sample rows with status colours, the same
-   pattern the real in-app queue will use once the reminder engine (a later spec) is built.
+   pattern the in-app reminders queue will use once its screen is built (Spec 4).
 2. **Open Customers** and search by name, phone or plate.
 3. **Open a vehicle's service history** and see its due-status badge — *Overdue*, *Due soon* or
    *OK*, computed from whichever of date or mileage comes first, never colour alone.
@@ -68,9 +72,18 @@ Once you're in, in about two minutes you can:
 - **Multi-workshop from day one.** The schema, the seed data, and the test suite all assume more
   than one workshop exists side by side; isolation between them is proven by the test suite, not
   just assumed.
+- **A nightly reminder job.** An AWS Lambda function, run by Amazon EventBridge Scheduler at
+  02:00 Africa/Lagos and defined with AWS SAM (`functions/template.yaml`), calls the Data API as
+  `service_role`. In a fixed order it resets the Demo Workshop (one database transaction), writes
+  each new reading's mileage-estimate error, recalculates each vehicle's km/day, then queues at
+  most one reminder per vehicle's latest service at 30, 14, 7 or 0 days before it is due, by date
+  or by estimated mileage, whichever comes first. A failed step is logged and the later steps
+  still run, so a demo problem never stops real customers' reminders. Its role can only connect
+  to the preview backend and write its own log group.
 - **A small set of pure, dependency-free functions** (phone normalisation, plate normalisation,
-  CSV row validation, due-status calculation) carry every business rule that benefits from being
-  tested exhaustively and run identically in the browser and under the test suite.
+  CSV row validation, due-status calculation, due-cycle selection, lead times, km/day tiers,
+  estimate error) carry every business rule that benefits from being tested exhaustively, and
+  run identically in the browser, in the nightly job and under the test suite.
 
 ## Security model, in plain words
 
@@ -92,8 +105,8 @@ Once you're in, in about two minutes you can:
 
 ### Known gaps (honest, by design)
 
-- **The demo is a shared public account.** It will reset nightly (built in a later spec), so you
-  may see changes other visitors made.
+- **The demo is a shared public account.** It resets every night at 02:00 Lagos time, so until
+  then you may see changes other visitors made.
 - A full analysis of this trade-off and its mitigations lives in the project's own design
   documentation and build diary (`docs/build-diary.md`), not here.
 
@@ -114,12 +127,13 @@ supported.
 
 ## Testing
 
-- **362 tests** as of this spec's close (Checkpoint G), run with `npm test`
+- **447 tests** as of Spec 3's close (with invite-only sign-up), run with `npm test`
   (`tsx --test --test-concurrency=1`, deliberately not run in parallel — several tests touch the
   same seeded rows). This count will grow with each later spec; look at the test runner's own
   summary line for the current total rather than treating this number as fixed.
 - **Three layers:** pure-function property tests (phone/plate normalisation, CSV row validation,
-  due-status, the service-interval cap) run hundreds of generated cases per rule with
+  due-status, the service-interval cap, due-cycle selection, lead times, km/day tiers, estimate
+  error) run hundreds of generated cases per rule with
   [fast-check](https://fast-check.dev/); example tests cover fixed, named scenarios (a specific
   seeded vehicle's due status, a specific role's screen); integration tests run against a real
   local Amplify Gen 3 backend as a real signed-up test user, and clean up every row and user they
@@ -129,13 +143,14 @@ supported.
 
 ## Honest limits
 
-This is Spec 2 of a build done in order. Not yet built:
+This is Spec 3 of a build done in order. The nightly reminder engine is built and running on
+preview; it creates reminders, but there is no screen for them yet. Not yet built:
 
-- The **daily reminder engine** (date- or mileage-triggered, self-correcting mileage estimates).
-- **One-tap WhatsApp and AI reply sorting.**
+- The **reminders queue screen, one-tap WhatsApp and AI reply sorting** (Spec 4).
 - The **public QR service passport** page (the landing page's link to it is a "coming soon"
   placeholder today).
 - Working offline (a stated stretch goal, not committed).
+- Invite-only: staff accounts are created by an operator; an in-app 'Add a team member' screen comes after the competition.
 
 All data in this build — the demo workshop included — is fictional. No real workshop, customer,
 or phone number has ever been entered into this project.

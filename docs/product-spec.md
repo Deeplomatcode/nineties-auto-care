@@ -18,9 +18,9 @@
 |---|---|---|
 | F1 | Sign-in, roles, workshop separation | Staff sign in; roles (owner, manager, service adviser, mechanic) control what each person sees; each workshop's data is separated inside the database with row-level security, so many workshops can share the app safely. |
 | F2 | Customer & vehicle records + CSV import | Add, edit and search customers, vehicles and service records; import a spreadsheet; phone numbers and plates are tidied automatically; possible duplicates (same phone, plate or VIN) are shown for staff to decide — never merged automatically. |
-| F3 | Daily reminder engine | Every morning (07:00 Lagos time) a scheduled job finds vehicles due by **date** or by **estimated mileage**, at 30, 14, 7 and 0 days before; never sends a duplicate; skips anyone without consent or who opted out. |
+| F3 | Daily reminder engine | Every night (02:00 Lagos time, so the day's list is ready before the workshop opens) a scheduled job finds vehicles due by **date** or by **estimated mileage**, at 30, 14, 7 and 0 days before; never creates a duplicate; skips anyone without consent or who opted out. |
 | F4 | Dashboard, one-tap WhatsApp and AI reply sorting | Lists due soon, overdue, contacted, booked and lost-to-follow-up; each reminder opens WhatsApp with a ready-written message; the customer's reply comes back in via **Share** (Android) or paste; AI sorts it into book / reschedule / unhappy / stop / other and picks out any mileage mentioned; a person always confirms; unhappy customers are flagged for a call-back. |
-| F5 | QR service passport | A public page per vehicle showing its verified service history (dates and service types only), reachable by a QR sticker — useful when the car is sold. No owner details are shown. |
+| F5 | QR service passport *(Spec 5)* | A public page per vehicle, reachable by a QR sticker, laid out as in `docs/design-system.md` §6 — useful when the car is sold. It shows the next service due (date or mileage, with how much of the interval is used), the vehicle's make, model, year, fuel type and masked plate, and its completed services newest first (date, mileage and plain-English service type), each marked as verified by the workshop, plus a click-to-chat button to the **workshop's** number only. It never shows the owner's name, phone, email or address, the VIN, prices, technician, notes or internal codes. |
 | S1 | Works during network drops *(stretch goal)* | Today's list opens with no signal; logged replies sync later. |
 
 **Not in this build (roadmap):** fully automatic WhatsApp messaging (WhatsApp Business API), SMS/email/voice, online payments, photo uploads, Excel import. The data model leaves room for each.
@@ -39,7 +39,7 @@ AWS Amplify (new Amplify, free Basic plan, eu-west-1)
  └─ Backend: PostgreSQL + sign-in + Data API, row-level security on every table
         ▲
         │ server-side only
-AWS Lambda "daily-reminders" ◄── Amazon EventBridge Scheduler (daily, 07:00 Africa/Lagos)
+AWS Lambda daily reminder job ◄── Amazon EventBridge Scheduler (daily, 02:00 Africa/Lagos)
         (defined as infrastructure as code with AWS SAM)
 ```
 New Amplify has no built-in scheduled jobs, so the daily job runs as a Lambda function triggered by EventBridge Scheduler.
@@ -66,7 +66,7 @@ Every business table includes `workshop_id` and is protected by row-level securi
 - The public passport is served by a database function readable by anonymous users via the token; it shows workshop name, make/model/year, a masked plate and service dates/types only.
 
 ## 6. Reminder rules
-1. Daily at 07:00 Lagos time, for each active service record:
+1. Daily at 02:00 Lagos time, for each vehicle's latest service record that is not cancelled (older records never trigger a reminder):
    - **Date trigger:** days until `next_due_date` is 30, 14, 7 or 0 (or overdue).
    - **Mileage trigger:** estimated mileage today = last known reading + `km_per_day` × days since that reading; trigger at the same lead points by estimated distance to `next_due_mileage`.
 2. Whichever comes first wins; never twice for the same record and lead point.
@@ -77,8 +77,8 @@ Every business table includes `workshop_id` and is protected by row-level securi
 
 ### Self-correcting mileage
 - Every real reading (service visit, staff entry, or a mileage from a reply that staff confirmed) is stored with what the system had estimated and the % error.
-- Each vehicle's `km_per_day` is recalculated from its own readings (recent ones weighted more).
-- Vehicles with fewer than two readings use the workshop average for the same vehicle use (once 5+ vehicles of that use have history), otherwise a default by vehicle use (decision D23; see §10).
+- Each vehicle's `km_per_day` is recalculated every night from its own readings: the distance between its earliest and latest confirmed readings, divided by the days between them. This needs at least two readings at least 14 days apart, and a result below 0 or above 1,000 km a day is rejected as implausible.
+- Vehicles without that history use the workshop's average for the same vehicle use (once 5+ other vehicles of that use have their own history), otherwise a default by vehicle use (decision D23; see §10).
 - Dashboard card: "Mileage estimates are now within X% of actual readings" (median error, last 30 days).
 
 ### AI reply sorting

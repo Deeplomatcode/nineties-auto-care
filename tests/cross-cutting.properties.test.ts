@@ -6,9 +6,8 @@ import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import fc from 'fast-check'
-import { createClient } from '@aws-amplifygen3/backend-client-js'
 import {
-  BACKEND_URL, Cleanup, PUBLISHABLE_KEY, RUN_PASSWORD, anonClient, makeCustomer, makeReminder, makeServiceRecord,
+  Cleanup, anonClient, createUserAndSignIn, makeCustomer, makeReminder, makeServiceRecord,
   makeVehicle, makeVehiclePassport, makeWorkshop, serviceClient, type Client, type TestUser,
 } from './helpers.ts'
 
@@ -81,18 +80,10 @@ function must<T extends { error: { message: string } | null }>(res: T, what: str
 
 async function signUp(label: string): Promise<TestUser> {
   const email = `zz-test-${label}-${RUN_ID}@example.com`
-  const client = createClient(BACKEND_URL, PUBLISHABLE_KEY)
-  const up = await client.auth.signUp.email({ email, password: RUN_PASSWORD, name: `ZZ-TEST ${label}` })
-  if (up.error) throw new Error(`sign-up failed: ${up.error.message}`)
-  let id = up.data?.user?.id
-  if (!up.data?.session) {
-    const inn = await client.auth.signIn.email({ email, password: RUN_PASSWORD })
-    if (inn.error) throw new Error(`sign-in failed: ${inn.error.message}`)
-    id = inn.data?.user?.id ?? id
-  }
-  if (!id) throw new Error('no user id returned')
-  cleanup.trackUser(id)
-  return { id, email, client }
+  // Created by an operator-style admin call, not signUp.email: self-sign-up is off on deployed envs.
+  const user = await createUserAndSignIn(email, `ZZ-TEST ${label}`)
+  cleanup.trackUser(user.id)
+  return user
 }
 
 async function buildWorkshopData(owner: TestUser, id: string, memberRows: Record<string, string>): Promise<Ws> {
