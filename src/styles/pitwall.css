@@ -1,0 +1,155 @@
+/* Pit Wall (Spec 4a, design-system §5). Design-system tokens only; mobile-first from 360px; every
+ * control at least 48 x 48; no shadows on cards (borders only); works in Daylight and Night because
+ * every colour is a token that [data-theme="night"] re-points. */
+
+.pw { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Racing term as a small eyebrow, plain label beside it at least as large (design-system §1–2). */
+.pw-eyebrow {
+  display: block; font-family: var(--font-data); font-weight: 700; font-size: var(--text-micro);
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted);
+}
+.pw-label { font-weight: 600; font-size: var(--text-body); }
+.pw-eyebrow-line { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+
+.pw-title { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.pw-h2 { display: flex; flex-direction: column; gap: 2px; margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); }
+.pw-live:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pw-state { margin: 0; }
+.pw-state--error { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+
+/* Shared action control: 48px minimum, text first, icon optional. */
+.pw-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-width: 48px; min-height: 48px; padding: var(--space-2) var(--space-4);
+  background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-md);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-body); line-height: 1.2;
+  text-align: left; text-decoration: none; cursor: pointer;
+  transition: background-color var(--motion-tap) var(--ease-race);
+}
+.pw-action:hover:not(:disabled) { background: var(--color-surface-alt); }
+.pw-action:disabled { cursor: not-allowed; color: var(--color-muted); background: var(--color-surface-alt); }
+.pw-action--primary { border: 2px solid var(--color-ink); }
+.pw-action__text { display: flex; flex-direction: column; }
+.pw-action svg { flex: 0 0 auto; transition: transform var(--motion-tap) var(--ease-race); }
+.pw-action[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Race Control strip */
+.pw-race-control { display: flex; flex-direction: column; gap: var(--space-3); }
+.pw-hero-count { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--text-display); line-height: 1.1; }
+.pw-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pw-filter {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 48px; min-width: 48px; padding: 0 var(--space-4);
+  background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-pill);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-body); cursor: pointer;
+}
+.pw-filter[aria-pressed="true"] { background: var(--color-ink); color: var(--color-bg); border-color: var(--color-ink); }
+.pw-filter__count { font-family: var(--font-data); font-weight: 700; }
+
+/* Workshop Health strip: two labelled numbers, no gauges, no trend arrows. */
+.pw-health { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+@media (min-width: 40rem) { .pw-health { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pw-measure { background: var(--color-surface); border: var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-1); }
+.pw-measure__button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1);
+  width: 100%; min-height: 48px; padding: var(--space-2) var(--space-3);
+  background: transparent; color: var(--color-ink); border: 0; border-radius: var(--radius-sm);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.pw-measure__value { font-family: var(--font-data); font-weight: 700; font-size: var(--text-body); overflow-wrap: anywhere; }
+.pw-measure__definition, .pw-measure__demo { margin: 0; padding: 0 var(--space-3) var(--space-2); font-size: var(--text-small); color: var(--color-muted); }
+
+/* Reminder row (min 88px): 4px status bar, rank, customer, car, reason, delta, chip, actions. */
+.pw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.pw-row {
+  display: flex; min-height: 88px; overflow: hidden;
+  background: var(--color-surface); border: var(--border-hairline); border-radius: var(--radius-md);
+  animation: pw-enter var(--motion-enter) var(--ease-race) both;
+}
+.pw-row__bar { flex: 0 0 4px; background: var(--row-color); }
+.pw-row--overdue { --row-color: var(--status-overdue); }
+.pw-row--due_soon { --row-color: var(--status-due); }
+.pw-row--contacted { --row-color: var(--status-contacted); }
+.pw-row--booked { --row-color: var(--status-booked); }
+.pw-row--lost { --row-color: var(--status-lost); }
+.pw-row__content { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3); }
+.pw-row__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.pw-row__rank { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); }
+.pw-row__rank .pw-eyebrow { display: inline; }
+.pw-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill);
+  background: var(--row-color); color: var(--status-on);
+  font-weight: 600; font-size: var(--text-small);
+}
+.pw-row__customer { margin: 0; font-weight: 600; font-size: 1.125rem; overflow-wrap: anywhere; }
+.pw-row__vehicle { margin: 0; color: var(--color-muted); overflow-wrap: anywhere; }
+.pw-row__reason { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: space-between; font-family: var(--font-data); font-weight: 500; }
+.pw-row__delta { font-weight: 700; }
+.pw-row__actions, .pw-row__more, .pw-empty__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.pw-row__actions .pw-action--primary { flex: 1 1 12rem; }
+.pw-row__note { margin: 0; font-size: var(--text-small); color: var(--color-muted); }
+
+/* Collapsed "No response / lost" group (design-system §2 "Retired"). */
+.pw-lost { display: flex; flex-direction: column; gap: var(--space-2); }
+.pw-lost__toggle { justify-content: space-between; width: 100%; }
+
+/* Getting started (design-system §2 "Formation lap"). */
+.pw-empty { background: var(--color-surface); border: var(--border-hairline); border-radius: var(--radius-md); padding: var(--space-4); }
+.pw-empty p { margin: 0; }
+
+/* Offline banner: amber means a connection problem only (design-system §5). */
+.pw-offline {
+  display: flex; align-items: center; gap: var(--space-2); margin: 0;
+  padding: var(--space-3) var(--space-4); border-radius: var(--radius-md);
+  background: var(--status-due); color: var(--status-on); font-weight: 600;
+}
+
+/* Armed "Mark lost" (second tap confirms) and a failed action's message on the row. */
+.pw-action--confirm { border: 2px solid var(--status-overdue); color: var(--status-overdue); }
+.pw-row__error { margin: 0; font-weight: 600; color: var(--status-overdue); }
+
+/* Bottom sheets (design-system §5): the only place a shadow is used. The backdrop is the ink token
+ * at reduced opacity, so it darkens the page in both themes. */
+.pw-sheet-layer { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; }
+.pw-sheet-backdrop { position: absolute; inset: 0; background: var(--color-ink); opacity: 0.4; }
+.pw-sheet {
+  position: relative; width: 100%; max-width: 40rem; max-height: 90vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  background: var(--color-surface); color: var(--color-ink);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0; box-shadow: var(--shadow-sheet);
+  animation: pw-sheet-in var(--motion-enter) var(--ease-race) both;
+}
+.pw-sheet .pw-h2:focus { outline: none; }
+.pw-sheet .pw-h2:focus-visible { outline: 3px solid var(--color-volt); outline-offset: 2px; }
+.pw-sheet__to { margin: 0; color: var(--color-muted); font-weight: 600; overflow-wrap: anywhere; }
+.pw-sheet__message {
+  margin: 0; padding: var(--space-3); white-space: pre-wrap; overflow-wrap: anywhere;
+  background: var(--color-surface-alt); border: var(--border-hairline); border-radius: var(--radius-md);
+}
+.pw-sheet__reason { margin: 0; font-weight: 600; }
+.pw-sheet__error { margin: 0; font-weight: 600; color: var(--status-overdue); }
+.pw-sheet__fallback { margin: 0; }
+.pw-sheet__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pw-sheet__actions .pw-action--primary { flex: 1 1 12rem; }
+.pw-sheet__form { display: flex; flex-direction: column; gap: var(--space-3); }
+.pw-field { display: flex; flex-direction: column; gap: var(--space-1); }
+.pw-field__label { font-weight: 600; }
+.pw-input {
+  min-height: 48px; width: 100%; padding: var(--space-2) var(--space-3);
+  background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-md);
+  font-family: var(--font-data); font-size: var(--text-body);
+}
+@keyframes pw-sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Motion (design-system §7): one entrance, under 300ms; instant under reduced motion. */
+@keyframes pw-enter { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .pw-row, .pw-sheet { animation: none; }
+  .pw-action svg { transition: none; }
+}

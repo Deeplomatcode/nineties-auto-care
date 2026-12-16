@@ -50,7 +50,7 @@ test('before/after table has two labelled columns', () => {
 
 test('"Built on AWS" strip is text only', () => {
   const strip = html.match(/<p class="landing-aws">[\s\S]*?<\/p>/)![0]
-  assert.match(strip, /Built on AWS Amplify, with Amazon Bedrock for AI reply sorting\./)
+  assert.match(strip, /Built on AWS Amplify\./)
   assert.doesNotMatch(strip, /<(img|svg|picture|image|use)\b/i)
   assert.doesNotMatch(html, /<img\b/i)
 })
@@ -59,7 +59,7 @@ test('footer has privacy link, source link and the Lagos line', () => {
   const footer = html.match(/<footer[\s\S]*<\/footer>/)![0]
   assert.match(footer, /<a href="#\/privacy">Privacy notice<\/a>/)
   assert.match(footer, /<a href="https:\/\/github\.com\/Deeplomatcode\/nineties-auto-care"[^>]*>Source code \(GitHub\)<\/a>/)
-  assert.match(footer, /Built in Lagos, designed for any workshop\./)
+  assert.match(footer, /Made for Lagos workshops\. Designed for any workshop\./)
   assert.doesNotMatch(footer, /Nigerian|Competition/)
 })
 

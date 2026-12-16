@@ -67,3 +67,12 @@ export function isSignedInOnlyRoute(route: RouteName): boolean {
     route === 'import'
   )
 }
+
+/**
+ * Spec 4a Requirement 14.1: a mechanic who opens the signed-in home (#/app) is sent to their own
+ * screen, so the Pit Wall (customer contact data) is never rendered for them. Null when no
+ * redirect applies.
+ */
+export function roleRedirect(route: RouteName, role: string | null): string | null {
+  return route === 'app' && role === 'mechanic' ? '#/mechanic' : null
+}

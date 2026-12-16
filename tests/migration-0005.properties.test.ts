@@ -33,6 +33,13 @@ before(async () => {
     if (error) throw new Error(`membership setup failed: ${error.message}`)
   }
   customer = await makeCustomer(users.owner, cleanup, ownerWorkshop)
+  // Spec 4a (M2): moving a reminder to 'sent' needs the customer's WhatsApp consent to be given,
+  // so Property 12's customer gives it once here.
+  const consent = await svc.from('consents').insert({
+    workshop_id: ownerWorkshop, customer_id: customer, channel: 'whatsapp', purpose: 'service_reminders',
+    status: 'given', captured_by: 'system', source: 'test-property-12',
+  })
+  assert.equal(consent.error, null, consent.error?.message)
   vehicle = await makeVehicle(users.owner, cleanup, ownerWorkshop, customer)
   baseRecord = await makeServiceRecord(users.owner, cleanup, ownerWorkshop, vehicle)
   baseReminder = await makeReminder(cleanup, ownerWorkshop, vehicle, baseRecord, { lead_days: 30 })
@@ -278,7 +285,16 @@ describe('Property 12: reminders update scope', () => {
     const forbiddenKeys = Object.keys(forbiddenPatch) as (keyof typeof forbiddenPatch)[]
     const arb = fc.record({
       caller: fc.constantFrom('owner', ...ROLES, 'other'),
-      allowed: fc.record(allowedPatch, { requiredKeys: [] }),
+      // Spec 4a (M2) rules, which have their own tests: a move to 'sent' is on WhatsApp, and a
+      // 'booked' status carries a booked_for time. Everything else is generated as before.
+      allowed: fc.record(allowedPatch, { requiredKeys: [] }).chain((a) =>
+        fc.date({ min: new Date('2020-01-01'), max: new Date('2040-01-01'), noInvalidDate: true }).map((d) => {
+          const patch: Record<string, unknown> = { ...a }
+          if (patch.status === 'sent') patch.channel = 'whatsapp'
+          if (patch.status === 'booked' && !patch.booked_for) patch.booked_for = d.toISOString()
+          return patch as typeof a
+        }),
+      ),
       forbidden: fc.record(forbiddenPatch, { requiredKeys: [] }),
     }).filter((r) => Object.keys(r.allowed).length + Object.keys(r.forbidden).length > 0)
 

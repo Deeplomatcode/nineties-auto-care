@@ -110,7 +110,9 @@ describe('migration 0004: catalog', () => {
   it('workshop_id-immutability trigger is attached to both tables', () => {
     const rows = localQuery(
       `select tgrelid::regclass::text as tbl from pg_trigger
-       where tgrelid in ('public.service_records'::regclass, 'public.service_costs'::regclass) and not tgisinternal and tgname not like '%write_audit_log' order by 1`,
+       where tgrelid in ('public.service_records'::regclass, 'public.service_costs'::regclass) and not tgisinternal and tgname not like '%write_audit_log'
+         -- Spec 4a migration M1 adds service_records_mark_reminders_returned; match the workshop_id trigger by name so it does not count here.
+         and tgname like '%block_workshop_id_change' order by 1`,
     )
     assert.deepEqual(rows.map((r) => r.tbl), ['service_costs', 'service_records'])
   })

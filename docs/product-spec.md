@@ -8,7 +8,7 @@
 - **Tunde** (fictional) is a service adviser at a long-established workshop in Lagos. Services are tracked in a paper book, so reminders depend on memory, and he only notices a customer has gone elsewhere when they stop coming.
 - **Bola** (fictional) lives in Ogun State and drives into Lagos for work every day. Her car reaches its service mileage weeks before a date-based reminder would fire.
 
-**Market:** Greater Lagos — Lagos and nearby Ogun towns — where long daily drives make mileage-based reminders essential. Built in Lagos, designed for any Nigerian workshop.
+**Market:** Greater Lagos — Lagos and nearby Ogun towns — where long daily drives make mileage-based reminders essential. Made for Lagos workshops. Designed for any workshop.
 
 ## 2. How it works: a closed loop
 **Remind → Reply → AI understands → Action → Customer returns (or not) → System learns → Remind…**
@@ -19,7 +19,7 @@
 | F1 | Sign-in, roles, workshop separation | Staff sign in; roles (owner, manager, service adviser, mechanic) control what each person sees; each workshop's data is separated inside the database with row-level security, so many workshops can share the app safely. |
 | F2 | Customer & vehicle records + CSV import | Add, edit and search customers, vehicles and service records; import a spreadsheet; phone numbers and plates are tidied automatically; possible duplicates (same phone, plate or VIN) are shown for staff to decide — never merged automatically. |
 | F3 | Daily reminder engine | Every night (02:00 Lagos time, so the day's list is ready before the workshop opens) a scheduled job finds vehicles due by **date** or by **estimated mileage**, at 30, 14, 7 and 0 days before; never creates a duplicate; skips anyone without consent or who opted out. |
-| F4 | Dashboard, one-tap WhatsApp and AI reply sorting | Lists due soon, overdue, contacted, booked and lost-to-follow-up; each reminder opens WhatsApp with a ready-written message; the customer's reply comes back in via **Share** (Android) or paste; AI sorts it into book / reschedule / unhappy / stop / other and picks out any mileage mentioned; a person always confirms; unhappy customers are flagged for a call-back. |
+| F4 | Pit Wall queue, one-tap WhatsApp and booking *(built)*; AI reply sorting *(Spec 4b)* | **Built:** the queue lists overdue, due soon, contacted, booked and lost rows; each row opens WhatsApp with a ready-written message, but only when the customer has given consent for WhatsApp; staff can book, change a booking, mark a row lost and reopen it. **Spec 4b, not built:** the customer's reply comes back in via **Share** (Android) or paste; AI sorts it into book / reschedule / unhappy / stop / other and picks out any mileage mentioned; a person always confirms; unhappy customers are flagged for a call-back. |
 | F5 | QR service passport *(Spec 5)* | A public page per vehicle, reachable by a QR sticker, laid out as in `docs/design-system.md` §6 — useful when the car is sold. It shows the next service due (date or mileage, with how much of the interval is used), the vehicle's make, model, year, fuel type and masked plate, and its completed services newest first (date, mileage and plain-English service type), each marked as verified by the workshop, plus a click-to-chat button to the **workshop's** number only. It never shows the owner's name, phone, email or address, the VIN, prices, technician, notes or internal codes. |
 | S1 | Works during network drops *(stretch goal)* | Today's list opens with no signal; logged replies sync later. |
 
@@ -62,7 +62,7 @@ Every business table includes `workshop_id` and is protected by row-level securi
 | `audit_log` | id, workshop_id, actor, action, entity, entity_id, at |
 
 - `next_due_date = last_service_date + service_interval_days`; `next_due_mileage = last_service_mileage + mileage_interval`.
-- When a new service record is saved, the latest open reminder for that vehicle becomes `outcome = returned`; no visit 30 days after due → `not_returned`. The dashboard shows the return rate.
+- When a new service record is saved, every open reminder in the previous cycle becomes `outcome = returned`. `not_returned` is written only when staff tap **Mark lost** (and **Reopen** sets it back to `pending`). A cycle with no reply, no booking and no return, whose 0-day message was sent more than 7 days ago, shows on the Pit Wall as "No response"; that status is worked out when the queue loads and is never stored. The Pit Wall shows the all-time return rate: cycles that came back for a service, out of those that came back or are lost.
 - The public passport is served by a database function readable by anonymous users via the token; it shows workshop name, make/model/year, a masked plate and service dates/types only.
 
 ## 6. Reminder rules
@@ -102,7 +102,8 @@ Validation: required fields; Nigerian phone normalisation (080… → +23480…)
 1. Data foundation — tables, row-level security, roles, fictional demo data, isolation tests.
 2. Records and CSV import.
 3. Reminder engine with self-correcting mileage and outcomes (Lambda + EventBridge Scheduler, AWS SAM).
-4. Dashboard, WhatsApp links, Share/paste reply capture and AI.
+4a. Pit Wall queue, WhatsApp links and booking (built).
+4b. Share/paste reply capture and AI.
 5. QR service passport.
 6. *(Stretch)* Offline list.
 7. Polish, tests and README.

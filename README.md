@@ -28,6 +28,8 @@ one built, tested and reviewed before the next began:
    history, CSV import and the one-click demo.
 3. [`reminder-engine`](.kiro/specs/reminder-engine): the nightly job that creates date and
    mileage reminders, corrects each vehicle's mileage estimate and resets the demo.
+4. [`pit-wall-queue`](.kiro/specs/pit-wall-queue): the Pit Wall queue screen, one-tap WhatsApp,
+   booking and Mark lost.
 
 The day-to-day account of what was built and why is in
 [`docs/build-diary.md`](docs/build-diary.md).
@@ -42,8 +44,12 @@ relies on. The Demo Workshop resets to a clean slate every night at 02:00 Lagos 
 
 Once you're in, in about two minutes you can:
 
-1. **See the landing page's hero card** — four ranked sample rows with status colours, the same
-   pattern the in-app reminders queue will use once its screen is built (Spec 4).
+1. **Open the Pit Wall** (the home screen). Every status is present: Overdue, Due soon,
+   Contacted, Booked and Lost. Tap **Send on WhatsApp** on a row to see the message preview;
+   sending is disabled, with the reason shown, when the customer has no WhatsApp number or hasn't
+   given consent. You can also book, change a booking, mark a row lost with a second tap, and
+   reopen it. The Workshop Health strip shows the all-time Return rate and Mileage estimate
+   accuracy, labelled as fictional demo data.
 2. **Open Customers** and search by name, phone or plate.
 3. **Open a vehicle's service history** and see its due-status badge — *Overdue*, *Due soon* or
    *OK*, computed from whichever of date or mileage comes first, never colour alone.
@@ -95,7 +101,10 @@ Once you're in, in about two minutes you can:
   rendered — checked by an exhaustive, not sampled, test against every query that screen makes.
 - **Consent is append-only.** A consent decision is inserted, never updated or deleted; the
   customer's current status is always read from the latest decision on record, so there is no
-  "silently edited" consent history.
+  "silently edited" consent history. Consent is kept per channel (WhatsApp, SMS, email): a
+  decision recorded on the customer page or by CSV import is written to all three channels in one
+  insert, and the database refuses to mark a reminder sent on a channel the customer hasn't
+  agreed to.
 - **The demo account is contained, not just hidden.** While signed in as the demo user, the app
   hides every account-settings control and the "set up a new workshop" entry point, regardless of
   that account's real membership count — but this is a UI-level mitigation, not a backend
@@ -107,6 +116,9 @@ Once you're in, in about two minutes you can:
 
 - **The demo is a shared public account.** It resets every night at 02:00 Lagos time, so until
   then you may see changes other visitors made.
+- Customers whose consent was saved before 15 Dec may carry old `'app'` consent rows. Sending to
+  them is still blocked correctly, but the nightly job can queue a reminder for them. No real
+  customers exist yet.
 - A full analysis of this trade-off and its mitigations lives in the project's own design
   documentation and build diary (`docs/build-diary.md`), not here.
 
@@ -127,7 +139,7 @@ supported.
 
 ## Testing
 
-- **447 tests** as of Spec 3's close (with invite-only sign-up), run with `npm test`
+- **546 tests** as of Spec 4a's close, run with `npm test`
   (`tsx --test --test-concurrency=1`, deliberately not run in parallel — several tests touch the
   same seeded rows). This count will grow with each later spec; look at the test runner's own
   summary line for the current total rather than treating this number as fixed.
@@ -143,19 +155,19 @@ supported.
 
 ## Honest limits
 
-This is Spec 3 of a build done in order. The nightly reminder engine is built and running on
-preview; it creates reminders, but there is no screen for them yet. Not yet built:
-
-- The **reminders queue screen, one-tap WhatsApp and AI reply sorting** (Spec 4).
+This is Spec 4a of a build done in order. The Pit Wall queue, one-tap WhatsApp, booking and Mark
+lost are built. Not yet built:
+- **AI reply sorting and Share/paste reply capture** (Spec 4b).
 - The **public QR service passport** page (the landing page's link to it is a "coming soon"
   placeholder today).
-- Working offline (a stated stretch goal, not committed).
+- Working offline (a stated stretch goal, not committed). The Pit Wall shows an offline banner and
+  disables its actions, but there is no offline queue.
+- A nightly job that skips cycles that already have a booking.
 - Invite-only: staff accounts are created by an operator; an in-app 'Add a team member' screen comes after the competition.
-
 All data in this build — the demo workshop included — is fictional. No real workshop, customer,
 or phone number has ever been entered into this project.
 
-## Built in Lagos, designed for any workshop
+## Made for Lagos workshops. Designed for any workshop.
 
 The product is built first for a Lagos workshop's own day-to-day Nigerian English, phone numbers
 and WhatsApp habits — but nothing about a specific country is hard-coded into the rules

@@ -2,12 +2,10 @@ import { useState } from 'react'
 import ThemeToggle from './ThemeToggle'
 import { signOutEverywhere } from '../session'
 
-const dateText = new Intl.DateTimeFormat('en-NG', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-}).format(new Date())
+import { formatLagosHeaderDate } from '../lib/display'
+
+// "Mon 15 Dec 2026", Africa/Lagos, from the shared date formatter (Spec 4a Requirement 20.3).
+const dateText = formatLagosHeaderDate(new Date())
 
 // `showSettings` is the single switch for the settings entry point. A later demo-session check
 // only has to pass `showSettings={false}` (via Layout) to hide it.

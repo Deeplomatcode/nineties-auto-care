@@ -174,23 +174,44 @@ export interface CurrentConsent {
   captured_at: string
 }
 
-/** Reads this customer's current (latest-wins) consent per purpose, from the current_consents view. */
+/**
+ * The channels a staff-recorded decision covers (D31: consent is stored per channel). The send rule
+ * and the nightly job check the 'whatsapp' row, so a decision must reach every channel at once.
+ */
+export const CONSENT_CHANNELS = ['whatsapp', 'sms', 'email'] as const
+
+/**
+ * Reads this customer's current consent: one entry per purpose, latest decision wins.
+ * current_consents holds one row per (channel, purpose), so the rows are collapsed here by
+ * captured_at, with seq breaking ties, the same order the view itself uses.
+ */
 export async function getCurrentConsents(
   client: CustomerClient,
   customerId: string,
 ): Promise<{ consents: CurrentConsent[]; error: string | null }> {
   const { data, error } = await client
     .from('current_consents')
-    .select('purpose, status, captured_at')
+    .select('purpose, status, captured_at, seq')
     .eq('customer_id', customerId)
   if (error) return { consents: [], error: "We couldn't load this customer's consent status. Please try again." }
-  return { consents: (data ?? []) as unknown as CurrentConsent[], error: null }
+  const latest = new Map<ConsentPurpose, CurrentConsent & { seq: number }>()
+  for (const row of (data ?? []) as unknown as (CurrentConsent & { seq: number })[]) {
+    const prev = latest.get(row.purpose)
+    const newer = !prev
+      || Date.parse(row.captured_at) > Date.parse(prev.captured_at)
+      || (Date.parse(row.captured_at) === Date.parse(prev.captured_at) && Number(row.seq) > Number(prev.seq))
+    if (newer) latest.set(row.purpose, row)
+  }
+  const consents = [...latest.values()].map(({ purpose, status, captured_at }) => ({ purpose, status, captured_at }))
+  return { consents, error: null }
 }
 
 /**
  * Records a new consent decision. This is an insert only: consents has no UPDATE/DELETE grant,
  * so there is deliberately no "edit" or "withdraw in place" function here — recording a new
  * decision (e.g. status: 'withdrawn') is how a previous one is superseded.
+ * One decision is written as one row per channel in CONSENT_CHANNELS, in a single insert, so
+ * either every channel changes or none does.
  */
 export async function recordConsent(
   client: CustomerClient,
@@ -202,7 +223,7 @@ export async function recordConsent(
 ): Promise<{ error: string | null }> {
   const { error } = await client
     .from('consents')
-    .insert({ workshop_id: workshopId, customer_id: customerId, channel: 'app', purpose, status, source })
+    .insert(CONSENT_CHANNELS.map((channel) => ({ workshop_id: workshopId, customer_id: customerId, channel, purpose, status, source })))
   if (error) return { error: "We couldn't save this consent decision. Please try again." }
   return { error: null }
 }

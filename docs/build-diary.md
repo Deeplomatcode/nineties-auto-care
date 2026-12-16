@@ -6,7 +6,7 @@
 
 - Node v26.6.0 and npm 11.18.0 already met requirements.
 
-- Installed the Amplify skill with `aws agent-toolkit add-skill --skill-name aws-amplify` (installed to Kiro, Claude Code and others).
+- Installed the Amplify skill with `aws agent-toolkit add-skill --skill-name aws-amplify` (installed to Kiro and others).
 
 - Restarted Kiro; the agent loaded `aws-amplify` and confirmed it supports Amplify Gen 3 (hosting, Postgres, auth, row-level security).
 
@@ -24,7 +24,7 @@ Evidence (local, docs/build-evidence/): 01-amplify-skill-installed, 02-kiro-conf
 
 ## 10 Dec 2026 — Stage 5
 
-- $10/month budget alert created inside the competition account (management-account route was blocked by a billing-view access error).
+- A monthly budget alert created inside the competition account (management-account route was blocked by a billing-view access error).
 
 - Uptime check: GitHub Actions every 15 min (curl only, no third-party actions, read-only permissions), URL held in a repo variable so production is a one-line change later. First run passed.
 
@@ -206,7 +206,7 @@ visitor, not only for the Node smoke tests. No console errors.
   review pass.
 - The due-date format is inconsistent: "14 Sept 2026" uses four letters while other months use
   three ("13 Dec"). Use a consistent 3-letter month abbreviation everywhere a date is displayed.
-- Spec 1's own seed workshop ("Nineties Auto Care") uses real car brand names (Mazda, Toyota),
+- Spec 1's own seed workshop ("Nineties Auto Care") uses real car brand names,
   predating this spec's no-brand-names rule. Staff accounts are not public, so a judge cannot
   reach this workshop's data — but it must never appear in a screenshot or the product video,
   which uses the Demo Workshop only. Preview is reset before production deploys regardless;
@@ -342,5 +342,50 @@ running inside Lambda or the caller passes `allWorkshops: true`. `scripts/run-jo
 requires `--workshop <id>` or `--all-workshops` and prints the workshops it will touch before
 running. **From now on, only one agent session works on Spec 3.**
 
+## Pit Wall queue (Spec 4a) — 15–16 Dec 2026
+### What was built
+The Pit Wall is the home screen: a ranked queue of Overdue, Due soon, Contacted, Booked and Lost
+rows, a "Send on WhatsApp" sheet, a booking sheet, a two-tap Mark lost, Reopen, and the Workshop
+Health strip. Six migrations support it. M1 marks a cycle's reminders returned when a service is
+recorded. M2 enforces the send and booking rules in the database. M3 adds demo history. M4 audits
+reminder changes. M5 narrows the booking rule to the moment of booking. M6 adds recent demo mileage
+readings.
+### An audit gap found and closed (M4)
+Changes to reminders did not reach `audit_log`: the audit trigger covered 8 tables and `reminders`
+was not one of them. One trigger now sends reminder writes to the existing audit function, which is
+unchanged, so every send, booking, Mark lost and Reopen leaves a row of identifiers only. The test
+that counts audited tables now expects 9.
+### Consent checked per channel, WhatsApp-only as a separate rule
+The send rule checks consent for the reminder's own channel, so a "given" on SMS does not allow a
+WhatsApp send. That reminders can only be sent on WhatsApp in this build is a separate rule, so
+relaxing it later touches one place.
+### The "Sept" fix
+The browser's date library wrote September as "Sept", so the history screen read "1 Sept 2026".
+One shared date formatter with fixed English month and weekday names now writes "Sep" on every
+screen, whatever the runtime's date data says.
+### Why lost-to-follow-up is computed, not stored
+A cycle is "No response" when its 0-day message went out more than 7 days ago with no reply, no
+booking and no return. That is worked out when the queue loads and never written, so a booking (or,
+later, a captured reply) moves the row out of Lost with no clean-up job. Only an explicit Mark lost
+writes `not_returned`, and Reopen undoes it. This replaces the old "no visit 30 days after due"
+rule in the product spec.
+### A bug found in the manual browser check: consent was saved on the wrong channel
+Recording "consent withdrawn" on the customer page did not stop WhatsApp. The page saved the
+decision on one channel, `app`, but the send rule, the Pit Wall and the nightly job all read the
+`whatsapp` channel, so a customer who had withdrawn could still be sent a reminder.
+The fix: recording a decision now writes one row per channel (WhatsApp, SMS, email) in a single
+insert, with the same purpose, status and source. The customer page still shows one status per
+purpose, latest decision winning. The CSV import had the same fault, because an imported row with
+consent given was also saved on `app` only, and it got the same fix.
+Tests cover it. Withdrawing makes the WhatsApp consent read as not given. The database then refuses
+the send with `channel_consent_required`. Recording "given" again allows it. A separate test shows
+that an imported row with consent given reads as given for WhatsApp.
+### Known gap: old `app` consent rows
+Consent saved before the fix has an `app` row and no WhatsApp row. Sending to such a customer stays
+blocked, which is correct. But the nightly job queues a reminder when any channel is given (decided
+14 Dec), so for those customers it can still queue one that cannot be sent. Logged, not fixed: no
+real customers exist yet, and the demo data is reset after the fix.
+### Where it stands
+546 tests pass, up from 447 at the close of Spec 3. Nothing is deployed yet.
 ## Local reset checklist
 After every local reset: reload seed.sql and seed-demo-workshop.sql, and recreate demo@ and owner-local@ from .secrets/.

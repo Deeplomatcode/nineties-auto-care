@@ -152,7 +152,14 @@ describe('reset_demo_workshop(): delete order', opts, () => {
     assert.equal(reset.error, null, `the reset must succeed with reminders and replies present: ${reset.error?.message}`)
     assert.deepEqual((await svc.from('reminders').select('id').eq('id', reminderId)).data, [])
     assert.deepEqual((await svc.from('customer_replies').select('id').eq('workshop_id', DEMO_WORKSHOP)).data, [])
-    assert.deepEqual((await svc.from('reminders').select('id').eq('workshop_id', DEMO_WORKSHOP)).data, [], 'the reseed creates no reminders')
+    // Spec 4a (M3): the reseed creates exactly the 13 fictional history reminders (d7...01 to ...13),
+    // and the test reminder and reply above are gone.
+    const seeded = ((await svc.from('reminders').select('id').eq('workshop_id', DEMO_WORKSHOP)).data ?? []) as Array<{ id: string }>
+    assert.deepEqual(
+      seeded.map((r) => r.id).sort(),
+      Array.from({ length: 13 }, (_, i) => `d7000000-0000-4000-9000-${String(i + 1).padStart(12, '0')}`),
+      'the reseed creates exactly the 13 seeded history reminders',
+    )
     const customers = await svc.from('customers').select('id').eq('workshop_id', DEMO_WORKSHOP)
     assert.equal((customers.data ?? []).length, 12, 'the Demo Workshop is reseeded')
   })

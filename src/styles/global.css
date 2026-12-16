@@ -32,6 +32,9 @@
 
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
+/* The hidden attribute always wins. Without this, any class that sets display (flex, grid, block)
+ * overrides the browser's own [hidden] rule and a "hidden" panel shows anyway (Spec 4a, D check). */
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--color-bg); color: var(--color-ink);
@@ -54,7 +57,10 @@ h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--text-h
   border-bottom: 2px solid var(--color-brand);
 }
 .app-header__id { flex: 1 1 0; min-width: 0; }
-.app-header__name, .app-header__date { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Wrap rather than truncate (Spec 4a, D check at 360px): a long workshop name or the date takes a
+ * second line instead of being cut off. The header grows past 56px only when it has to. */
+.app-header__name, .app-header__date { margin: 0; overflow-wrap: anywhere; }
+.app-header { padding-top: var(--space-1); padding-bottom: var(--space-1); }
 .app-header__name { font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.2; }
 .app-header__date { font-family: var(--font-data); font-weight: 500; font-size: var(--text-body); line-height: 1.2; color: var(--color-muted); }
 .app-header__actions { display: flex; align-items: center; gap: var(--space-2); flex: 0 0 auto; }

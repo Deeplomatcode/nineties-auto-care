@@ -1,13 +1,3 @@
-// Signed-in home route (#/app). Checkpoint E has no queue yet (Spec 3 builds the Pit Wall), so
-// this links straight to Customers — the one screen that exists and does real work today.
-export default function Home() {
-  return (
-    <section className="auth" aria-labelledby="home-title">
-      <h1 id="home-title">Today's work</h1>
-      <p>The reminders queue is coming in a later spec.</p>
-      <a className="app-tap auth-button auth-button--primary" href="#/customers">
-        Go to Customers
-      </a>
-    </section>
-  )
-}
+// Signed-in home route (#/app). Spec 4a replaces the Checkpoint E placeholder with the Pit Wall;
+// this file is kept as the route's entry point so nothing that imports Home has to change.
+export { default } from './PitWallScreen'

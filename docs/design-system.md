@@ -107,7 +107,7 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Mark lost:** a button, with a second tap to confirm. No swipe gestures, no snooze.
 
-- **Workshop Health strip:** two labelled numbers with trend arrows, Return rate and Mileage estimate accuracy. Tap shows a one-line definition. No decorative gauges.
+- **Workshop Health strip:** two labelled numbers, Return rate and Mileage estimate accuracy. In this build both are all-time figures with no trend arrows, so the strip makes no claim about change over time, and the wording is "came back for a service", never "won back". Tap shows a one-line definition. In the demo, a note reads "Figures from fictional demo data". No decorative gauges.
 
 - **Add vehicle:** a full-width bottom button, not a floating button.
 
@@ -169,7 +169,7 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Before/after table:** two columns, "Without Nineties Auto Care" and "With Nineties Auto Care", each row a plain-English contrast (for example: "Reminders depend on memory" vs. "Reminders go out automatically, by date or mileage"). Same card border style as the rest of the app (`--border-hairline`), not a marketing-site gradient. No tilt or other motion on these cards — the hero preview card (above) is the landing page's one motion moment, not this table.
 
-- **"Built on AWS" strip:** a plain text line, for example "Built on AWS Amplify, with Amazon Bedrock for AI reply sorting." **Text only, no AWS or partner logos**, consistent with Section 1's no-borrowed-assets rule.
+- **"Built on AWS" strip:** a plain text line, for example "Built on AWS Amplify." **Text only, no AWS or partner logos**, consistent with Section 1's no-borrowed-assets rule.
 
 - **Buttons:** two primary actions, same button styling as the rest of the app (no gradients, no shadow beyond `--shadow-sheet` where a sheet opens):
   - **"Try the live demo"** — opens the dashboard signed in as a demo account.
@@ -177,7 +177,7 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Demo banner:** shown across every screen reached from "Try the live demo", including the sample passport: "Demo: fictional data, resets every night." A calm, neutral strip: `background: var(--color-ink); color: var(--color-bg);` — the two tokens swap together under `[data-theme="night"]`, so the banner stays dark-on-light in Daylight and light-on-dark in Night, always readable, never a fixed colour that could wash out in either theme. Never the amber of the offline banner in Section 5, so the two are never mistaken for each other: amber only ever means a connection problem, never means "this is a demo".
 
-- **Footer:** a "Privacy notice" link, a "Source code (GitHub)" link, and the line "Built in Lagos, designed for any Nigerian workshop. Made for the AWS Amplify Your Ideas Competition."
+- **Footer:** a "Privacy notice" link, a "Source code (GitHub)" link, and the line "Made for Lagos workshops. Designed for any workshop. Made for the AWS Amplify Your Ideas Competition."
 
 - **Motion:** the only motion on the landing page is on the hero preview card, applied once on hover/focus, not looping: a slight 3D tilt that straightens out on interaction, as if the card is being picked up and squared to the viewer.
   ```css

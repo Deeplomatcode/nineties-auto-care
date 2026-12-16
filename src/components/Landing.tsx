@@ -5,8 +5,8 @@ import { tryTheLiveDemo } from '../demo'
 export const HEADLINE = "Customers don't leave. They forget."
 export const PROBLEM_LINE = 'Workshops lose customers because nobody remembers to call them back on time.'
 export const REPO_URL = 'https://github.com/Deeplomatcode/nineties-auto-care'
-export const FOOTER_LINE = 'Built in Lagos, designed for any workshop.'
-export const AWS_LINE = 'Built on AWS Amplify, with Amazon Bedrock for AI reply sorting.'
+export const FOOTER_LINE = 'Made for Lagos workshops. Designed for any workshop.'
+export const AWS_LINE = 'Built on AWS Amplify.'
 
 type Status = 'overdue' | 'due' | 'contacted' | 'booked'
 

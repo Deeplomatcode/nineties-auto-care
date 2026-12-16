@@ -17,7 +17,8 @@ test('VehiclesListView shows per-vehicle service history (latest first) with nex
   const html = renderToStaticMarkup(createElement(VehiclesListView, { vehicles, historyByVehicle }))
   // Latest first: Tyre rotation (June) appears before Oil change (January) in the rendered order.
   assert.ok(html.indexOf('Tyre rotation') < html.indexOf('Oil change'))
-  assert.match(html, /Next due: 1 Sept 2026 or 51,000 km/)
+  // Spec 4a shared date formatter: three-letter months everywhere ("Sep", never "Sept").
+  assert.match(html, /Next due: 1 Sep 2026 or 51,000 km/)
 })
 
 test('VehiclesListView shows "No service history yet." for a vehicle with an empty history entry', () => {

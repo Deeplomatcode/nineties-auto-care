@@ -4,6 +4,7 @@
 import type { createClient } from '@aws-amplifygen3/backend-client-js'
 import type { ExistingRecordsIndex } from './lib/findDuplicate'
 import type { NormalisedRow } from './lib/validateRow'
+import { CONSENT_CHANNELS } from './customers'
 
 export type ImportClient = Pick<ReturnType<typeof createClient>, 'from' | 'rpc'>
 
@@ -136,14 +137,15 @@ export async function importOneRow(
     if (row.consentGiven) {
       const { error } = await client
         .from('consents')
-        .insert({
+        // One row per channel in a single insert, as recordConsent does (D31: consent per channel).
+        .insert(CONSENT_CHANNELS.map((channel) => ({
           workshop_id: workshopId,
           customer_id: customerId,
-          channel: 'app',
+          channel,
           purpose: 'service_reminders',
           status: 'given',
           source: 'import (from workshop records)',
-        })
+        })))
       // A consent-write failure does not fail the whole row: the customer and vehicle are
       // already saved, and consent can be recorded by hand afterward. Surfaced as a service-type
       // partial error, the same shape as a record_service failure, so the adviser sees it either way.

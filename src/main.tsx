@@ -9,6 +9,7 @@ import './styles/global.css'
 import './styles/landing.css'
 import './styles/privacy.css'
 import './styles/auth.css'
+import './styles/pitwall.css'
 import App from './App'
 import { initTheme } from './theme'
 

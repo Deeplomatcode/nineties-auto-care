@@ -10,7 +10,7 @@ import CustomerDetailScreen from './components/CustomerDetailScreen'
 import MechanicScreen from './components/MechanicScreen'
 import ImportScreen from './components/ImportScreen'
 import DemoBanner from './components/DemoBanner'
-import { customerIdFromHash, isSignedInOnlyRoute, resolveRoute } from './route'
+import { customerIdFromHash, isSignedInOnlyRoute, resolveRoute, roleRedirect } from './route'
 import {
   getSessionRole,
   getSessionUser,
@@ -73,6 +73,12 @@ export default function App() {
     if (route === 'landing' && signedIn && workshop) window.location.hash = '#/app'
   }, [sessionReady, route, signedIn, workshop])
 
+  // Spec 4a: a mechanic who opens #/app goes to #/mechanic (Requirement 14.1).
+  useEffect(() => {
+    if (!sessionReady) return
+    const target = roleRedirect(route, role)
+    if (target) window.location.hash = target
+  }, [sessionReady, route, role])
   // Route guard: a signed-out visitor is sent to #/sign-in, remembering where they were headed so
   // sign-in can return them there afterward.
   useEffect(() => {
@@ -106,7 +112,7 @@ export default function App() {
       {route === 'privacy' && <Privacy />}
       {route === 'sign-in' && <SignInScreen />}
       {route === 'settings' && <SettingsScreen />}
-      {route === 'app' && <Home />}
+      {route === 'app' && !roleRedirect(route, role) && <Home />}
       {route === 'customers' && <CustomersScreen />}
       {route === 'customer-detail' && customerIdFromHash(hash) && (
         <CustomerDetailScreen customerId={customerIdFromHash(hash)!} />

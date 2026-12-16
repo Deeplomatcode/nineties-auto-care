@@ -5,8 +5,9 @@ import {
   alwaysLocalQuery, Cleanup, localQuery, makeWorkshop, serviceClient, signUpUser, TEST_ENV, type TestUser,
 } from './helpers.ts'
 
+// Spec 4a (M4) adds reminders as the ninth audited table.
 const AUDITED = [
-  'consents', 'customers', 'service_costs', 'service_records', 'vehicle_passports', 'vehicles',
+  'consents', 'customers', 'reminders', 'service_costs', 'service_records', 'vehicle_passports', 'vehicles',
   'workshop_members', 'workshops',
 ]
 
@@ -54,7 +55,7 @@ describe('audit_log catalog', () => {
     assert.ok(rows[0].relrowsecurity === true || rows[0].relrowsecurity === 't' || rows[0].relrowsecurity === 'true')
   })
 
-  it('audit triggers exist on exactly the 8 audited tables', () => {
+  it('audit triggers exist on exactly the 9 audited tables', () => {
     const rows = localQuery<{ tbl: string }>(
       `select c.relname as tbl from pg_trigger t
        join pg_class c on c.oid = t.tgrelid
