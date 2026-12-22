@@ -4,6 +4,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import type { QueueRow } from '../lib/pitWall'
 import { countByStatus, rankRows } from '../lib/pitWall'
+import type { AiAgreement } from '../lib/aiAgreement'
 import type { MileageAccuracy, ReturnRate } from '../lib/workshopHealth'
 import OfflineBanner from './OfflineBanner'
 import RaceControlStrip, { type QueueFilter } from './RaceControlStrip'
@@ -18,7 +19,7 @@ export const GETTING_STARTED_LINE = "Reminders appear here the morning after a c
 export type PitWallState =
   | { kind: 'loading' }
   | { kind: 'error'; message: string }
-  | { kind: 'ready'; rows: QueueRow[]; vehicleCount: number; returnRate: ReturnRate; accuracy: MileageAccuracy }
+  | { kind: 'ready'; rows: QueueRow[]; vehicleCount: number; returnRate: ReturnRate; accuracy: MileageAccuracy; agreement: AiAgreement }
 
 export interface PitWallProps {
   state: PitWallState
@@ -108,7 +109,7 @@ function ReadyQueue(props: PitWallProps & { state: Extract<PitWallState, { kind:
   return (
     <>
       <RaceControlStrip counts={counts} total={state.rows.length} filter={filter} onFilter={props.onFilter} />
-      <WorkshopHealthStrip returnRate={state.returnRate} accuracy={state.accuracy} demo={props.demo} />
+      <WorkshopHealthStrip returnRate={state.returnRate} accuracy={state.accuracy} agreement={state.agreement} demo={props.demo} />
       {state.rows.length === 0 ? (
         <p className="pw-state">{NOTHING_DUE_TEXT}</p>
       ) : (

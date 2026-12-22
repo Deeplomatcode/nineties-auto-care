@@ -1,6 +1,7 @@
 {
   "name": "nineties-auto-care",
   "version": "0.1.0",
+  "license": "Apache-2.0",
   "private": true,
   "description": "Nineties Auto Care: service reminders for a Lagos workshop",
   "type": "module",
@@ -12,14 +13,19 @@
     "build:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/build-for-env.sh preview",
     "build:production": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/build-for-env.sh production",
     "check:no-localhost": "scripts/check-no-localhost.sh",
-    "deploy:preview": "npm run build:preview && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e preview",
+    "deploy:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-preview.sh preview",
     "deploy:production": "npm run build:production && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e production",
     "build:job": "esbuild functions/daily-reminder-job/index.mjs --bundle --platform=node --format=esm --target=node22 --minify --outfile=functions/daily-reminder-job/dist/index.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
+    "build:api": "node scripts/build-api.mjs",
+    "eval:replies": "tsx scripts/eval-replies.ts",
+    "dev:api": "AMPLIFY_TARGET_ENV=local AI_FAKE_MODEL=1 tsx watch server/index.ts",
     "deploy:job:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-job.sh preview"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1194.0",
+    "@aws-sdk/credential-providers": "^3.1194.0",
     "@fontsource/archivo": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.1",
@@ -27,7 +33,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@aws-sdk/credential-providers": "^3.1188.0",
+    "@aws-amplifygen3/adapter-nodejs": "^1.0.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

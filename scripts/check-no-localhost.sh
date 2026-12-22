@@ -18,20 +18,29 @@ if [ ! -d dist ]; then
   exit 1
 fi
 
+# dist/ is always scanned. .amplify/static (the packaged copy that gets uploaded) is scanned too
+# when it exists, so a rebuilt or replaced bundle cannot slip a local value through.
+DIRS=(dist)
+if [ -d .amplify/static ]; then
+  DIRS+=(.amplify/static)
+fi
+
 FOUND=0
-for pattern in 'localhost:3001' 'hpk_v1\.local'; do
-  MATCHES=$(grep -rn -E "$pattern" dist --include="*.js" --include="*.html" || true)
-  if [ -n "$MATCHES" ]; then
-    FOUND=1
-    echo "Found '$pattern' in dist/:" >&2
-    echo "$MATCHES" >&2
-    echo >&2
-  fi
+for dir in "${DIRS[@]}"; do
+  for pattern in 'localhost:3001' 'hpk_v1\.local'; do
+    MATCHES=$(grep -rn -E "$pattern" "$dir" --include="*.js" --include="*.html" || true)
+    if [ -n "$MATCHES" ]; then
+      FOUND=1
+      echo "Found '$pattern' in $dir/:" >&2
+      echo "$MATCHES" >&2
+      echo >&2
+    fi
+  done
 done
 
 if [ "$FOUND" -ne 0 ]; then
-  echo "dist/ contains a local-only backend value. A deployed build must never ship these." >&2
+  echo "A scanned folder contains a local-only backend value. A deployed build must never ship these." >&2
   exit 1
 fi
 
-echo "No local-only backend value found in dist/."
+echo "No local-only backend value found in: ${DIRS[*]}."

@@ -24,8 +24,8 @@
   },
   "deploy": {
     "install": "true",
-    "build": "true",
-    "output_directory": "dist"
+    "build": "npx @aws-amplifygen3/adapter-nodejs build --entrypoint server/dist/index.mjs --route /api --static-dir dist",
+    "output_directory": ".amplify"
   },
   "backend": {
     "auth": {

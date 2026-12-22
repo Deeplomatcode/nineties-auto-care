@@ -20,11 +20,14 @@ describe('error_pct immutability trigger: catalog', () => {
     assert.equal(rows.length, 1)
     assert.match(rows[0].def ?? '', /BEFORE UPDATE ON public\.odometer_readings FOR EACH ROW EXECUTE FUNCTION private\.block_error_pct_change\(\)/)
   })
-  it('odometer_readings has exactly the two expected non-internal triggers', () => {
+  it('odometer_readings has exactly the expected non-internal triggers (Spec 4b migration 3 adds four)', () => {
     const rows = localQuery(
       `select tgname from pg_trigger where tgrelid = 'public.odometer_readings'::regclass and not tgisinternal order by 1`,
     )
-    assert.deepEqual(rows.map((r) => r.tgname), ['odometer_readings_block_error_pct_change', 'odometer_readings_block_workshop_id_change'])
+    assert.deepEqual(rows.map((r) => r.tgname), [
+      'odometer_readings_after_void', 'odometer_readings_block_error_pct_change', 'odometer_readings_block_workshop_id_change',
+      'odometer_readings_check_plausible', 'odometer_readings_check_void', 'odometer_readings_void_audit',
+    ])
   })
   it('columns, policies, indexes and grants on odometer_readings are unchanged', () => {
     const cols = localQuery(
@@ -37,10 +40,13 @@ describe('error_pct immutability trigger: catalog', () => {
         'id:uuid:NO', 'workshop_id:uuid:NO', 'vehicle_id:uuid:NO', 'reading_km:integer:NO',
         'read_at:timestamp with time zone:NO', 'source:text:YES', 'confirmed_by:text:NO',
         'estimate_at_time:numeric:YES', 'error_pct:numeric:YES',
+        'voided_at:timestamp with time zone:YES', 'voided_by:text:YES', 'void_reason:text:YES',
       ],
     )
     const pol = localQuery(`select policyname, cmd from pg_policies where tablename = 'odometer_readings' order by 1`)
-    assert.deepEqual(pol.map((p) => `${p.policyname}:${p.cmd}`), ['odometer_insert_all_roles:INSERT', 'odometer_select_all_roles:SELECT'])
+    assert.deepEqual(pol.map((p) => `${p.policyname}:${p.cmd}`), [
+      'odometer_insert_all_roles:INSERT', 'odometer_select_all_roles:SELECT', 'odometer_void_management:UPDATE',
+    ])
     const idx = localQuery(`select indexname from pg_indexes where schemaname = 'public' and tablename = 'odometer_readings' order by 1`)
     assert.deepEqual(idx.map((i) => i.indexname), ['odometer_readings_pkey'])
     const grants = localQuery(

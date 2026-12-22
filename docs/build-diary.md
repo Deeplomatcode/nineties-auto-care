@@ -386,6 +386,18 @@ blocked, which is correct. But the nightly job queues a reminder when any channe
 14 Dec), so for those customers it can still queue one that cannot be sent. Logged, not fixed: no
 real customers exist yet, and the demo data is reset after the fix.
 ### Where it stands
-546 tests pass, up from 447 at the close of Spec 3. Nothing is deployed yet.
+907 tests pass as of 22 Dec 2026. Spec 4b (reply capture and AI sorting) is on the preview environment.
+20 Dec 2026: AWS notice — Lambda ends Node.js 22 support in 2027. Only the nightly job uses it; its handler is already async. Upgrade to Node.js 24 is planned as a go-live gate before real client use, not before submission.
+## Reply capture and AI sorting (Spec 4b) — 19–22 Dec 2026
+### Preview deploy
+Six migrations, the /api server and the site went to preview only. Checks done by hand: a request with no token is refused (401), the demo shows 7 sample replies, and "AI agreed with staff" shows 67%. Cross-workshop access (404) and skipping voided readings are covered by local tests.
+### A local-only bundle, caught and fixed
+The server adapter re-ran the project's default build while packaging, so the first preview deploy shipped a site that pointed at the local backend. The deploy script now checks the packaged site before upload: no local-only value, the preview backend host present, and the files match the preview build. It passes the preview values to the adapter's build. The next deploy passed all three checks.
+### Parser fix
+The first live AI sort returned "unavailable". The server did not log why. The likely cause was the model wrapping its answer in a code fence or extra text. The parser now accepts a fenced or wrapped answer, with every other check unchanged, and each failure logs a stage. After this fix, a live sort on 21 Dec returned "sorted".
+### Accuracy runs (40 fictional replies, Nova Lite, Prompt_Version v1)
+With no pause between calls the set scored 55% (22/40), with 16 unreadable answers. The reasons were not recorded then. With 0.5 s between calls it scored 72.5% (29/40): 8 calls were throttled by the service's rate limit. With 3 s between calls it scored 90% (36/40) with no unreadable answers, on 22 Dec. The Micro comparison was not run, by owner decision.
+### Accepted limit: accuracy after a void
+A reading's error_pct is written once and never changes. If an earlier reading is voided later, the error_pct of the next reading, which was measured against it, stays in the Mileage estimate accuracy figure. Only the voided reading's own error_pct is left out. Removing it would need a new link between the two readings.
 ## Local reset checklist
 After every local reset: reload seed.sql and seed-demo-workshop.sql, and recreate demo@ and owner-local@ from .secrets/.

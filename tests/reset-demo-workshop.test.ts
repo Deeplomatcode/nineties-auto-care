@@ -151,7 +151,14 @@ describe('reset_demo_workshop(): delete order', opts, () => {
     const reset = await svc.rpc('reset_demo_workshop')
     assert.equal(reset.error, null, `the reset must succeed with reminders and replies present: ${reset.error?.message}`)
     assert.deepEqual((await svc.from('reminders').select('id').eq('id', reminderId)).data, [])
-    assert.deepEqual((await svc.from('customer_replies').select('id').eq('workshop_id', DEMO_WORKSHOP)).data, [])
+    // Spec 4b (Requirement 14): the test reply above is gone and only the 7 seeded sample replies
+    // (d8...01 to ...07) remain.
+    const sampleReplies = ((await svc.from('customer_replies').select('id').eq('workshop_id', DEMO_WORKSHOP)).data ?? []) as Array<{ id: string }>
+    assert.deepEqual(
+      sampleReplies.map((r) => r.id).sort(),
+      Array.from({ length: 7 }, (_, i) => `d8000000-0000-4000-9000-${String(i + 1).padStart(12, '0')}`),
+      'the reseed creates exactly the 7 sample replies and the test reply is gone',
+    )
     // Spec 4a (M3): the reseed creates exactly the 13 fictional history reminders (d7...01 to ...13),
     // and the test reminder and reply above are gone.
     const seeded = ((await svc.from('reminders').select('id').eq('workshop_id', DEMO_WORKSHOP)).data ?? []) as Array<{ id: string }>

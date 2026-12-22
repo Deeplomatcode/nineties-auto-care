@@ -50,7 +50,7 @@ test('before/after table has two labelled columns', () => {
 
 test('"Built on AWS" strip is text only', () => {
   const strip = html.match(/<p class="landing-aws">[\s\S]*?<\/p>/)![0]
-  assert.match(strip, /Built on AWS Amplify\./)
+  assert.match(strip, /Built on AWS Amplify, with Amazon Bedrock for AI reply sorting\./)
   assert.doesNotMatch(strip, /<(img|svg|picture|image|use)\b/i)
   assert.doesNotMatch(html, /<img\b/i)
 })

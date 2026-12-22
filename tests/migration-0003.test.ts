@@ -13,7 +13,7 @@ describe('migration 0003: catalog', () => {
     assert.deepEqual(rows.map((r) => [r.relname, r.relrowsecurity]), [['odometer_readings', 't'], ['vehicles', 't']])
   })
 
-  it('no UPDATE or DELETE grant on odometer_readings; no DELETE grant on vehicles', () => {
+  it('no DELETE grant on odometer_readings or vehicles; odometer UPDATE only on the three void columns (Spec 4b migration 3)', () => {
     const rows = localQuery(
       `select t.tbl, r.role_name,
               has_table_privilege(r.role_name, t.tbl, 'DELETE')::text as del,
@@ -24,9 +24,15 @@ describe('migration 0003: catalog', () => {
     assert.equal(rows.length, 4)
     for (const r of rows) {
       assert.equal(r.del, 'false', `${r.role_name} must not delete from ${r.tbl}`)
-      if (r.tbl === 'public.odometer_readings') assert.equal(r.upd, 'false', `${r.role_name} must not update ${r.tbl}`)
       if (r.role_name === 'anon') assert.equal(r.upd, 'false')
     }
+    // Spec 4b migration 3: authenticated may update only voided_at, voided_by and void_reason.
+    const cols = localQuery<{ column_name: string }>(
+      `select column_name from information_schema.column_privileges
+       where table_schema = 'public' and table_name = 'odometer_readings'
+         and grantee = 'authenticated' and privilege_type = 'UPDATE' order by 1`,
+    )
+    assert.deepEqual(cols.map((c) => c.column_name), ['void_reason', 'voided_at', 'voided_by'])
   })
 
   it('vehicles UPDATE is column-scoped and excludes id and workshop_id', () => {

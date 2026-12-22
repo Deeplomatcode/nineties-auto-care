@@ -474,3 +474,7 @@ the demo looks freshly reset (task 19), and the real scheduled run's `Last used`
   AWS SAM's own build output and the manual-invoke scratch file from task 19 are never staged.
 - Every `sam`, `aws lambda` and `aws logs` command in this plan carries `--profile nineties-comp
   --region eu-west-1` explicitly, matching every other AWS command in the project.
+
+## Go-live gate
+- [ ] 22. Upgrade the nightly job's Lambda runtime before real client production
+  - Go-live gate (before real client production, no later than 30 Apr 2027; not before competition submission): upgrade the nightly job's Lambda runtime nodejs22.x → nodejs24.x. Steps: update Runtime in functions/template.yaml; change the esbuild target node22 → node24 in build:job and scripts/build-api.mjs; bump the uptime workflow to Node 24; run the full test suite; deploy with npm run deploy:job:preview; check one scheduled run in CloudWatch. The handler is already async. The /api server already runs on Node.js 24.

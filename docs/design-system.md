@@ -107,7 +107,7 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Mark lost:** a button, with a second tap to confirm. No swipe gestures, no snooze.
 
-- **Workshop Health strip:** two labelled numbers, Return rate and Mileage estimate accuracy. In this build both are all-time figures with no trend arrows, so the strip makes no claim about change over time, and the wording is "came back for a service", never "won back". Tap shows a one-line definition. In the demo, a note reads "Figures from fictional demo data". No decorative gauges.
+- **Workshop Health strip:** three labelled numbers: Return rate, Mileage estimate accuracy and AI agreed with staff. In this build all are all-time figures with no trend arrows, so the strip makes no claim about change over time, and the wording is "came back for a service", never "won back". Tap shows a one-line definition; for AI agreed with staff it reads "Of the replies the AI sorted, how often staff chose the same category." It shows as, for example, "67% — 2 of 3 replies", and as "Not enough replies yet" when fewer than 3 replies count. In the demo, a note reads "Figures from fictional demo data". No decorative gauges.
 
 - **Add vehicle:** a full-width bottom button, not a floating button.
 
@@ -169,7 +169,7 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Before/after table:** two columns, "Without Nineties Auto Care" and "With Nineties Auto Care", each row a plain-English contrast (for example: "Reminders depend on memory" vs. "Reminders go out automatically, by date or mileage"). Same card border style as the rest of the app (`--border-hairline`), not a marketing-site gradient. No tilt or other motion on these cards — the hero preview card (above) is the landing page's one motion moment, not this table.
 
-- **"Built on AWS" strip:** a plain text line, for example "Built on AWS Amplify." **Text only, no AWS or partner logos**, consistent with Section 1's no-borrowed-assets rule.
+- **"Built on AWS" strip:** a plain text line, for example "Built on AWS Amplify, with Amazon Bedrock for AI reply sorting." **Text only, no AWS or partner logos**, consistent with Section 1's no-borrowed-assets rule.
 
 - **Buttons:** two primary actions, same button styling as the rest of the app (no gradients, no shadow beyond `--shadow-sheet` where a sheet opens):
   - **"Try the live demo"** — opens the dashboard signed in as a demo account.

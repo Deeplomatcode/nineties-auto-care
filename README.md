@@ -17,7 +17,7 @@ confirming before anything changes — built on AWS Amplify, PostgreSQL and row-
 
 ## How it was built
 
-Built with [Kiro](https://kiro.dev), using the AWS Amplify skill from the AWS Agent Toolkit for
+The app was built with the AWS Agent Toolkit's AWS Amplify skill (aws-amplify, version 3), used in Kiro (https://kiro.dev), for
 every Amplify Gen 3 command. Spec-driven: each part of the build has its own written
 requirements, design and task list under `.kiro/specs/`, worked through in checkpoints, each
 one built, tested and reviewed before the next began:
@@ -139,7 +139,7 @@ supported.
 
 ## Testing
 
-- **546 tests** as of Spec 4a's close, run with `npm test`
+- **907 tests** pass as of 22 Dec 2026, run with `npm test`
   (`tsx --test --test-concurrency=1`, deliberately not run in parallel — several tests touch the
   same seeded rows). This count will grow with each later spec; look at the test runner's own
   summary line for the current total rather than treating this number as fixed.
@@ -152,12 +152,29 @@ supported.
   create, pass or fail.
 - Role-boundary and row-level-security claims are backed by tests that attempt the forbidden
   action and assert it is rejected — not only by a comment saying it would be.
+- **AI reply sorting accuracy:** 90% (36/40) on 40 fictional replies, Nova Lite, 22 Dec 2026; Pidgin 12/12; mileage 5/5; all misses were 'other'. Prompt_Version v1. Reproduce with `npm run eval:replies` (a separate command, not part of `npm test`). Staff confirm every reply before anything changes.
 
+## How the AWS Amplify skill was used
+This app was built with the AWS Agent Toolkit's AWS Amplify skill (aws-amplify, version 3), used in Kiro. Where its guidance shaped this repo:
+- **Node.js adapter deploy:** `@aws-amplifygen3/adapter-nodejs` packages the site plus the `/api` server
+  (`amplify.jsonc`, `scripts/deploy-preview.sh`), and the `.amplify` folder is uploaded prebuilt with
+  `deploy --prebuilt` (`references/getting-started.md`, `references/deployment-ci-cd.md`).
+- **Migrations and backup:** `local migration create` and `local migration apply` locally, the deploy applies
+  `migrations/` to preview, `migration list --env preview` confirms none are pending, and `db dump --env preview`
+  was run before a deploy (`references/backend-migrations-create.md`, `references/backend-migrations-applied.md`,
+  `references/backend-database-cloud.md`).
+- **Bedrock integration:** `aws amplifygen3 integration connect bedrock --arn`, pinned to the Nova Lite EU
+  inference profile, which supplies `BEDROCK_REGION` and `BEDROCK_MODEL_ID` to the server
+  (`references/integration-aws.md`, `references/integration-overview.md`).
+- **Runtime logs:** `aws amplifygen3 logs get -e preview --log-type runtime` read the /api server's one-line request logs, which showed a failed sort and, after the parser fix, a sorted one (`references/logs.md`).
+- **Database checks:** `aws amplifygen3 db query --env preview`, used for read-only SELECT checks
+  (`references/backend-database-cloud.md`).
 ## Honest limits
 
-This is Spec 4a of a build done in order. The Pit Wall queue, one-tap WhatsApp, booking and Mark
-lost are built. Not yet built:
-- **AI reply sorting and Share/paste reply capture** (Spec 4b).
+This is a build done in order. The Pit Wall queue, one-tap WhatsApp, booking and Mark lost are
+built, and so is AI reply sorting with paste reply capture (Spec 4b), now running on the preview
+environment. Not yet built:
+- **Android Share** as a way to bring a customer's reply in. Replies are pasted in today.
 - The **public QR service passport** page (the landing page's link to it is a "coming soon"
   placeholder today).
 - Working offline (a stated stretch goal, not committed). The Pit Wall shows an offline banner and

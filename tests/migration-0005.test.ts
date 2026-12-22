@@ -71,14 +71,18 @@ describe('migration 0005: catalog', () => {
     )
   })
 
-  it('UPDATE on customer_replies excludes id, reminder_id and workshop_id only', () => {
+  it('UPDATE on customer_replies is limited to the four decision fields (Spec 4b migration 1)', () => {
     const rows = localQuery(
       `select a.attname from pg_attribute a
        where a.attrelid = 'public.customer_replies'::regclass and a.attnum > 0 and not a.attisdropped
          and not has_column_privilege('authenticated', 'public.customer_replies', a.attname, 'UPDATE')
        order by a.attname`,
     )
-    assert.deepEqual(rows.map((r) => r.attname), ['id', 'reminder_id', 'workshop_id'])
+    assert.deepEqual(rows.map((r) => r.attname), [
+      'ai_category', 'ai_confidence', 'ai_extracted_mileage', 'ai_key_words', 'ai_latency_ms', 'ai_model',
+      'ai_prompt_version', 'ai_reason', 'capture_method', 'captured_by', 'created_at', 'id', 'reminder_id',
+      'reply_text', 'workshop_id',
+    ])
   })
 
   it('no DELETE grant on reminders or customer_replies for authenticated or anon', () => {
@@ -233,28 +237,16 @@ describe('migration 0005: customer_replies reminder_id and reviewed_by rules', (
       assert.equal(row.reviewed_by, null)
     })
 
-    it(`${role}: can set reviewed_by to own id or null (insert and update)`, async () => {
+    it(`${role}: can set reviewed_by to own id or null on update; insert no longer takes reviewed_by`, async () => {
       const user = staff[label]
+      // Spec 4b migration 1: insert is limited to four capture fields, so reviewed_by cannot be sent on insert.
       const own = await user.client
         .from('customer_replies')
         .insert({ workshop_id: rWorkshop, reminder_id: reminderA, reviewed_by: user.id })
-        .select('id, reviewed_by')
-        .single()
-      assert.equal(own.error, null, own.error?.message)
-      const ownRow = own.data as { id: string; reviewed_by: string }
-      rcleanup.trackCustomerReply(ownRow.id)
-      assert.equal(ownRow.reviewed_by, user.id)
-
-      const nul = await user.client
-        .from('customer_replies')
-        .insert({ workshop_id: rWorkshop, reminder_id: reminderA, reviewed_by: null })
-        .select('id, reviewed_by')
-        .single()
-      assert.equal(nul.error, null, nul.error?.message)
-      const nulRow = nul.data as { id: string; reviewed_by: string | null }
-      rcleanup.trackCustomerReply(nulRow.id)
-      assert.equal(nulRow.reviewed_by, null)
-
+        .select('id')
+      if (own.data) for (const r of own.data as { id: string }[]) rcleanup.trackCustomerReply(r.id)
+      assert.ok(own.error, 'insert with reviewed_by must be refused (column not granted)')
+      const nulRow = { id: await makeCustomerReply(user, rcleanup, rWorkshop, reminderA) }
       // Update: set to own id, then clear back to null.
       const setOwn = await user.client.from('customer_replies').update({ reviewed_by: user.id }).eq('id', nulRow.id).select('reviewed_by')
       assert.equal(setOwn.error, null, setOwn.error?.message)

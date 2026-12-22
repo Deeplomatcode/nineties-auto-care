@@ -58,8 +58,10 @@ async function insertReminder(extra: Record<string, unknown>, workshop = ownerWo
   return res
 }
 
+// AI fields can no longer be written by a signed-in user (Spec 4b migration 1), so the AI
+// confidence check constraint is exercised through service_role.
 async function insertReply(extra: Record<string, unknown>) {
-  const res = await users.owner.client
+  const res = await svc
     .from('customer_replies')
     .insert({ workshop_id: ownerWorkshop, reminder_id: baseReminder, ...extra })
     .select('id')

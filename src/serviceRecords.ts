@@ -12,6 +12,7 @@
 // submission. This is a form default, not a database default or constraint (Spec 1's own
 // mileage_interval/service_interval_days columns only check > 0).
 import type { createClient } from '@aws-amplifygen3/backend-client-js'
+import { activeReadings } from './lib/readings'
 
 export type ServiceRecordClient = Pick<ReturnType<typeof createClient>, 'from' | 'rpc'>
 
@@ -147,13 +148,13 @@ export async function getLatestMileage(
 ): Promise<number | null> {
   const { data, error } = await client
     .from('odometer_readings')
-    .select('reading_km')
+    .select('reading_km, read_at, voided_at')
     .eq('vehicle_id', vehicleId)
     .order('read_at', { ascending: false })
-    .limit(1)
-    .maybeSingle()
   if (error || !data) return fallback
-  return (data as { reading_km: number }).reading_km
+  // A voided reading is never the vehicle's latest reading (Requirement 12.13).
+  const latest = activeReadings(data as unknown as { reading_km: number; voided_at: string | null }[])[0]
+  return latest ? latest.reading_km : fallback
 }
 
 /**

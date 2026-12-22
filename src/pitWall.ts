@@ -6,7 +6,8 @@
 // other than full_name and whatsapp_e164. It never runs for a mechanic: loadPitWall returns
 // { kind: 'not_allowed' } before issuing a single request.
 import type { createClient } from '@aws-amplifygen3/backend-client-js'
-import type { PitWallInput } from './lib/pitWall'
+import type { PitWallInput, ReplyRow } from './lib/pitWall'
+import { activeReadings } from './lib/readings'
 import type { WorkshopRole } from './workshops'
 
 export type PitWallClient = Pick<ReturnType<typeof createClient>, 'from'>
@@ -24,7 +25,7 @@ export const REOPENED_NOT_BOOKED = "We reopened this car but couldn't save the b
 export const SAVE_FAILED = "We couldn't save that. Please try again."
 export const CONSENT_CHECK_FAILED = "We couldn't check this customer's consent. Please try again."
 
-/** The seven reads, exactly as design.md lists them. Exported so the mechanic-boundary test can
+/** The seven reads (design.md, with the reply and voided columns of the reply-capture spec). Exported so the mechanic-boundary test can
  * replay the same queries with a mechanic's client. */
 export const PIT_WALL_READS = {
   reminders: 'id, vehicle_id, service_record_id, trigger, lead_days, due_on, status, outcome, sent_at, channel, booked_for, created_at',
@@ -32,8 +33,9 @@ export const PIT_WALL_READS = {
   vehicles: 'id, customer_id, model, plate_normalised, vehicle_use, km_per_day, current_mileage',
   customers: 'id, full_name, whatsapp_e164',
   current_consents: 'customer_id, channel, status',
-  odometer_readings: 'vehicle_id, reading_km, read_at, error_pct',
-  customer_replies: 'reminder_id',
+  odometer_readings: 'vehicle_id, reading_km, read_at, error_pct, voided_at',
+  customer_replies:
+    'id, reminder_id, reply_text, created_at, ai_category, ai_confidence, ai_key_words, ai_extracted_mileage, ai_model, final_category, needs_callback',
 } as const
 type ReadTable = keyof typeof PIT_WALL_READS
 
@@ -71,8 +73,11 @@ export async function loadPitWall(client: PitWallClient, workshopId: string, rol
       readAll(client, 'customer_replies', workshopId),
     ])
     const input = {
-      reminders, serviceRecords, vehicles, customers, consents, readings,
+      reminders, serviceRecords, vehicles, customers, consents,
+      // Voided readings are dropped here, so nothing downstream can use one (Requirements 12.13, 12.14).
+      readings: activeReadings(readings as { voided_at?: string | null }[]),
       replyReminderIds: replies.map((r) => r.reminder_id as string),
+      replies: replies as unknown as ReplyRow[],
     } as unknown as PitWallInput
     return { kind: 'ok', input, vehicleCount: vehicles.length }
   } catch {

@@ -4,6 +4,7 @@
 // always aria-hidden: the text beside them carries the meaning.
 import type { ReactNode } from 'react'
 import type { QueueStatus } from '../lib/pitWall'
+import type { ReplyCategory } from '../lib/replyUi'
 
 function Svg({ size = 24, children }: { size?: number; children: ReactNode }) {
   return (
@@ -60,6 +61,66 @@ export function ChevronIcon({ size = 20 }: { size?: number }) {
   return (
     <Svg size={size}>
       <path d="m6 9 6 6 6-6" />
+    </Svg>
+  )
+}
+
+const CATEGORY_PATHS: Record<ReplyCategory, ReactNode> = {
+  // Lucide "calendar-check"
+  book: (
+    <>
+      <path d="M8 2v4" />
+      <path d="M16 2v4" />
+      <rect width="18" height="18" x="3" y="4" rx="2" />
+      <path d="M3 10h18" />
+      <path d="m9 16 2 2 4-4" />
+    </>
+  ),
+  // Lucide "refresh-cw"
+  reschedule: (
+    <>
+      <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+      <path d="M21 3v5h-5" />
+      <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+      <path d="M8 16H3v5" />
+    </>
+  ),
+  // Lucide "frown"
+  unhappy: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M16 16s-1.5-2-4-2-4 2-4 2" />
+      <line x1="9" x2="9.01" y1="9" y2="9" />
+      <line x1="15" x2="15.01" y1="9" y2="9" />
+    </>
+  ),
+  // Lucide "ban"
+  stop: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="m4.9 4.9 14.2 14.2" />
+    </>
+  ),
+  // Lucide "circle-help"
+  other: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+      <path d="M12 17h.01" />
+    </>
+  ),
+}
+
+/** One icon for each reply Category; always shown beside its label, never alone. */
+export function CategoryIcon({ category, size = 24 }: { category: ReplyCategory; size?: number }) {
+  return <Svg size={size}>{CATEGORY_PATHS[category]}</Svg>
+}
+
+/** Lucide "phone", for the "Needs a call" chip. */
+export function CallIcon({ size = 16 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
     </Svg>
   )
 }

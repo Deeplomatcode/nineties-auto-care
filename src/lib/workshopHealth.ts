@@ -1,6 +1,8 @@
 // The two Workshop Health numbers (Spec 4a, Requirement 12). Pure, all-time, no trend arrows.
 // Return rate claims only that a car came back for a service, never that a reminder caused it.
 
+import { activeReadings } from './readings'
+
 export const MIN_RESOLVED_CYCLES = 3
 export const MIN_ACCURACY_READINGS = 3
 const DAY_MS = 86_400_000
@@ -21,11 +23,12 @@ export function returnRate(cycles: readonly { returned: boolean; lost: boolean }
 
 /** Median of |error_pct| over readings read in the last 30 days; fewer than 3 → not_enough. */
 export function mileageAccuracy(
-  readings: readonly { read_at: string; error_pct: number | string | null }[],
+  readings: readonly { read_at: string; error_pct: number | string | null; voided_at?: string | null }[],
   now: Date,
 ): MileageAccuracy {
   const since = now.getTime() - 30 * DAY_MS
-  const errors = readings
+  // The error of a voided reading is ignored (Requirement 12.14).
+  const errors = activeReadings(readings)
     .filter((r) => r.error_pct !== null && r.error_pct !== '' && Date.parse(r.read_at) >= since && Date.parse(r.read_at) <= now.getTime())
     .map((r) => Math.abs(Number(r.error_pct)))
     .filter((n) => Number.isFinite(n))

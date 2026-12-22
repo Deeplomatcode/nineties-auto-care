@@ -43,9 +43,11 @@ describe('Property 2: no workshop_id reassignment on odometer_readings', () => {
     // **Validates: Requirements 2.5**
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: 0, max: 1_000_000 }), fc.constantFrom('authenticated', 'service-role'), async (km, who) => {
-        const ins = await owner.client
+        // Written by service_role: a signed-in 'staff' reading is now checked for plausibility (Spec 4b
+        // migration 3), and this property is about workshop_id, not about the figure.
+        const ins = await svc
           .from('odometer_readings')
-          .insert({ workshop_id: w1, vehicle_id: p.vehicle, reading_km: km, source: 'staff' })
+          .insert({ workshop_id: w1, vehicle_id: p.vehicle, reading_km: km, source: 'staff', confirmed_by: owner.id })
           .select('id')
           .single()
         assert.equal(ins.error, null, ins.error?.message)

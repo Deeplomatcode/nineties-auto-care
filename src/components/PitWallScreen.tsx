@@ -6,7 +6,8 @@
 // loadPitWall refuses the mechanic role before any request.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getBackend } from '../backend'
-import { buildPitWall, cycleOutcomes, type QueueRow } from '../lib/pitWall'
+import { buildPitWall, cycleOutcomes, type QueueRow, type ReplyRow } from '../lib/pitWall'
+import { aiAgreement } from '../lib/aiAgreement'
 import { mileageAccuracy, returnRate } from '../lib/workshopHealth'
 import {
   announce, bookingPrefill, markLostTap, runBook, runSend, type ConsentState,
@@ -14,11 +15,13 @@ import {
 import {
   book, bookLost, loadPitWall, LOAD_FAILED, markLost, markSent, readWhatsAppConsent, reopen,
 } from '../pitWall'
+import { canUseReplies, markCallDone, type ReplyClient } from '../replies'
 import { getSessionRole, getSessionWorkshop, isDemoSession } from '../session'
 import PitWall, { type PitWallState } from './PitWall'
 import type { QueueFilter } from './RaceControlStrip'
 import SendSheet from './SendSheet'
 import BookSheet from './BookSheet'
+import ReplySheet from './ReplySheet'
 
 /** How long the Send sheet waits for the browser to leave for WhatsApp before offering the link. */
 const FALLBACK_DELAY_MS = 1500
@@ -29,6 +32,7 @@ function isOnline(): boolean {
 
 type Sheet =
   | { kind: 'send'; row: QueueRow; consent: ConsentState; busy: boolean; error: string | null; fallbackUrl: string | null }
+  | { kind: 'reply'; row: QueueRow; existing: ReplyRow | null }
   | { kind: 'book'; row: QueueRow; date: string; time: string; busy: boolean; error: string | null }
 
 export default function PitWallScreen() {
@@ -60,6 +64,7 @@ export default function PitWallScreen() {
         vehicleCount: res.vehicleCount,
         returnRate: returnRate(cycleOutcomes(res.input, now)),
         accuracy: mileageAccuracy(res.input.readings, now),
+        agreement: aiAgreement(res.input.replies ?? []),
       })
     } else if (!quiet || !hasList.current) {
       setState({ kind: 'error', message: res.kind === 'error' ? res.message : LOAD_FAILED })
@@ -118,6 +123,23 @@ export default function PitWallScreen() {
     opener.current = el
     setArmedLost(null)
     setSheet({ kind: 'book', row, ...bookingPrefill(row.status === 'booked' ? row.bookedFor : null), busy: false, error: null })
+  }
+
+  const openReply = (row: QueueRow, el: HTMLElement, existing: ReplyRow | null) => {
+    opener.current = el
+    setArmedLost(null)
+    setSheet({ kind: 'reply', row, existing })
+  }
+
+  const tapCallDone = async (row: QueueRow) => {
+    if (!row.callbackReplyId) return
+    setBusyRow(row.vehicleId)
+    setRowMessage(row.vehicleId, null)
+    const res = await markCallDone(getBackend() as unknown as ReplyClient, role, row.callbackReplyId)
+    setBusyRow(null)
+    if (!res.ok) return setRowMessage(row.vehicleId, res.message)
+    setAnnouncement(`Call marked as done for ${row.customerName}.`)
+    void load(true)
   }
 
   const send = async () => {
@@ -199,6 +221,19 @@ export default function PitWallScreen() {
       onSend={() => void send()}
       onClose={closeSheet}
     />
+  ) : sheet?.kind === 'reply' && workshop ? (
+    <ReplySheet
+      row={sheet.row}
+      workshopId={workshop.id}
+      role={role}
+      client={getBackend() as unknown as ReplyClient}
+      offline={offline}
+      existing={sheet.existing && sheet.existing.final_category === null ? sheet.existing : null}
+      onChanged={() => void load(true)}
+      onAnnounce={setAnnouncement}
+      onBook={(row) => openBook(row, opener.current as HTMLElement)}
+      onClose={closeSheet}
+    />
   ) : sheet?.kind === 'book' ? (
     <BookSheet
       row={sheet.row}
@@ -240,6 +275,10 @@ export default function PitWallScreen() {
         onBook: (el) => openBook(row, el),
         onMarkLost: () => void tapMarkLost(row),
         onReopen: () => void tapReopen(row),
+        canReply: canUseReplies(role),
+        onAddReply: (el) => openReply(row, el, null),
+        onCheckReply: (el) => openReply(row, el, row.newestReply),
+        onCallDone: () => void tapCallDone(row),
         markLostArmed: armedLost === row.vehicleId,
         busy: busyRow === row.vehicleId,
         message: rowMessages[row.vehicleId] ?? null,

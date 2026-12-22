@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getBackend } from '../backend'
-import { getSessionCountryCode, getSessionRole, getSessionWorkshop } from '../session'
+import { getSessionCountryCode, getSessionRole, getSessionUser, getSessionWorkshop } from '../session'
 import {
   editCustomer, getCurrentConsents, getCustomer, recordConsent,
   type ConsentPurpose, type ConsentStatus, type CurrentConsent, type CustomerDetails, type CustomerInput,
@@ -10,6 +10,7 @@ import { getLatestMileage, listServiceHistory, submitServiceRecord, type Service
 import { CustomerForm, ConsentSection } from './Customers'
 import { VehicleForm, VehiclesListView } from './Vehicles'
 import { ServiceRecordForm } from './ServiceRecordForm'
+import ReadingHistory from './ReadingHistory'
 import { toLocalPhoneFormat } from '../lib/display'
 
 export interface CustomerDetailScreenProps {
@@ -198,6 +199,17 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
           setView({ serviceRecord: vehicleId })
         }}
       />
+
+      {vehicles.map((v) => (
+        <ReadingHistory
+          key={v.id}
+          vehicleId={v.id}
+          vehicleLabel={[[v.make, v.model].filter(Boolean).join(' ') || 'Vehicle', v.plate_normalised].filter(Boolean).join(' ')}
+          client={getBackend()}
+          role={role}
+          userId={getSessionUser()?.id ?? null}
+        />
+      ))}
     </section>
   )
 }

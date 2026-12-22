@@ -49,6 +49,8 @@ export default defineConfig(() => {
   return {
     plugins: [react()],
     build: { outDir: 'dist' },
+    // Local only: send /api to the sorting server that `npm run dev:api` starts (server/config.ts, port 8787).
+    server: { proxy: { '/api': 'http://127.0.0.1:8787' } },
     define: {
       __DEMO_PASSWORD__: JSON.stringify(demoPassword()),
       __BACKEND_URL__: JSON.stringify(url),

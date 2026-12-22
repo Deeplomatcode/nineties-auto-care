@@ -75,7 +75,7 @@ describe('Property 7: non-negative numeric validation', () => {
         } else {
           res = await users.owner.client
             .from('odometer_readings')
-            .insert({ workshop_id: ownerWorkshop, vehicle_id: ownerVehicle, reading_km: n })
+            .insert({ workshop_id: ownerWorkshop, vehicle_id: ownerVehicle, reading_km: n, source: 'service_visit' })
             .select('id')
             .single()
         }

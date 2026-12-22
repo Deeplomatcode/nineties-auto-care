@@ -6,6 +6,8 @@ import { selectDueCycle } from './dueCycle'
 import { effectiveDaysToDue, estimatedCurrentMileage, wholeDaysBetween } from './effectiveDaysToDue'
 import { defaultKmPerDay } from './kmPerDay'
 import { formatLagosDateTime, formatWholeNumber, lagosIsoDate } from './display'
+import { activeReadings } from './readings'
+import type { ReplyCategory } from './replyUi'
 
 export type QueueStatus = 'overdue' | 'due_soon' | 'contacted' | 'booked' | 'lost'
 export type LostKind = 'marked' | 'no_response'
@@ -58,6 +60,22 @@ export interface ReadingRow {
   reading_km: number
   read_at: string
   error_pct: number | string | null
+  /** Set when an owner or manager voided the reading. A voided reading is never used. */
+  voided_at?: string | null
+}
+/** One stored customer reply, as the Pit Wall reads it. */
+export interface ReplyRow {
+  id: string
+  reminder_id: string
+  reply_text: string
+  created_at: string
+  ai_category: ReplyCategory | null
+  ai_confidence: number | string | null
+  ai_key_words: string[] | null
+  ai_extracted_mileage: number | null
+  ai_model: string | null
+  final_category: ReplyCategory | null
+  needs_callback: boolean
 }
 export interface PitWallInput {
   reminders: ReminderRow[]
@@ -67,6 +85,8 @@ export interface PitWallInput {
   consents: ConsentRow[]
   readings: ReadingRow[]
   replyReminderIds: string[]
+  /** The stored replies (not read for a mechanic). Optional so a caller with no replies can omit it. */
+  replies?: ReplyRow[]
 }
 
 export interface QueueRow {
@@ -92,6 +112,14 @@ export interface QueueRow {
   dueDate: string | null
   dueMileage: number | null
   serviceType: string
+  /** The newest reply stored against any reminder of this cycle, or null. */
+  newestReply: ReplyRow | null
+  /** "Needs a call": a reply of this cycle still has its call-back flag set. */
+  needsCall: boolean
+  /** The newest flagged reply, the one "Call done" clears. Null when nothing is flagged. */
+  callbackReplyId: string | null
+  /** "Wants another day": the newest reply was confirmed as reschedule. */
+  wantsAnotherDay: boolean
 }
 
 /** What the status rules need to know about one cycle. */
@@ -209,6 +237,27 @@ function groupBy<T>(rows: readonly T[], key: (r: T) => string): Map<string, T[]>
   return m
 }
 
+/** Newest first: latest created_at, then the larger id so a tie is stable. */
+export function newestFirst(a: ReplyRow, b: ReplyRow): number {
+  return Date.parse(b.created_at) - Date.parse(a.created_at) || b.id.localeCompare(a.id)
+}
+
+/** The reply facts one row shows, from the replies of its cycle. */
+export function replyFacts(
+  cycleReminderIds: readonly string[],
+  repliesByReminder: ReadonlyMap<string, ReplyRow[]>,
+): Pick<QueueRow, 'newestReply' | 'needsCall' | 'callbackReplyId' | 'wantsAnotherDay'> {
+  const replies = cycleReminderIds.flatMap((id) => repliesByReminder.get(id) ?? []).sort(newestFirst)
+  const newest = replies[0] ?? null
+  const flagged = replies.find((r) => r.needs_callback) ?? null
+  return {
+    newestReply: newest,
+    needsCall: flagged !== null,
+    callbackReplyId: flagged?.id ?? null,
+    wantsAnotherDay: newest?.final_category === 'reschedule',
+  }
+}
+
 /** Requirement 1: one row per vehicle whose Due_Cycle has reminders, not all returned, lead not opted out. */
 export function buildPitWall(input: PitWallInput, now: Date): QueueRow[] {
   const today = lagosIsoDate(now)
@@ -217,7 +266,9 @@ export function buildPitWall(input: PitWallInput, now: Date): QueueRow[] {
   const recordsByVehicle = groupBy(input.serviceRecords, (r) => r.vehicle_id)
   const customerById = new Map(input.customers.map((c) => [c.id, c]))
   const latestReading = new Map<string, ReadingRow>()
-  for (const r of input.readings) {
+  const repliesByReminder = groupBy(input.replies ?? [], (r) => r.reminder_id)
+  // A voided reading is never the latest reading (Requirement 12.13).
+  for (const r of activeReadings(input.readings)) {
     const cur = latestReading.get(r.vehicle_id)
     if (!cur || Date.parse(r.read_at) > Date.parse(cur.read_at)) latestReading.set(r.vehicle_id, r)
   }
@@ -282,6 +333,7 @@ export function buildPitWall(input: PitWallInput, now: Date): QueueRow[] {
       dueDate: cycle.next_due_date,
       dueMileage,
       serviceType: cycle.service_type ?? 'service',
+      ...replyFacts(reminders.map((r) => r.id), repliesByReminder),
     })
   }
   return sortRows(rows)

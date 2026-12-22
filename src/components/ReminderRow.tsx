@@ -9,7 +9,16 @@
 import type { QueueRow, QueueStatus } from '../lib/pitWall'
 import { MARK_LOST_CONFIRM_LABEL, MARK_LOST_LABEL } from '../lib/pitWallActions'
 import { formatWholeNumber } from '../lib/display'
-import { ChatIcon, ChevronIcon, StatusIcon } from './icons'
+import { categoryLabel } from '../lib/replyUi'
+import { ADD_REPLY_LABEL } from './ReplySheet'
+import { CallIcon, CategoryIcon, ChatIcon, ChevronIcon, StatusIcon } from './icons'
+
+export const NEEDS_CALL_LABEL = 'Needs a call'
+export const WANTS_ANOTHER_DAY_LABEL = 'Wants another day'
+export const CALL_DONE_LABEL = 'Call done'
+export const CHECK_REPLY_LABEL = 'Check this reply'
+export const REPLY_NOT_SORTED = 'Customer replied. Not sorted yet.'
+export const replySummary = (category: Parameters<typeof categoryLabel>[0]) => `Customer replied: ${categoryLabel(category)}`
 
 export const STATUS_LABEL: Record<QueueStatus, string> = {
   overdue: 'Overdue',
@@ -47,6 +56,10 @@ export default function ReminderRow({
   onBook,
   onMarkLost,
   onReopen,
+  canReply = false,
+  onAddReply,
+  onCheckReply,
+  onCallDone,
   markLostArmed = false,
   busy = false,
   message,
@@ -63,6 +76,15 @@ export default function ReminderRow({
   onBook?: (opener: HTMLElement) => void
   onMarkLost?: () => void
   onReopen?: () => void
+  /** True only for a Staff_Role user. A mechanic gets no reply control and no reply text
+   * (Requirement 15.2). */
+  canReply?: boolean
+  /** Opens the Reply sheet; gets the button so focus can return to it when the sheet closes. */
+  onAddReply?: (opener: HTMLElement) => void
+  /** Opens the Reply sheet on the newest reply that is not sorted yet. */
+  onCheckReply?: (opener: HTMLElement) => void
+  /** Clears the call-back flag ("Call done"). */
+  onCallDone?: () => void
   /** True after the first tap on Mark lost (Requirement 9.1). */
   markLostArmed?: boolean
   busy?: boolean
@@ -70,10 +92,12 @@ export default function ReminderRow({
   message?: string | null
 }) {
   const primary = primaryActionFor(row.status)
-  const ready = actionsReady ?? Boolean(onPrimary || onBook || onMarkLost || onReopen)
+  const ready = actionsReady ?? Boolean(onPrimary || onBook || onMarkLost || onReopen || onAddReply || onCheckReply || onCallDone)
   const actionsDisabled = offline || !ready || busy
   const reasonId = `pw-row-${row.vehicleId}-offline`
   const detailsId = `pw-row-${row.vehicleId}-more`
+  const newestReply = canReply ? row.newestReply : null
+  const unsorted = newestReply !== null && newestReply.final_category === null
   const vehicleLine = [row.vehicleLabel, row.plate, row.mileageKm !== null ? `about ${formatWholeNumber(row.mileageKm)} km` : null]
     .filter(Boolean)
     .join(' \u00b7 ')
@@ -97,6 +121,22 @@ export default function ReminderRow({
           <span>{row.reason}</span>
           {row.delta && <span className="pw-row__delta">{row.delta}</span>}
         </p>
+        {canReply && (row.needsCall || row.wantsAnotherDay) && (
+          <p className="pw-row__tags">
+            {row.needsCall && (
+              <span className="pw-chip pw-chip--call">
+                <CallIcon />
+                <span>{NEEDS_CALL_LABEL}</span>
+              </span>
+            )}
+            {row.wantsAnotherDay && (
+              <span className="pw-chip pw-chip--another-day">
+                <CategoryIcon category="reschedule" size={16} />
+                <span>{WANTS_ANOTHER_DAY_LABEL}</span>
+              </span>
+            )}
+          </p>
+        )}
         <div className="pw-row__actions">
           {primary && (
             <button
@@ -135,6 +175,38 @@ export default function ReminderRow({
           </p>
         )}
         <div id={detailsId} className="pw-row__more" hidden={!expanded}>
+          {canReply && (
+            <button
+              type="button"
+              className="pw-action"
+              disabled={actionsDisabled}
+              aria-describedby={offline ? reasonId : undefined}
+              onClick={(e) => onAddReply?.(e.currentTarget)}
+            >
+              {ADD_REPLY_LABEL}
+            </button>
+          )}
+          {newestReply && (
+            <p className="pw-row__reply">
+              {newestReply.final_category ? replySummary(newestReply.final_category) : REPLY_NOT_SORTED}
+            </p>
+          )}
+          {unsorted && (
+            <button
+              type="button"
+              className="pw-action"
+              disabled={actionsDisabled}
+              aria-describedby={offline ? reasonId : undefined}
+              onClick={(e) => onCheckReply?.(e.currentTarget)}
+            >
+              {CHECK_REPLY_LABEL}
+            </button>
+          )}
+          {canReply && row.needsCall && (
+            <button type="button" className="pw-action" disabled={actionsDisabled} onClick={onCallDone}>
+              {CALL_DONE_LABEL}
+            </button>
+          )}
           <button type="button" className="pw-action" disabled={actionsDisabled} onClick={(e) => onBook?.(e.currentTarget)}>
             {row.status === 'booked' ? 'Change booking' : 'Book'}
           </button>

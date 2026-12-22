@@ -48,6 +48,8 @@ async function fetchAll(admin, table, columns, apply) {
 }
 
 const inScope = (ctx) => (query) => (ctx.workshopIds ? query.in('workshop_id', ctx.workshopIds) : query)
+/** Same scope, and only active readings: a voided reading is never used (Requirements 12.13, 12.15). */
+const activeInScope = (ctx) => (query) => inScope(ctx)(query).is('voided_at', null)
 
 function groupBy(rows, key) {
   const map = new Map()
@@ -80,7 +82,7 @@ export async function loadKmPerDaySnapshot(admin, ctx = {}) {
 
 /** Step 2 (Requirement 6): write error_pct once, from the pre-run snapshot, never overwriting. */
 export async function writeEstimateErrors(admin, snapshot, ctx = {}) {
-  const readings = await fetchAll(admin, 'odometer_readings', 'id,vehicle_id,reading_km,read_at,error_pct', inScope(ctx))
+  const readings = await fetchAll(admin, 'odometer_readings', 'id,vehicle_id,reading_km,read_at,error_pct', activeInScope(ctx))
   const pending = new Set()
   let written = 0
   let skipped = 0
@@ -122,7 +124,7 @@ export async function recomputeKmPerDay(admin, ctx = {}) {
   }
   const skip = ctx.skipVehicleIds ?? new Set()
   const vehicles = await fetchAll(admin, 'vehicles', 'id,workshop_id,vehicle_use,km_per_day,km_per_day_source', inScope(ctx))
-  const readings = await fetchAll(admin, 'odometer_readings', 'id,vehicle_id,reading_km,read_at', inScope(ctx))
+  const readings = await fetchAll(admin, 'odometer_readings', 'id,vehicle_id,reading_km,read_at', activeInScope(ctx))
   const readingsByVehicle = groupBy(readings, 'vehicle_id')
   const readingsOf = (id) => readingsByVehicle.get(id) ?? []
   const peers = groupBy(vehicles, (v) => `${v.workshop_id}|${v.vehicle_use}`)
@@ -170,7 +172,7 @@ export async function createReminders(admin, ctx = {}) {
   const [records, vehicles, readings, consents, reminders] = await Promise.all([
     fetchAll(admin, 'service_records', 'id,workshop_id,vehicle_id,status,last_service_date,next_due_date,next_due_mileage', scope),
     fetchAll(admin, 'vehicles', 'id,workshop_id,customer_id,vehicle_use,km_per_day', scope),
-    fetchAll(admin, 'odometer_readings', 'id,vehicle_id,reading_km,read_at', scope),
+    fetchAll(admin, 'odometer_readings', 'id,vehicle_id,reading_km,read_at', (q) => scope(q).is('voided_at', null)),
     fetchAll(admin, 'current_consents', 'id,customer_id,status', (q) => scope(q).eq('purpose', 'service_reminders')),
     fetchAll(admin, 'reminders', 'id,service_record_id,lead_days', scope),
   ])
