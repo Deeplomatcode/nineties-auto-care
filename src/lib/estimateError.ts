@@ -22,3 +22,24 @@ export function estimateErrorPct(r1: ErrorReading, r2: ErrorReading, kmPerDayBef
   const estimate = r1.readingKm + kmPerDayBeforeRun * days
   return ((r2.readingKm - estimate) / r2.readingKm) * 100
 }
+
+/**
+ * How far off an estimate was, measured against the distance actually driven since the previous
+ * reading (the total odometer would hide large errors). `predictedKm` is the estimated odometer.
+ * Returns null when no distance was driven.
+ */
+export function errorVsDistance(r1Km: number, r2Km: number, predictedKm: number): { pct: number; km: number } | null {
+  const driven = r2Km - r1Km
+  if (!(driven > 0)) return null
+  const km = Math.abs(r2Km - predictedKm)
+  return { pct: (km / driven) * 100, km }
+}
+/**
+ * The same figures from the stored error_pct, which is (R2 − predicted) ÷ R2 × 100, so
+ * predicted = R2 × (1 − pct/100). No schema change: stored values keep their meaning.
+ * Accuracy is limited by error_pct being stored to 4 decimal places.
+ */
+export function errorFromStored(r1Km: number, r2Km: number, storedPct: number): { pct: number; km: number } | null {
+  if (!Number.isFinite(storedPct)) return null
+  return errorVsDistance(r1Km, r2Km, r2Km * (1 - storedPct / 100))
+}

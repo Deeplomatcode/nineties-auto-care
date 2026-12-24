@@ -455,7 +455,7 @@ Rules that hold for every task:
 
 ### Checkpoint G — Commit and push
 
-- [-] 35. Commit and push
+- [x] 35. Commit and push
   - Show `git status --short` and the full list of files. Confirm none of `.amplify/`, `.secrets/`,
     `amplify.local.json`, `.env*`, `docs/build-evidence/`, `.DS_Store`, `dist/`, `.aws-sam/` or `out.json`
     is staged, and that no secret value, AWS account number, tool name or person name is in a staged file.

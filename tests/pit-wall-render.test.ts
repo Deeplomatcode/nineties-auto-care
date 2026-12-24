@@ -35,7 +35,7 @@ const ALL_ROWS: QueueRow[] = [
 const ready = (rows = ALL_ROWS, vehicleCount = 6): PitWallState => ({
   kind: 'ready', rows, vehicleCount,
   returnRate: { kind: 'rate', percent: 82, returned: 9, resolved: 11 },
-  accuracy: { kind: 'within', percent: 6, count: 10 },
+  accuracy: { kind: 'within', percent: 6, km: 40, count: 10 },
   agreement: { kind: 'rate', percent: 67, agreed: 2, compared: 3 },
 })
 function render(over: Partial<PitWallProps> = {}): string {
@@ -135,9 +135,9 @@ test('Workshop Health: "came back for a service", the definitions, the demo note
   const html = render({ demo: true })
   const text = textOf(html)
   assert.match(text, /82% — 9 of 11 came back for a service/)
-  assert.match(text, /within 6%/)
+  assert.match(text, /off by 6% of distance driven, typically 40 km/)
   assert.match(text, /Of the cars whose reminders have finished, how many came back for a service\./)
-  assert.match(text, /How close our mileage estimates were to real readings in the last 30 days\./)
+  assert.match(text, /How far our mileage estimates were from real readings in the last 30 days, compared with the distance driven since the previous reading\./)
   assert.equal((text.match(new RegExp(DEMO_FIGURES_NOTE, 'g')) ?? []).length, 3)
   assert.doesNotMatch(text, /[↑↓▲▼⬆⬇]|trend|thanks to|won back|because of/i)
   assert.doesNotMatch(textOf(render({ demo: false })), new RegExp(DEMO_FIGURES_NOTE))

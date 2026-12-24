@@ -13,7 +13,8 @@ const count = (re: RegExp, s = html) => (s.match(re) ?? []).length
 
 test('headline and problem line are present', () => {
   assert.match(html, /<h1[^>]*>Customers don(&#x27;|')t leave\. They forget\.<\/h1>/)
-  assert.match(html, /Workshops lose customers because nobody remembers to call them back on time\./)
+  assert.match(html, /Customers forget their service and come back late\. Nineties Auto Care helps your staff remind them on time\./)
+  assert.doesNotMatch(html, /lose customers/)
 })
 
 test('hero card has exactly 4 ranked rows with distinct status classes', () => {
@@ -38,6 +39,9 @@ test('hero card is inert: no links or buttons inside it', () => {
 
 test('six-step strip has exactly 6 items', () => {
   assert.equal(count(/<li class="landing-step"/g), 6)
+  assert.match(html, /Your staff send a reminder/)
+  assert.match(html, /The reply is sorted: book, another day, not happy, stop, something else\./)
+  assert.doesNotMatch(html, /Reminders go out automatically/)
   assert.match(html, /Remind[\s\S]*Reply[\s\S]*AI understands[\s\S]*Action[\s\S]*Customer returns \(or not\)[\s\S]*System learns/)
 })
 

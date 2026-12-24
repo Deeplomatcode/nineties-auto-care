@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { HEADLINE, META_DESCRIPTION, PROBLEM_LINE, STEPS } from './src/lib/landingCopy'
 
 // The demo password is public by design (it is about to be inlined into the browser bundle, so
 // anyone can read it from the built JS) — it must never be reused for any other account, and
@@ -44,10 +45,22 @@ function backendTarget(): { url: string; key: string } {
   return { url, key }
 }
 
+const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+/** Landing text and a meta description in the built HTML, so it reads without JavaScript. React replaces it on load. */
+export function landingHtml(html: string): string {
+  const steps = STEPS.map((s) => `<li><strong>${escapeHtml(s.label)}</strong>: ${escapeHtml(s.text)}</li>`).join('')
+  const content =
+    `<main><h1>${escapeHtml(HEADLINE)}</h1><p>${escapeHtml(PROBLEM_LINE)}</p>` +
+    `<h2>How it works</h2><ol>${steps}</ol></main>`
+  return html
+    .replace('</title>', `</title>\n    <meta name="description" content="${escapeHtml(META_DESCRIPTION)}" />`)
+    .replace('<div id="root"></div>', `<div id="root">${content}</div>`)
+}
+const landingInHtml = () => ({ name: 'landing-in-html', transformIndexHtml: landingHtml })
 export default defineConfig(() => {
   const { url, key } = backendTarget()
   return {
-    plugins: [react()],
+    plugins: [react(), landingInHtml()],
     build: { outDir: 'dist' },
     // Local only: send /api to the sorting server that `npm run dev:api` starts (server/config.ts, port 8787).
     server: { proxy: { '/api': 'http://127.0.0.1:8787' } },

@@ -2,8 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { getBackend } from '../backend'
 import { tryTheLiveDemo } from '../demo'
 
-export const HEADLINE = "Customers don't leave. They forget."
-export const PROBLEM_LINE = 'Workshops lose customers because nobody remembers to call them back on time.'
+import { HEADLINE, PROBLEM_LINE, STEPS } from '../lib/landingCopy'
+export { HEADLINE, PROBLEM_LINE, STEPS }
 export const REPO_URL = 'https://github.com/Deeplomatcode/nineties-auto-care'
 export const FOOTER_LINE = 'Made for Lagos workshops. Designed for any workshop.'
 export const AWS_LINE = 'Built on AWS Amplify, with Amazon Bedrock for AI reply sorting.'
@@ -18,17 +18,8 @@ export const HERO_ROWS: { rank: string; status: Status; label: string; who: stri
   { rank: 'P4', status: 'booked', label: 'Booked', who: 'Red hatchback · DEM 427 DD', reason: 'Booked Thursday' },
 ]
 
-export const STEPS: { label: string; text: string }[] = [
-  { label: 'Remind', text: 'A reminder goes out before the service is due, by date or by mileage.' },
-  { label: 'Reply', text: 'The customer answers in their own words.' },
-  { label: 'AI understands', text: 'The reply is sorted: booking, question, later, or stop.' },
-  { label: 'Action', text: 'Your team sees what to do next and does it.' },
-  { label: 'Customer returns (or not)', text: 'You record whether the customer came back.' },
-  { label: 'System learns', text: 'Future reminders and mileage estimates get more accurate.' },
-]
-
 export const COMPARISON: { without: string; with: string }[] = [
-  { without: 'Reminders depend on memory', with: 'Reminders go out automatically, by date or mileage' },
+  { without: 'Reminders depend on memory', with: 'Your staff get a list of who to remind, by date or mileage' },
   { without: 'Customer details sit in a notebook or WhatsApp chats', with: 'Every customer and vehicle is in one place' },
   { without: 'Replies get missed or forgotten', with: 'Replies are sorted so your team knows what to do' },
   { without: 'You only find out a customer left months later', with: 'You see who returned and who did not' },

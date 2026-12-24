@@ -12,6 +12,7 @@ const DAY_MS = 86_400_000
 const NOW = new Date(Date.UTC(2026, 6, 1))
 
 interface Row {
+  vehicle_id: string
   reading_km: number
   read_at: string
   error_pct: number | null
@@ -19,6 +20,7 @@ interface Row {
 }
 
 const activeArb: fc.Arbitrary<Row> = fc.record({
+  vehicle_id: fc.constantFrom('v1', 'v2'),
   reading_km: fc.integer({ min: 0, max: 1_500_000 }),
   // Spread over about 60 days before NOW so some fall inside the 30-day accuracy window.
   read_at: fc.integer({ min: 0, max: 60 * 24 * 60 }).map((m) => new Date(NOW.getTime() - m * 60_000).toISOString()),
