@@ -1,0 +1,169 @@
+{
+  "pbtResults": {
+    "10.1 Property test: QR path matches the package matrix": {
+      "status": "passed",
+      "lastRunTimestamp": 1798080327075
+    }
+  },
+  "executionHistory": {
+    "1. Install `uqr@0.1.3`": [
+      {
+        "executionId": "36df084f-33ef-492a-abce-1d3eb0682ce8",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798078050500
+      },
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798078542992
+      }
+    ],
+    "1.1 Write a static test for the dependency": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798078542959
+      }
+    ],
+    "9. Passport model and link builders": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798078555447
+      },
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079359666
+      }
+    ],
+    "9.1 Property test: address carries only the token": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079359587
+      }
+    ],
+    "9.2 Property test: hero uses the latest record": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079360277
+      }
+    ],
+    "9.3 Property test: interval progress": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079360926
+      }
+    ],
+    "9.4 Property test: click-to-chat messages": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079361594
+      }
+    ],
+    "9.5 Property test: reason validation (front-end side)": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079362277
+      }
+    ],
+    "9.6 Example tests for formats and edge cases": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079362633
+      }
+    ],
+    "10. QR wrapper": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798079372862
+      },
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798080398024
+      }
+    ],
+    "10.1 Property test: QR path matches the package matrix": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798080397950
+      }
+    ],
+    "11. Car drawings": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798080407874
+      },
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798081858278
+      }
+    ],
+    "11.1 Static tests for the drawings": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798081858125
+      }
+    ],
+    "12. Public passport page and styles": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798081877969
+      },
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798083930231
+      },
+      {
+        "executionId": "fcb85107-565e-4b98-b11c-f23c7ea0d2e3",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798131921105
+      },
+      {
+        "executionId": "8c0eaefc-530c-4028-b3ad-c58bedb518da",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798134484419
+      }
+    ],
+    "12.1 Render tests for the page": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798083930104
+      }
+    ],
+    "12.2 Static tests for the stylesheet": [
+      {
+        "executionId": "ff0aff2c-e450-4d12-a30b-8dbf5207b693",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798083930963
+      }
+    ],
+    "2. Migration M1: columns, grants, corrections table": [
+      {
+        "executionId": "8c0eaefc-530c-4028-b3ad-c58bedb518da",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798135445252
+      },
+      {
+        "executionId": "a0c76a42-d025-4de6-80a1-97f3b501cf72",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798141448581
+      }
+    ]
+  }
+}

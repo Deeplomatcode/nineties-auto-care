@@ -15,13 +15,13 @@ test('DueStatusBadge shows icon + text label + reason (never colour alone), usin
   assert.match(overdue, /<svg/) // icon
   assert.match(overdue, />Overdue</) // text label
   assert.match(overdue, />Overdue by 12 days</) // reason
-  assert.match(overdue, /color:var\(--status-overdue\)|color: var\(--status-overdue\)/)
+  assert.match(overdue, /color:var\(--status-overdue-text\)|color: var\(--status-overdue-text\)/)
 
   const dueSoon = renderToStaticMarkup(
     createElement(DueStatusBadge, { due: { nextDueDate: '2026-12-20', nextDueMileage: null, currentMileage: null }, today: TODAY }),
   )
   assert.match(dueSoon, />Due soon</)
-  assert.match(dueSoon, /color:var\(--status-due\)|color: var\(--status-due\)/)
+  assert.match(dueSoon, /color:var\(--status-due-text\)|color: var\(--status-due-text\)/)
 
   const ok = renderToStaticMarkup(
     createElement(DueStatusBadge, { due: { nextDueDate: '2027-06-01', nextDueMileage: null, currentMileage: null }, today: TODAY }),

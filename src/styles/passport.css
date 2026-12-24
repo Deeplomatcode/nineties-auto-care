@@ -1,0 +1,139 @@
+/* Public service passport page (service-passport task 12). Tokens only, mobile-first, one column.
+ * Barlow Condensed (--font-display) is never set below 16px, and numbers use the data font.
+ * The stamp press-in is the one motion on this page (see the end of the file). */
+.passport {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  background: var(--color-bg); color: var(--color-ink);
+  font-family: var(--font-body); font-size: var(--text-body);
+}
+/* Visible focus ring (design-system §8): 3px volt outline with a 2px dark offset. */
+.passport a:focus-visible,
+.passport button:focus-visible,
+.passport :focus-visible {
+  outline: 3px solid var(--color-volt);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-on-volt);
+}
+.passport-header {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  min-height: 56px; padding: var(--space-1) var(--space-4);
+  background: var(--color-surface); color: var(--color-ink);
+  border-bottom: 2px solid var(--color-brand);
+}
+.passport-header__name {
+  flex: 1 1 0; min-width: 0; margin: 0; overflow-wrap: anywhere;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.125rem; line-height: 1.2;
+}
+.passport-main {
+  flex: 1 1 auto; width: 100%; max-width: 42rem; margin: 0 auto;
+  padding: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-6);
+}
+.passport-h1 {
+  margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--text-h1); line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.passport-h2 {
+  margin: 0 0 var(--space-3); font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); line-height: 1.2;
+}
+.passport-status, .passport-empty { margin: 0; overflow-wrap: anywhere; }
+.passport-num { font-family: var(--font-data); font-weight: 500; font-size: var(--text-body); overflow-wrap: anywhere; }
+/* Hero: "Next service due" */
+.passport-hero {
+  padding: var(--space-4); background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-lg);
+  display: flex; flex-direction: column; gap: var(--space-3);
+}
+.passport-hero__title {
+  margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); line-height: 1.2;
+}
+.passport-hero__empty { margin: 0; }
+.passport-hero__values { margin: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.passport-hero__value { display: flex; flex-direction: column; gap: var(--space-1); }
+.passport-hero__label {
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-body); color: var(--color-muted);
+}
+.passport-hero__number {
+  margin: 0; font-family: var(--font-data); font-weight: 700; font-size: var(--text-h2); line-height: 1.3; overflow-wrap: anywhere;
+}
+/* Due state: icon plus word, never colour alone. On schedule keeps the plain ink colour. */
+.passport-state {
+  margin: 0; display: flex; align-items: center; gap: var(--space-2);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2);
+}
+.passport-state--overdue { color: var(--status-overdue-text); }
+.passport-state--due_soon { color: var(--status-due-text); }
+.passport-state--on_schedule { color: var(--color-ink); }
+/* Interval bar */
+.passport-bar { display: flex; flex-direction: column; gap: var(--space-2); }
+.passport-bar__track {
+  width: 100%; min-height: 0.75rem; overflow: hidden;
+  background: var(--color-surface-alt); border: var(--border-hairline); border-radius: var(--radius-pill);
+}
+.passport-bar__fill { min-height: 0.75rem; background: var(--color-ink); border-radius: var(--radius-pill); }
+.passport-bar__track--overdue .passport-bar__fill { background: var(--status-overdue); }
+.passport-bar__track--due_soon .passport-bar__fill { background: var(--status-due); }
+.passport-bar__label { margin: 0; font-family: var(--font-data); font-weight: 500; font-size: var(--text-body); color: var(--color-ink); }
+/* Vehicle details */
+.passport-vehicle__drawing { margin-bottom: var(--space-3); max-width: 100%; }
+.passport-spec { margin: 0; display: flex; flex-direction: column; }
+.passport-spec__row {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2);
+  padding: var(--space-2) 0; border-bottom: var(--border-hairline);
+}
+.passport-spec__label { font-family: var(--font-display); font-weight: 700; font-size: var(--text-body); color: var(--color-muted); }
+.passport-spec__value { margin: 0; font-family: var(--font-data); font-weight: 500; font-size: var(--text-body); overflow-wrap: anywhere; }
+/* History */
+.passport-history__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.passport-entry {
+  padding: var(--space-4); background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-lg);
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2);
+}
+.passport-entry__title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); line-height: 1.2; overflow-wrap: anywhere; }
+.passport-entry__meta { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.passport-entry__ref, .passport-entry__corrected { margin: 0; color: var(--color-muted); overflow-wrap: anywhere; }
+/* Verified stamp: real text, a CSS border and an inline SVG mark */
+.passport-stamp {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  max-width: 100%; padding: var(--space-2) var(--space-3);
+  background: var(--color-surface-alt); color: var(--color-ink);
+  border: 2px solid var(--color-brand); border-radius: var(--radius-md);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-body);
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.passport-stamp__mark { flex: 0 0 auto; }
+.passport-stamp__text { overflow-wrap: anywhere; }
+/* Buttons and links: at least 48 by 48px */
+.passport-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-width: 48px; min-height: 48px; padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-ink); border-radius: var(--radius-md);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-body); line-height: 1.3;
+  text-align: center; text-decoration: none; cursor: pointer;
+}
+.passport-btn--solid { background: var(--color-ink); color: var(--color-bg); }
+.passport-btn--outline { background: var(--color-surface); color: var(--color-ink); }
+.passport-btn--entry { background: transparent; color: var(--color-ink); border-color: transparent; text-decoration: underline; padding-left: 0; }
+.passport-actions { display: flex; flex-direction: column; gap: var(--space-3); }
+.passport-actions .passport-btn { width: 100%; }
+/* Footer */
+.passport-footer {
+  padding: var(--space-4); background: var(--color-surface-alt); color: var(--color-ink);
+  border-top: var(--border-hairline);
+}
+.passport-footer__text, .passport-footer__updated { margin: 0 auto var(--space-2); max-width: 42rem; }
+.passport-footer__updated { font-family: var(--font-data); font-weight: 500; }
+@media (min-width: 40rem) {
+  .passport-actions { flex-direction: row; }
+  .passport-actions .passport-btn { width: auto; flex: 1 1 0; }
+}
+/* The only motion on this page: each stamp presses in once, a little after the one before it.
+ * It hides nothing, so the final state is the starting state when motion is reduced. */
+.passport-stamp {
+  animation: passport-stamp-press var(--motion-tap) var(--ease-race) both;
+  animation-delay: calc(min(var(--stamp-index, 0), 4) * 40ms);
+}
+@keyframes passport-stamp-press { from { transform: scale(1.04); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .passport-stamp { animation: none; } }

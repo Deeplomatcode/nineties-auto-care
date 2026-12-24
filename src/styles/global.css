@@ -7,6 +7,7 @@
   --color-night-ink: #F5F7FA; --color-night-muted: #A7B0BE;
   --status-overdue: #C8102E; --status-due: #A34A00; --status-booked: #0B6E4F;
   --status-contacted: #1D4ED8; --status-lost: #5B6472; --status-on: #FFFFFF;
+  --status-overdue-text: var(--status-overdue); --status-due-text: var(--status-due);
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Archivo", system-ui, sans-serif;
   --font-data: "JetBrains Mono", ui-monospace, monospace;
@@ -24,6 +25,7 @@
   --color-bg: var(--color-night-bg); --color-surface: var(--color-night-surface);
   --color-surface-alt: #1D242D; --color-ink: var(--color-night-ink);
   --color-muted: var(--color-night-muted); --border-hairline: var(--border-night);
+  --status-overdue-text: #F14F69; --status-due-text: #E06600;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
@@ -114,7 +116,7 @@ h1 { font-family: var(--font-display); font-weight: 700; font-size: var(--text-h
 .import-table { width: 100%; border-collapse: collapse; margin: var(--space-4) 0; font-size: var(--text-small); }
 .import-table th, .import-table td { text-align: left; padding: var(--space-2); border-bottom: var(--border-hairline); vertical-align: top; }
 .import-status { display: inline-block; padding: 2px var(--space-2); border-radius: var(--radius-sm); font-weight: 600; }
-.import-status--error { color: var(--status-overdue); }
-.import-status--duplicate { color: var(--status-due); }
+.import-status--error { color: var(--status-overdue-text); }
+.import-status--duplicate { color: var(--status-due-text); }
 .import-status--ok { color: var(--status-booked); }
 .import-status--note { color: var(--color-muted); font-weight: 500; }

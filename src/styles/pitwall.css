@@ -109,8 +109,8 @@
 }
 
 /* Armed "Mark lost" (second tap confirms) and a failed action's message on the row. */
-.pw-action--confirm { border: 2px solid var(--status-overdue); color: var(--status-overdue); }
-.pw-row__error { margin: 0; font-weight: 600; color: var(--status-overdue); }
+.pw-action--confirm { border: 2px solid var(--status-overdue); color: var(--status-overdue-text); }
+.pw-row__error { margin: 0; font-weight: 600; color: var(--status-overdue-text); }
 
 /* Bottom sheets (design-system §5): the only place a shadow is used. The backdrop is the ink token
  * at reduced opacity, so it darkens the page in both themes. */
@@ -132,7 +132,7 @@
   background: var(--color-surface-alt); border: var(--border-hairline); border-radius: var(--radius-md);
 }
 .pw-sheet__reason { margin: 0; font-weight: 600; }
-.pw-sheet__error { margin: 0; font-weight: 600; color: var(--status-overdue); }
+.pw-sheet__error { margin: 0; font-weight: 600; color: var(--status-overdue-text); }
 .pw-sheet__fallback { margin: 0; }
 .pw-sheet__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pw-sheet__actions .pw-action--primary { flex: 1 1 12rem; }
@@ -181,7 +181,7 @@
 .pw-why__ai { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); background: var(--color-surface-alt); border: var(--border-hairline); border-radius: var(--radius-md); }
 .pw-why__title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); }
 .pw-why__suggests, .pw-why__words-label, .pw-why__words-none { margin: 0; color: var(--color-muted); }
-.pw-why__unsure { margin: 0; font-weight: 700; color: var(--status-due); }
+.pw-why__unsure { margin: 0; font-weight: 700; color: var(--status-due-text); }
 .pw-why__guess { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-weight: 600; }
 .pw-why__guess-icon { display: inline-flex; }
 .pw-why__confidence { font-family: var(--font-data); font-weight: 500; }
@@ -189,7 +189,7 @@
 .pw-why__word { padding: var(--space-1) var(--space-2); background: var(--color-surface); border: var(--border-hairline); border-radius: var(--radius-pill); font-family: var(--font-data); overflow-wrap: anywhere; }
 .pw-why__choices { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; margin: 0; padding: 0; border: 0; }
 .pw-why__legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; }
-.pw-why__hint { margin: 0; font-weight: 600; color: var(--status-due); }
+.pw-why__hint { margin: 0; font-weight: 600; color: var(--status-due-text); }
 
 /* Category choice: radio, icon and label, 48px minimum. The whole label is the target. */
 .pw-choice {
@@ -246,7 +246,7 @@
   font-family: var(--font-body); font-size: var(--text-body);
 }
 .reading-sheet__hint { margin: 0; font-size: var(--text-small); color: var(--color-muted); }
-.reading-sheet__error { margin: 0; font-weight: 600; color: var(--status-overdue); }
+.reading-sheet__error { margin: 0; font-weight: 600; color: var(--status-overdue-text); }
 .reading-sheet__reason { margin: 0; font-weight: 600; }
 .reading-sheet__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .reading-sheet__actions .auth-button { flex: 1 1 12rem; width: auto; }

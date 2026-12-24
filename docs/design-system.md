@@ -61,6 +61,7 @@ Every status always shows icon + text label + position. Never colour alone.
   --color-night-ink: #F5F7FA; --color-night-muted: #A7B0BE;
   --status-overdue: #C8102E; --status-due: #A34A00; --status-booked: #0B6E4F;
   --status-contacted: #1D4ED8; --status-lost: #5B6472; --status-on: #FFFFFF;
+  --status-overdue-text: var(--status-overdue); --status-due-text: var(--status-due);
   --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --font-body: "Archivo", system-ui, sans-serif;
   --font-data: "JetBrains Mono", ui-monospace, monospace;
@@ -78,12 +79,15 @@ Every status always shows icon + text label + position. Never colour alone.
   --color-bg: var(--color-night-bg); --color-surface: var(--color-night-surface);
   --color-surface-alt: #1D242D; --color-ink: var(--color-night-ink);
   --color-muted: var(--color-night-muted); --border-hairline: var(--border-night);
+  --status-overdue-text: #F14F69; --status-due-text: #E06600;
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 ```
+
+`--status-overdue-text` and `--status-due-text` are for status-coloured text only; they are the same colour as the status tokens in Daylight and a lighter value in Night so text keeps at least 4.5:1 on the Night backgrounds. Fills keep `--status-overdue` and `--status-due` with `--status-on` text in both themes.
 
 - **Themes:** Daylight is the default. A visible Daylight/Night toggle in the header; don't rely only on the system setting.
 
@@ -161,13 +165,13 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Route:** `/`. Public, no sign-in, built for a judge or a workshop owner seeing the product for the first time.
 
-- **Problem line:** one sentence under the hero, stating the problem in plain Nigerian English (for example: "Workshops lose customers because nobody remembers to call them back on time."). No racing term here — the landing page opens in plain language before any vocabulary from Section 2 is introduced.
+- **Problem line:** one sentence under the hero, stating the problem in plain Nigerian English (for example: "Customers forget their service and come back late. Nineties Auto Care helps your staff remind them on time."). No racing term here — the landing page opens in plain language before any vocabulary from Section 2 is introduced.
 
 - **Hero preview card:** beside the headline and problem line, a mini, non-interactive Pit Wall card: 4 sample rows, ranked P1–P4, each with its status colour bar (Section 3) and a plain-English reason, exactly like a real reminder row (Section 5) but smaller and inert — no tap targets, no live data, nothing it links to. It is the first thing a visitor sees of the actual product, before they read a single word of vocabulary.
 
 - **Six-step loop:** a numbered strip of the six steps from the product's closed loop (Remind → Reply → AI understands → Action → Customer returns (or not) → System learns), each step a short label and one line of plain-English explanation. No step is a racing term.
 
-- **Before/after table:** two columns, "Without Nineties Auto Care" and "With Nineties Auto Care", each row a plain-English contrast (for example: "Reminders depend on memory" vs. "Reminders go out automatically, by date or mileage"). Same card border style as the rest of the app (`--border-hairline`), not a marketing-site gradient. No tilt or other motion on these cards — the hero preview card (above) is the landing page's one motion moment, not this table.
+- **Before/after table:** two columns, "Without Nineties Auto Care" and "With Nineties Auto Care", each row a plain-English contrast (for example: "Reminders depend on memory" vs. "Your staff get a list of who to remind, by date or mileage"). Same card border style as the rest of the app (`--border-hairline`), not a marketing-site gradient. No tilt or other motion on these cards — the hero preview card (above) is the landing page's one motion moment, not this table.
 
 - **"Built on AWS" strip:** a plain text line, for example "Built on AWS Amplify, with Amazon Bedrock for AI reply sorting." **Text only, no AWS or partner logos**, consistent with Section 1's no-borrowed-assets rule.
 

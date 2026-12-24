@@ -30,8 +30,8 @@ const ICON_PATHS: Record<ReturnType<typeof computeDueStatus>['kind'], React.Reac
 // --status-booked (the only token that reads positively): §3's table has no "OK" row of its own,
 // since it covers the reminder workflow's states, not a vehicle's raw due status.
 const COLOR_VARS: Record<ReturnType<typeof computeDueStatus>['kind'], string> = {
-  overdue: 'var(--status-overdue)',
-  'due-soon': 'var(--status-due)',
+  overdue: 'var(--status-overdue-text)',
+  'due-soon': 'var(--status-due-text)',
   ok: 'var(--status-booked)',
 }
 
