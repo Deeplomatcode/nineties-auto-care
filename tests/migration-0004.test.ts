@@ -55,10 +55,12 @@ describe('migration 0004: catalog', () => {
     )
     assert.deepEqual(policies, [])
     const funcs = localQuery(
-      `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-       where n.nspname in ('public','private') and p.prosrc ilike '%photos%'`,
+      `select n.nspname || '.' || p.proname as qualified from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+       where n.nspname in ('public','private') and p.prosrc ilike '%photos%' order by 1`,
     )
-    assert.deepEqual(funcs, [])
+    // M2 (service record lock and correction): these two functions legitimately compare/copy photos.
+    const PHOTOS_ALLOWED = ['private.lock_passport_records', 'public.correct_service_record']
+    assert.deepEqual(funcs.map((f) => f.qualified).filter((q) => !PHOTOS_ALLOWED.includes(q ?? '')), [])
     const views = localQuery(
       `select viewname from pg_views where schemaname in ('public','private') and definition ilike '%photos%'`,
     )

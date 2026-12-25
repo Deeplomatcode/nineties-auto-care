@@ -244,6 +244,10 @@ begin
 end $$;
 ```
 
+**Deviation in M2 (approved at review):** the migration adds `vehicle_id` to the `v_same` tuple, so a locked
+record cannot be moved to another vehicle by any caller, including `service_role` (no Data API role has
+UPDATE on `vehicle_id` anyway). `workshop_id` was already blocked by `service_records_block_workshop_id_change`.
+
 Why this holds against other callers:
 
 - **Frozen means frozen.** Step 1 refuses every update once `replaced_at` is set, so a replaced or
@@ -454,6 +458,8 @@ produce exactly one row:
 
 The audit function copies identifiers only: never the reason, a token, or a service value. A refused
 update (lock or demo protection) raises before any `AFTER` trigger, so it writes no audit row.
+
+`audit_log.action` had a check allowing only `insert`, `update` and `delete`; migration `20261225004044_audit_log_correct_and_reissue_actions.sql` widens it to add `correct` and `reissue` (found at M2 review, before any correction ran).
 
 ### `get_vehicle_passport` (M4)
 

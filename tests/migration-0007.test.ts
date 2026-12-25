@@ -57,13 +57,26 @@ describe('audit_log catalog', () => {
 
   it('audit triggers exist on exactly the 11 audited tables', () => {
     const rows = localQuery<{ tbl: string }>(
-      `select c.relname as tbl from pg_trigger t
+      `select distinct c.relname as tbl from pg_trigger t
        join pg_class c on c.oid = t.tgrelid
        join pg_proc p on p.oid = t.tgfoid
        where p.proname = 'write_audit_log' and not t.tgisinternal
        order by 1`,
     )
     assert.deepEqual(rows.map((r) => r.tbl), AUDITED)
+  })
+  it('service_records has exactly three audit triggers; the _correct one passes the argument correct', () => {
+    const rows = localQuery<{ tgname: string; def: string }>(
+      `select t.tgname, pg_get_triggerdef(t.oid) as def from pg_trigger t
+       join pg_proc p on p.oid = t.tgfoid join pg_namespace n on n.oid = p.pronamespace
+       where t.tgrelid = 'public.service_records'::regclass and not t.tgisinternal
+         and n.nspname = 'private' and p.proname = 'write_audit_log' order by 1`,
+    )
+    assert.deepEqual(rows.map((r) => r.tgname), [
+      'service_records_write_audit_log', 'service_records_write_audit_log_correct', 'service_records_write_audit_log_update',
+    ])
+    const correct = rows.find((r) => r.tgname === 'service_records_write_audit_log_correct')
+    assert.match(correct?.def ?? '', /EXECUTE FUNCTION private\.write_audit_log\('correct'\)/)
   })
 
   it('the trigger function is SECURITY DEFINER with an empty search_path', () => {

@@ -163,6 +163,61 @@
         "executionId": "a0c76a42-d025-4de6-80a1-97f3b501cf72",
         "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
         "timestamp": 1798141448581
+      },
+      {
+        "executionId": "aafbf673-1186-4372-a94e-b434f9ce99d3",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798155897941
+      },
+      {
+        "executionId": "7ee5cd41-fadb-4341-81a1-4eb6858b8034",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798157359028
+      }
+    ],
+    "3. Migration M2: lock, link check, correction function, audit split": [
+      {
+        "executionId": "aafbf673-1186-4372-a94e-b434f9ce99d3",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798155898040
+      },
+      {
+        "executionId": "fc8a2b08-61a2-440f-9aed-8d9e727fcae1",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798159212893
+      },
+      {
+        "executionId": "a03ab044-a424-4369-b107-1784d42b3b71",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798195270545
+      }
+    ],
+    "2.1 Write integration tests for M1": [
+      {
+        "executionId": "7ee5cd41-fadb-4341-81a1-4eb6858b8034",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798157358972
+      }
+    ],
+    "3.1 Write integration tests for the lock": [
+      {
+        "executionId": "a03ab044-a424-4369-b107-1784d42b3b71",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798195270506
+      }
+    ],
+    "3.2 Write integration tests for corrections": [
+      {
+        "executionId": "a03ab044-a424-4369-b107-1784d42b3b71",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798195270711
+      }
+    ],
+    "3.3 Write integration tests for side effects and audit": [
+      {
+        "executionId": "a03ab044-a424-4369-b107-1784d42b3b71",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798195271470
       }
     ]
   }

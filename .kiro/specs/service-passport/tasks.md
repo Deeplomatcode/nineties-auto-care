@@ -80,7 +80,7 @@ Rules that hold for every task:
 
 ### Checkpoint B — Migrations
 
-- [-] 2. Migration M1: columns, grants, corrections table
+- [x] 2. Migration M1: columns, grants, corrections table
   - `local migration create --description "service passport columns"`. SQL verbatim from `design.md`
     ("Data Models" and "Insert path"): `vehicles.body_type` with its check and the column in the UPDATE
     grant; `vehicle_passports.issued_at`; `service_records.recorded_at`, `replaced_at`,
@@ -93,7 +93,7 @@ Rules that hold for every task:
     result.
   - Show the full file, **stop for the user's go**, then apply.
   - _Requirements: 9.6, 9.8, 9.9, 12.11, 13.16_
-  - [ ]* 2.1 Write integration tests for M1
+  - [x]* 2.1 Write integration tests for M1
     - `tests/passport-insert-path.test.ts`: as an owner, a manager and a service adviser through the Data
       API, an insert naming `replaced_at`, `corrects_record_id` or `recorded_at` fails with `42501`, and an
       update of each fails with `42501`; the same insert without them succeeds and `recorded_at` is set by
@@ -104,7 +104,7 @@ Rules that hold for every task:
       there.
     - _Requirements: 9.6, 9.8, 9.9, 12.11, 13.16_
 
-- [ ] 3. Migration M2: lock, link check, correction function, audit split
+- [x] 3. Migration M2: lock, link check, correction function, audit split
   - `local migration create --description "service record lock and correction"`. SQL verbatim from
     `design.md`: `private.check_correction_link()` and its `BEFORE INSERT` trigger;
     `private.lock_passport_records()` (five steps) and its `BEFORE UPDATE` trigger;
@@ -117,7 +117,7 @@ Rules that hold for every task:
     show a `diff` proving the new versions differ only as `design.md` says.
   - Show the full file, **stop for the user's go**, then apply.
   - _Requirements: 5.8, 5.9, 12.1, 12.2, 12.5, 12.6, 12.8, 12.9, 12.10, 12.11, 13.2 to 13.14, 13.16, 13.20_
-  - [ ]* 3.1 Write integration tests for the lock
+  - [x]* 3.1 Write integration tests for the lock
     - `tests/passport-lock.test.ts`: with a passport present, an owner, a manager, a service adviser, a
       `service_role` caller and the function owner each fail (`record_locked`) to change service date,
       mileage, either interval, service type or status of a completed record, and each succeeds in changing
@@ -130,7 +130,7 @@ Rules that hold for every task:
     - **Property 11: Locked and frozen records cannot be changed in place** (generated callers and field
       changes, 100 runs).
     - **Validates: Requirements 12.1, 12.2, 12.5, 12.6, 12.8, 12.9, 12.10, 13.7**
-  - [ ]* 3.2 Write integration tests for corrections
+  - [x]* 3.2 Write integration tests for corrections
     - `tests/passport-correction.test.ts`: owner and manager can replace and withdraw; a service adviser,
       a mechanic, an anonymous caller and an owner of another workshop get `not_allowed`; a bad reason
       gets `reason_invalid` for lengths 0, 2 and 201 and succeeds for 3 and 200; a record that is not
@@ -142,7 +142,7 @@ Rules that hold for every task:
     - **Property 12: A correction keeps the original** (generated correction sequences, 100 runs).
     - **Property 13 (database side): Reason validation** (generated strings, 100 runs).
     - **Validates: Requirements 13.2 to 13.11, 13.16, 13.20**
-  - [ ]* 3.3 Write integration tests for side effects and audit
+  - [x]* 3.3 Write integration tests for side effects and audit
     - `tests/passport-correction-effects.test.ts`: a correction marks no reminder `returned`, adds no
       odometer reading and leaves `vehicles.current_mileage` unchanged, while an ordinary new completed
       record still marks earlier reminders `returned`; a replaced record is ignored by the Due_Cycle and by

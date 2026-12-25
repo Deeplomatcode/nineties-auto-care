@@ -50,14 +50,23 @@ describe('Spec 4a migrations: catalog', () => {
       /AFTER INSERT OR DELETE OR UPDATE ON public\.reminders FOR EACH ROW EXECUTE FUNCTION private\.write_audit_log\(\)/)
   })
 
-  it('M4 leaves private.write_audit_log() byte-for-byte as Spec 1 applied it', () => {
-    const file = readFileSync(new URL('../migrations/20261211193736_audit_log_actor_fix.sql', import.meta.url), 'utf8')
-    const a = file.indexOf('as $$') + 'as $$'.length
-    const body = file.slice(a, file.indexOf('$$;', a))
+  it('write_audit_log() is the M2 body, which differs from Spec 1 only in the action expression', () => {
+    const bodyOf = (name: string) => {
+      const file = readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8')
+      const a = file.indexOf('as $$') + 'as $$'.length
+      return file.slice(a, file.indexOf('$$;', a))
+    }
+    const md5 = (text: string) => createHash('md5').update(text).digest('hex')
+    const spec1 = bodyOf('20261211193736_audit_log_actor_fix.sql')
+    const m2 = bodyOf('20261224235504_service_record_lock_and_correction.sql')
+    // (a) the live function is the M2 body, byte for byte.
     const [row] = localQuery(`select md5(prosrc) as m from pg_proc where proname = 'write_audit_log'`)
-    assert.equal(row.m, createHash('md5').update(body).digest('hex'))
+    assert.equal(row.m, md5(m2))
+    // (b) Spec 1 and M2 differ only in the action expression (compared byte for byte, no normalisation).
+    const action = "coalesce(nullif(tg_argv[0], ''), lower(tg_op))"
+    assert.ok(m2.includes(action), 'M2 body uses the tg_argv[0] action expression')
+    assert.equal(md5(m2.replace(action, 'lower(tg_op)')), md5(spec1))
   })
-
   it('no grant or policy on reminders, service_records or audit_log changed', () => {
     const policies = localQuery(
       `select tablename, policyname, cmd from pg_policies
