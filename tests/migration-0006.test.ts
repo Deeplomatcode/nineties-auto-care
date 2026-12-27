@@ -41,9 +41,9 @@ describe('migration 0006: catalog', () => {
     for (const r of rows) assert.equal(r.anon_exec, r.proname === 'get_vehicle_passport' ? 'true' : 'false', r.proname!)
   })
 
-  it('authenticated cannot execute get_vehicle_passport (only anon, the public page caller)', () => {
+  it('authenticated can execute get_vehicle_passport (a signed-in staff browser calls it as authenticated)', () => {
     const r = localQuery(`select has_function_privilege('authenticated', 'public.get_vehicle_passport(text)', 'EXECUTE')::text as x`)
-    assert.equal(r[0].x, 'false')
+    assert.equal(r[0].x, 'true')
   })
 
   it('anon has no table or column privileges on any public table or view', () => {
@@ -107,11 +107,23 @@ describe('migration 0006: passport fixed scenario', () => {
 
     const res = await anonClient().rpc('get_vehicle_passport', { p_token: token })
     assert.equal(res.error, null, res.error?.message)
+    // The later of the passport's issued_at and the record's recorded_at, as a Lagos calendar date.
+    // Read back from the database so the test does not depend on today's date.
+    const lagos = localQuery(
+      `select (greatest(p.issued_at, r.recorded_at) at time zone 'Africa/Lagos')::date::text as d
+       from public.vehicle_passports p, public.service_records r
+       where p.public_token = '${token}' and r.id = '${record}'`,
+    )
+    assert.equal(lagos.length, 1)
     assert.deepEqual(res.data, [
       {
-        workshop_name: 'Fictional Motors Lagos', make: 'Toyota', model: 'Camry', year: 2012,
+        workshop_name: 'Fictional Motors Lagos', workshop_whatsapp: null, make: 'Toyota', model: 'Camry', year: 2012,
+        fuel_type: null, body_type: null,
         masked_plate: '*****3XY',
+        last_updated: lagos[0].d,
+        record_reference: record.slice(0, 8).toUpperCase(),
         service_date: '2025-03-14', service_type: 'brake service',
+        service_mileage: null, next_due_date: null, next_due_mileage: null, service_interval_days: null, corrected_on: null,
       },
     ])
     const text = JSON.stringify(res.data)

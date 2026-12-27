@@ -122,9 +122,12 @@ describe('Property 25: passport field exclusion', () => {
         for (const s of [g.name, g.email, g.address, g.phone, g.phone.slice(1), g.vin, g.technician, g.notes, g.invoice, String(g.labour), String(g.total), 'KJA123AA']) {
           assert.ok(!text.includes(s), `'${s}' must not appear in the passport result`)
         }
-        // Only the seven documented columns are ever present.
+        // Only the 17 documented columns are ever present.
         for (const row of rows) {
-          assert.deepEqual(Object.keys(row).sort(), ['make', 'masked_plate', 'model', 'service_date', 'service_type', 'workshop_name', 'year'])
+          assert.deepEqual(Object.keys(row).sort(), [
+            'body_type', 'corrected_on', 'fuel_type', 'last_updated', 'make', 'masked_plate', 'model', 'next_due_date', 'next_due_mileage',
+            'record_reference', 'service_date', 'service_interval_days', 'service_mileage', 'service_type', 'workshop_name', 'workshop_whatsapp', 'year',
+          ])
         }
       }),
       { numRuns: NUM_RUNS },

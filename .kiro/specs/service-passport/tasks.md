@@ -183,7 +183,7 @@ Rules that hold for every task:
       succeeds; the staff-facing message mapping is "The sample passport can't be changed."
     - **Validates: Requirements 14.11, 14.12, 14.13**
 
-- [ ] 5. Migration M4: wider public function
+- [x] 5. Migration M4: wider public function
   - `local migration create --description "get vehicle passport v2"`. SQL verbatim from `design.md`:
     drop the old function, create the 17-column version (`SECURITY DEFINER`, `STABLE`, empty
     `search_path`, token format check first, `completed` filter in the join, masked plate, Record_Reference,
@@ -191,7 +191,7 @@ Rules that hold for every task:
     authenticated`.
   - Show the full file, **stop for the user's go**, then apply.
   - _Requirements: 1.4, 4.2, 5.6 to 5.9, 6.6, 7.3, 8.1 to 8.8_
-  - [ ]* 5.1 Write integration tests for the function
+  - [x]* 5.1 Write integration tests for the function
     - `tests/passport-function.test.ts`: the exact returned column set; `anon` has EXECUTE on this function
       and on no other; `anon` has no table privilege; no new table serves the public page; a valid passport
       with no records returns one row with null record columns; replaced and withdrawn records are not
@@ -208,7 +208,7 @@ Rules that hold for every task:
     - **Property 6: Only completed, current records, newest first** (100 runs).
     - **Property 9: Last updated is the latest date** (100 runs).
     - **Validates: Requirements 2.2, 4.2, 5.1, 5.6 to 5.9, 6.6, 7.3, 8.1 to 8.8, 13.17**
-  - [ ]* 5.2 Update Spec 1's passport tests for the new column set
+  - [x]* 5.2 Update Spec 1's passport tests for the new column set
     - Show the user the exact edits to `tests/migration-0006.test.ts` and `tests/migration-0006.properties.test.ts`
       (and any other test that asserts the old 7 columns or the old function) and **wait for approval**
       before editing. Keep every original intent: field exclusion, masking, inactive and unknown tokens,

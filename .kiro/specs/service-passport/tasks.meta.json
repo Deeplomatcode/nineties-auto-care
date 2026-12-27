@@ -245,6 +245,42 @@
         "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
         "timestamp": 1798376229376
       }
+    ],
+    "5. Migration M4: wider public function": [
+      {
+        "executionId": "553367de-c569-4f1b-9c94-07ac7463933a",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798383861323
+      },
+      {
+        "executionId": "220c4eb2-9f75-4946-a3e8-11ce50884fe0",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798401990173
+      },
+      {
+        "executionId": "220c4eb2-9f75-4946-a3e8-11ce50884fe0",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798403723243
+      }
+    ],
+    "5.2 Update Spec 1's passport tests for the new column set": [
+      {
+        "executionId": "220c4eb2-9f75-4946-a3e8-11ce50884fe0",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798401990226
+      },
+      {
+        "executionId": "220c4eb2-9f75-4946-a3e8-11ce50884fe0",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798403723914
+      }
+    ],
+    "5.1 Write integration tests for the function": [
+      {
+        "executionId": "220c4eb2-9f75-4946-a3e8-11ce50884fe0",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798403723204
+      }
     ]
   }
 }
