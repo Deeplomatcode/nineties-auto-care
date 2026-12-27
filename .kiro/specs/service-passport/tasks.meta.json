@@ -219,6 +219,32 @@
         "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
         "timestamp": 1798195271470
       }
+    ],
+    "4. Migration M3: re-issue and Demo_Passport protection": [
+      {
+        "executionId": "46b21a66-d233-4019-9c6b-6fd8995ee5ba",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798320321693
+      },
+      {
+        "executionId": "ff582b4c-8987-490e-99f1-71204c28f92c",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798376196975
+      }
+    ],
+    "4.1 Write integration tests for re-issue": [
+      {
+        "executionId": "ff582b4c-8987-490e-99f1-71204c28f92c",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798376196942
+      }
+    ],
+    "4.2 Write integration tests for Demo_Passport protection": [
+      {
+        "executionId": "ff582b4c-8987-490e-99f1-71204c28f92c",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798376229376
+      }
     ]
   }
 }

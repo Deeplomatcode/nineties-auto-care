@@ -156,7 +156,7 @@ Rules that hold for every task:
       value.
     - **Validates: Requirements 12.11, 13.5, 13.6, 13.12, 13.13, 13.14**
 
-- [ ] 4. Migration M3: re-issue and Demo_Passport protection
+- [x] 4. Migration M3: re-issue and Demo_Passport protection
   - `local migration create --description "reissue vehicle passport"`. SQL verbatim from `design.md`:
     `public.reissue_vehicle_passport(uuid)` (`SECURITY DEFINER`, one `UPDATE … RETURNING`, EXECUTE to
     `authenticated` only, `not_allowed` for a missing passport and a wrong workshop alike); the
@@ -166,7 +166,7 @@ Rules that hold for every task:
   - Print the current `vehicle_passports` triggers first and show a `diff` against the new definitions.
   - Show the full file, **stop for the user's go**, then apply.
   - _Requirements: 11.1 to 11.14, 14.11, 14.12, 14.13_
-  - [ ]* 4.1 Write integration tests for re-issue
+  - [x]* 4.1 Write integration tests for re-issue
     - `tests/passport-reissue.test.ts`: an owner and a manager re-issue; a service adviser, a mechanic, an
       anonymous caller and a user of another workshop get `not_allowed`; the old token returns no rows and
       the new token returns the history; an inactive passport becomes active; `issued_at` moves; exactly one
@@ -175,7 +175,7 @@ Rules that hold for every task:
     - **Property 10: Re-issue leaves exactly one valid token** (generated number of re-issues of a non-demo
       passport, 100 runs).
     - **Validates: Requirements 11.4, 11.5, 11.7 to 11.11, 11.14**
-  - [ ]* 4.2 Write integration tests for Demo_Passport protection
+  - [x]* 4.2 Write integration tests for Demo_Passport protection
     - `tests/passport-demo-protection.test.ts`: re-issue of the Demo_Passport fails with
       `demo_passport_protected` as an owner and a manager; a direct `UPDATE` of its token or `active` fails
       as `service_role` and through the Data API; an `INSERT` for the demo vehicle with another token or
