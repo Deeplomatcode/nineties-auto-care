@@ -2,6 +2,7 @@
 // Requirements: 13.2, 13.6
 import { after, before, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import {
   anonClient, Cleanup, localQuery, makeCustomer, makeServiceRecord, makeVehicle, makeVehiclePassport, makeWorkshop,
   signUpUser, type TestUser,
@@ -121,7 +122,7 @@ describe('migration 0006: passport fixed scenario', () => {
         fuel_type: null, body_type: null,
         masked_plate: '*****3XY',
         last_updated: lagos[0].d,
-        record_reference: record.slice(0, 8).toUpperCase(),
+        record_reference: createHash('md5').update(record).digest('hex').slice(0, 8).toUpperCase(), // upper(left(md5(id::text), 8)), D48
         service_date: '2025-03-14', service_type: 'brake service',
         service_mileage: null, next_due_date: null, next_due_mileage: null, service_interval_days: null, corrected_on: null,
       },

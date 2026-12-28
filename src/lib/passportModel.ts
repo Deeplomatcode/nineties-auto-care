@@ -1,7 +1,7 @@
 // Pure rules for the public Service Passport page: no network, no DOM. The page and its parts only
 // render what buildPassportView returns. Dates use the shared display helpers (fixed English month
 // names, so September is always "Sep", never "Sept") and the Africa/Lagos calendar day.
-import { MONTHS, WEEKDAYS, formatDisplayDate, formatWholeNumber, lagosIsoDate } from './display'
+import { MONTHS, WEEKDAYS, capitaliseFirst, formatDisplayDate, formatWholeNumber, lagosIsoDate } from './display'
 
 // ---- Fixed words shown on the page (reused by the UI tasks) ------------------------------------
 export const NOT_RECORDED = 'Not recorded'
@@ -255,7 +255,7 @@ export function buildPassportView(data: PassportData, now: Date): PassportView {
     workshopName: (data.workshop_name ?? '').trim(),
     vehicle: {
       make: orNotRecorded(data.make), model: orNotRecorded(data.model), year: orNotRecorded(data.year),
-      fuel: orNotRecorded(data.fuel_type), plate: orNotRecorded(data.masked_plate),
+      fuel: capitaliseFirst(orNotRecorded(data.fuel_type)), plate: orNotRecorded(data.masked_plate),
     },
     drawing: bodyTypeDrawing(data.body_type),
     hero,

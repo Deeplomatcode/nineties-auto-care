@@ -17,7 +17,7 @@ export type PassportLoadResult =
   | { kind: 'network' }
 export type PassportLoader = (token: string) => Promise<PassportLoadResult>
 export type PassportState = { kind: 'loading' } | PassportLoadResult
-export const FOOTER_TEXT = 'This passport shows verified workshop records only. No owner contact details or prices are published.'
+export const FOOTER_TEXT = "This passport shows the workshop's own records only. No owner contact details or prices are published."
 export const LOADING_TEXT = 'Loading passport…'
 export const NETWORK_ERROR_TEXT = "We couldn't load this passport. Check your network and try again."
 export const INVALID_HEADING = 'This passport link is no longer valid'

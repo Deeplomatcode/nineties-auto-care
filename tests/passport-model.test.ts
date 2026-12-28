@@ -46,6 +46,14 @@ test('missing vehicle details read "Not recorded"', () => {
   assert.equal(v.vehicle.plate, '***123')
 })
 
+test('fuel type shows with a capital first letter and the data is not changed (D48)', () => {
+  for (const [stored, shown] of [['petrol', 'Petrol'], ['diesel', 'Diesel'], ['Petrol', 'Petrol'], ['hybrid', 'Hybrid']] as const) {
+    const input = data([], { fuel_type: stored })
+    assert.equal(buildPassportView(input, NOW).vehicle.fuel, shown)
+    assert.equal(input.fuel_type, stored)
+  }
+  assert.equal(buildPassportView(data([], { fuel_type: null }), NOW).vehicle.fuel, NOT_RECORDED)
+})
 test('hero: normal case with bar, state and both due values', () => {
   const v = buildPassportView(data([rec()]), NOW)
   assert.equal(v.hero.kind, 'next_service')

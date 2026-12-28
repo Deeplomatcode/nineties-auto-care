@@ -11,7 +11,7 @@ const decode = (h: string) => h.replace(/&#x27;/g, "'").replace(/&amp;/g, '&').r
 const textOf = (h: string) => decode(h.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 const NOW = new Date('2026-12-10T10:00:00+01:00') // Lagos day 2026-12-10
 const WA = '+234 800 000 0999'
-const FOOTER = 'This passport shows verified workshop records only. No owner contact details or prices are published.'
+const FOOTER = "This passport shows the workshop's own records only. No owner contact details or prices are published."
 // Carries owner, phone, full plate, VIN, price and technician in fields the loader result does not type.
 const SECRETS = ['Ada Fictional Owner', '+234 800 000 0123', 'LND-123-XY', 'VIN1FICTIONAL000999', '45,000 naira', 'Tunde Technician']
 function fixture(over: Partial<PassportData> = {}, rec: Record<string, unknown> = {}): PassportData {
@@ -118,7 +118,7 @@ test('vehicle details carry the five labels and "Not recorded" when missing; the
   const html = ok(fixture())
   for (const l of ['Make', 'Model', 'Year', 'Fuel', 'Plate']) assert.match(html, new RegExp(`<dt class="passport-spec__label">${l}</dt>`))
   assert.match(textOf(html), /Plate \*\*\*\*\*-XY/)
-  assert.ok(count(html, /<svg[^>]*viewBox="0 0 320 120"[^>]*aria-hidden/g) + count(html, /<svg[^>]*aria-hidden="true"[^>]*viewBox="0 0 320 120"/g) >= 1)
+  assert.ok(count(html, /<svg[^>]*viewBox="0 0 320 130"[^>]*aria-hidden/g) + count(html, /<svg[^>]*aria-hidden="true"[^>]*viewBox="0 0 320 130"/g) >= 1)
   const missing = textOf(ok(fixture({ make: null, model: null, year: null, fuel_type: null, masked_plate: null })))
   assert.equal(count(missing, new RegExp(NOT_RECORDED, 'g')), 5)
 })
@@ -134,16 +134,24 @@ test('history: ul list, newest first, title, date, mileage, reference, stamp tex
   assert.ok(text.includes(MILEAGE_NOT_RECORDED))
   assert.match(text, /Record A1B2C3D4/)
   assert.match(text, /Record OLD00001/)
-  assert.equal(count(text, /Verified by Fictional Test Workshop/g), 2)
+  assert.equal(count(text, /Recorded by Fictional Test Workshop/g), 2)
   assert.equal(count(html, /--stamp-index:0/g), 1)
   assert.equal(count(html, /--stamp-index:1/g), 1)
   assert.equal(count(html, /class="passport-btn passport-btn--entry"/g), 2)
   assert.match(html, /Record%20A1B2C3D4/)
 })
-test('the verified stamp is real text with an inline svg and no img element anywhere on the page', () => {
+test('the recorded-by stamp is real text with an inline svg and no img element anywhere on the page', () => {
   const html = ok(fixture())
   assert.doesNotMatch(html, /<img\b/i)
-  assert.match(html, /<span class="passport-stamp"[^>]*><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><span class="passport-stamp__text">Verified by Fictional Test Workshop<\/span>/)
+  assert.match(html, /<span class="passport-stamp"[^>]*><svg[^>]*aria-hidden="true"[\s\S]*?<\/svg><span class="passport-stamp__text">Recorded by Fictional Test Workshop<\/span>/)
+})
+test('history heading is "Service history" with the lock note directly under it, and the page never says "Verified"', () => {
+  const html = ok(fixture())
+  assert.match(html, /<h2 id="passport-history-title" class="passport-h2">Service history<\/h2><p class="passport-history__note">Completed records are locked\. Any correction is added as a new, dated entry\.<\/p>/)
+  assert.doesNotMatch(textOf(html), /[Vv]erified/)
+})
+test('fuel type from the data shows with a capital first letter', () => {
+  assert.match(textOf(ok(fixture({ fuel_type: 'diesel' }))), /Fuel Diesel/)
 })
 test('"Corrected on" shows the date for a corrected record and never the reason', () => {
   const html = ok(fixture())
@@ -187,8 +195,8 @@ test('the page renders only returned text plus its own labels', () => {
   const allowed = [
     'Fictional Test Workshop', 'Service passport', 'Daylight', 'Next service due', 'By date', 'By mileage', 'Mon 1 Mar 2027', '61,000 km',
     'On schedule', '55% of interval', 'Vehicle details', 'Make', 'Model', 'Year', 'Fuel', 'Plate', 'Make One', 'Model Two', '2015', 'Petrol', '*****-XY',
-    'Verified service history', 'Brake pad change', 'Oil change', '1 Sep 2026', '1 Mar 2026', '58,000 km', MILEAGE_NOT_RECORDED, 'Record', 'A1B2C3D4', 'OLD00001',
-    'Corrected on 5 Oct 2026', 'Verified by Fictional Test Workshop', 'Report an error', 'Contact workshop', FOOTER, 'Last updated 8 Dec 2026',
+    'Service history', 'Completed records are locked. Any correction is added as a new, dated entry.', 'Brake pad change', 'Oil change', '1 Sep 2026', '1 Mar 2026', '58,000 km', MILEAGE_NOT_RECORDED, 'Record', 'A1B2C3D4', 'OLD00001',
+    'Corrected on 5 Oct 2026', 'Recorded by Fictional Test Workshop', 'Report an error', 'Contact workshop', FOOTER, 'Last updated 8 Dec 2026',
   ]
   let rest = text
   for (const a of [...allowed].sort((x, y) => y.length - x.length)) rest = rest.split(a).join(' ')

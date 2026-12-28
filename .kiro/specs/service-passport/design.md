@@ -482,7 +482,8 @@ public.get_vehicle_passport(p_token text) returns table (
 - One row per Passport_Record; the vehicle columns repeat on each row. A valid passport with no records
   returns one row whose record columns are null (the left join, as today), which is how the page tells
   "no records yet" from "invalid link".
-- `record_reference` is `upper(left(s.id::text, 8))`.
+- `record_reference` is `upper(left(md5(s.id::text), 8))` (changed from `upper(left(s.id::text, 8))` in
+  migration 20261228182203, decision D48: the id prefix was identical on every fixed-id demo record).
 - `corrected_on` is `(c.corrected_at at time zone 'Africa/Lagos')::date` from the correction row of the
   record this one replaces (`s.corrects_record_id`), and null otherwise. Only the date is read; the reason
   and acting user are never selected.

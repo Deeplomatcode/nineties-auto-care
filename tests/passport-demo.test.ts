@@ -145,9 +145,9 @@ describe('the Demo_Passport after two resets (Requirements 14.1, 14.2, 14.5)', (
     assert.equal(row.w, DEMO_WORKSHOP)
   })
 
-  it('belongs to a vehicle with make "Demo" and a plate starting DEM', () => {
+  it('belongs to a vehicle with make "Orbit" and a plate starting DEM', () => {
     const v = q<{ make: string; plate_normalised: string }>(`select make, plate_normalised from public.vehicles where id = '${DEMO_VEHICLE}'`)[0]
-    assert.equal(v.make, 'Demo')
+    assert.equal(v.make, 'Orbit')
     assert.ok(v.plate_normalised.startsWith('DEM'), v.plate_normalised)
   })
 
@@ -169,7 +169,7 @@ describe('the Demo_Passport after two resets (Requirements 14.1, 14.2, 14.5)', (
 describe('strict body_type after the reset (Requirement 14.6)', () => {
   it('every Saloon, SUV, Pickup and Hatchback has the matching body_type, and every Bus has null', async () => {
     await reset()
-    const expected: Record<string, string | null> = { Saloon: 'saloon', SUV: 'suv', Pickup: 'pickup', Hatchback: 'hatchback', Bus: null }
+    const expected: Record<string, string | null> = { Saloon: 'saloon', SUV: 'suv', 'Crossover Two': 'suv', Pickup: 'pickup', Hatchback: 'hatchback', Bus: null }
     const cars = q<{ model: string; body_type: string | null }>(`select model, body_type from public.vehicles where workshop_id = '${DEMO_WORKSHOP}'`)
     assert.equal(cars.length, 15)
     for (const car of cars) {
@@ -187,8 +187,8 @@ describe('the public demo passport (Requirement 14.4)', () => {
     const rows = res.data as unknown as Array<Record<string, string | number | null>>
     assert.equal(rows.length, 3)
     for (const r of rows) {
-      assert.equal(r.make, 'Demo')
-      assert.equal(r.model, 'SUV')
+      assert.equal(r.make, 'Orbit')
+      assert.equal(r.model, 'Crossover Two')
       assert.equal(r.body_type, 'suv')
       assert.equal(r.masked_plate, '*****4BB')
       assert.ok(r.next_due_date && r.next_due_mileage, 'each record has a due date and a due mileage')

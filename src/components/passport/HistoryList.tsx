@@ -1,8 +1,9 @@
-// Verified service history, newest first (service-passport task 12). The entries arrive already
+// Service history, newest first (service-passport task 12). The entries arrive already
 // sorted and formatted from buildPassportView.
 import { NO_COMPLETED_SERVICE_TEXT, type HistoryEntry } from '../../lib/passportModel'
 import ReportButton from './ReportButton'
 import VerifiedStamp from './VerifiedStamp'
+export const HISTORY_LOCK_NOTE = 'Completed records are locked. Any correction is added as a new, dated entry.'
 export default function HistoryList({
   entries,
   workshopName,
@@ -15,7 +16,8 @@ export default function HistoryList({
 }) {
   return (
     <section className="passport-history" aria-labelledby="passport-history-title">
-      <h2 id="passport-history-title" className="passport-h2">Verified service history</h2>
+      <h2 id="passport-history-title" className="passport-h2">Service history</h2>
+      <p className="passport-history__note">{HISTORY_LOCK_NOTE}</p>
       {entries.length === 0 ? (
         <p className="passport-empty">{NO_COMPLETED_SERVICE_TEXT}</p>
       ) : (

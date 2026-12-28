@@ -99,7 +99,8 @@ function brandHits(files: string[]): string[] {
   for (const f of [...new Set(files)]) {
     const text = read(f)
     for (const b of BRANDS) {
-      const re = new RegExp(`(?<![A-Za-z0-9])${b.replace(' ', '\\s+')}(?![A-Za-z0-9])`, 'i')
+      // "RX" is case-sensitive: the lower-case SVG attribute rx (rounded corners on the door handles) is not a model name.
+      const re = new RegExp(`(?<![A-Za-z0-9])${b.replace(' ', '\\s+')}(?![A-Za-z0-9])`, b === 'RX' ? '' : 'i')
       if (re.test(text)) found.push(`${f}: ${b}`)
     }
   }
@@ -142,6 +143,39 @@ test('passport.css: one animation use, on the stamp, with var(--motion-tap) and 
   assert.equal((outside.match(/(?<![\w-])animation\s*:/g) ?? []).length, 1)
   assert.match(css, /\.passport-stamp\s*\{\s*animation:\s*passport-stamp-press var\(--motion-tap\) var\(--ease-race\) both;\s*animation-delay:\s*calc\(min\(var\(--stamp-index, 0\), 4\) \* 40ms\);\s*\}/)
   assert.equal((css.match(/animation-name|animation-iteration|animation-duration/g) ?? []).length, 0)
+})
+test('drawings: approved frame, tyres, rims and hubs (D48)', () => {
+  const src = drawingSource()
+  assert.match(src, /viewBox="0 0 320 130"/)
+  assert.match(src, /maxWidth: '520px', margin: '0 auto'/)
+  assert.match(src, /className="car-tyre"[^>]*cy=\{102\}[^>]*fill="var\(--color-ink\)" stroke="var\(--color-ink\)" strokeWidth=\{1\.5\}/)
+  assert.match(src, /r=\{Math\.round\(r \* 0\.47\)\}/)
+  assert.match(src, /r=\{2\} fill="var\(--color-ink\)"/)
+  const css = cssCode()
+  assert.match(css, /\[data-theme="night"\] \.car-tyre\s*\{\s*fill:\s*var\(--color-surface-alt\);\s*\}/)
+})
+test('drawings: each rendered drawing has its approved wheels, with rim radius round(0.47 x tyre radius)', () => {
+  const expected: [() => unknown, [number, number][]][] = [
+    [SaloonDrawing, [[76, 18], [244, 18]]], [SuvDrawing, [[74, 19], [240, 19]]],
+    [HatchbackDrawing, [[88, 18], [236, 18]]], [PickupDrawing, [[74, 19], [246, 19]]],
+  ]
+  for (const [Comp, wheels] of expected) {
+    const html = renderToStaticMarkup(createElement(Comp as never))
+    const tyres = [...html.matchAll(/class="car-tyre" cx="(\d+)" cy="102" r="(\d+)"/g)].map((m) => [Number(m[1]), Number(m[2])])
+    assert.deepEqual(tyres, wheels)
+    for (const [cx, r] of wheels) assert.match(html, new RegExp(`cx="${cx}" cy="102" r="${Math.round(r * 0.47)}"`))
+  }
+})
+test('passport.css: stamp border is not the brand colour; the per-record report link is a quiet text link', () => {
+  const rules = flatRules(cssCode())
+  const stamp = rules.find((r) => r.selector === '.passport-stamp' && /border:/.test(r.body))
+  assert.ok(stamp, '.passport-stamp border rule is missing')
+  assert.doesNotMatch(stamp.body, /--color-brand/)
+  const entry = rules.find((r) => r.selector === '.passport-btn--entry')
+  assert.ok(entry, '.passport-btn--entry rule is missing')
+  assert.equal(decl(entry.body, 'color'), 'var(--color-muted)')
+  assert.equal(decl(entry.body, 'border-color'), 'transparent')
+  assert.doesNotMatch(entry.body, /min-height/, 'the 48px tap target comes from .passport-btn and must not be overridden')
 })
 test('passport.css: reduced motion sets animation: none for the stamp', () => {
   assert.match(cssCode(), /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.passport-stamp\s*\{\s*animation:\s*none;\s*\}\s*\}/)

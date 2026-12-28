@@ -174,7 +174,7 @@ describe('M1: vehicles.body_type (Requirement 9.6)', () => {
       return
     }
     const rows = localQuery(`select model, body_type, count(*) as n from public.vehicles where workshop_id = '${DEMO_WORKSHOP}' group by 1, 2`)
-    const matching: Record<string, string> = { saloon: 'saloon', suv: 'suv', pickup: 'pickup', hatchback: 'hatchback' }
+    const matching: Record<string, string> = { saloon: 'saloon', suv: 'suv', 'crossover two': 'suv', pickup: 'pickup', hatchback: 'hatchback' }
     for (const r of rows) {
       const model = String(r.model ?? '').toLowerCase()
       const allowed = model in matching ? matching[model] : null

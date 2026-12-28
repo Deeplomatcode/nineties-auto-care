@@ -101,3 +101,7 @@ export function formatWholeNumber(n: number): string {
   const sign = n < 0 ? '-' : ''
   return sign + String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
+/** "petrol" -> "Petrol". Display only: first letter upper case, the rest unchanged; the stored value is not touched. */
+export function capitaliseFirst(text: string): string {
+  return text.length === 0 ? text : text.charAt(0).toUpperCase() + text.slice(1)
+}

@@ -3,6 +3,7 @@
 // Local stack only. All data is invented and removed at the end (audit_log rows are append-only and stay).
 import { after, before, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import fc from 'fast-check'
 import {
   Cleanup, alwaysLocalQuery, anonClient, makeCustomer, makeWorkshop, serviceClient, signUpUser, type TestUser,
@@ -54,7 +55,8 @@ const SEED = {
 
 const lagosDate = (ms: number) => new Date(ms + 3_600_000).toISOString().slice(0, 10)
 const lagosToday = () => lagosDate(Date.now())
-const ref = (id: string) => id.slice(0, 8).toUpperCase()
+// Same rule as the function: upper(left(md5(id::text), 8)) (D48).
+const ref = (id: string) => createHash('md5').update(id).digest('hex').slice(0, 8).toUpperCase()
 const dateOf = (day: number) => new Date(Date.UTC(2023, 0, 1) + day * 86_400_000).toISOString().slice(0, 10)
 const nextPlate = () => `DEM${String(plateSeq++).padStart(3, '0')}AA`
 
@@ -278,7 +280,7 @@ describe('what the function returns (Requirements 4.2, 5.1, 5.6 to 5.9, 6.6, 7.3
     })
   })
 
-  it('record_reference is 8 uppercase hex characters equal to upper(left(id, 8)), and the other record columns match the record', async () => {
+  it('record_reference is 8 uppercase hex characters equal to upper(left(md5(id::text), 8)), and the other record columns match the record', async () => {
     await withVehicles(async (track) => {
       const [v] = track(await mkVehicles([{}]))
       const [t] = await mkPassports([{ vehicle: v }])
@@ -342,6 +344,19 @@ describe('what the function returns (Requirements 4.2, 5.1, 5.6 to 5.9, 6.6, 7.3
     })
   })
 
+  it('record references differ for every record of one vehicle, even when the id prefixes are the same (D48)', async () => {
+    await withVehicles(async (track) => {
+      const [v] = track(await mkVehicles([{}]))
+      const [t] = await mkPassports([{ vehicle: v }])
+      // Fixed ids that share their first 8 characters, like the demo records (d4000000-...).
+      const ids = ['d4000000-0000-4000-9000-0000000fe001', 'd4000000-0000-4000-9000-0000000fe002', 'd4000000-0000-4000-9000-0000000fe003']
+      await mkRecords(v, ids.map((id, i) => ({ id, last_service_date: dateOf(10 + i), service_type: `type ${i}` })))
+      const refs = (await call(t)).map((r) => r.record_reference)
+      assert.equal(refs.length, 3)
+      assert.equal(new Set(refs).size, 3, `references: ${refs.join(', ')}`)
+      assert.deepEqual([...refs].sort(), ids.map(ref).sort())
+    })
+  })
   it('an inactive passport and malformed tokens return zero rows and no error', async () => {
     await withVehicles(async (track) => {
       const [v] = track(await mkVehicles([{}]))

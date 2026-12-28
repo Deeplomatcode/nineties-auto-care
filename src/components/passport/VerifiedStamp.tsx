@@ -1,4 +1,4 @@
-// The "Verified by <workshop>" stamp (service-passport task 12). Real text, drawn with CSS and an
+// The "Recorded by <workshop>" stamp (service-passport task 12). Real text, drawn with CSS and an
 // inline SVG; there is no image file. The press-in motion is one CSS animation (passport.css) that
 // reads --stamp-index, so each stamp lands a little after the one before it.
 import type { CSSProperties } from 'react'
@@ -12,7 +12,7 @@ export default function VerifiedStamp({ workshopName, index }: { workshopName: s
         <circle cx="12" cy="12" r="10" />
         <path d="m8 12 3 3 5-6" />
       </svg>
-      <span className="passport-stamp__text">{`Verified by ${name}`}</span>
+      <span className="passport-stamp__text">{`Recorded by ${name}`}</span>
     </span>
   )
 }
