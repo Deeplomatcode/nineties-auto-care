@@ -10,7 +10,10 @@ import CustomerDetailScreen from './components/CustomerDetailScreen'
 import MechanicScreen from './components/MechanicScreen'
 import ImportScreen from './components/ImportScreen'
 import DemoBanner from './components/DemoBanner'
-import { customerIdFromHash, isSignedInOnlyRoute, resolveRoute, roleRedirect } from './route'
+import PassportPage, { type PassportLoader } from './components/PassportPage'
+import { DEMO_PASSPORT_TOKEN } from './demo'
+import { fetchPassport } from './passport'
+import { customerIdFromHash, isSignedInOnlyRoute, passportTokenFromHash, resolveRoute, roleRedirect } from './route'
 import {
   getSessionRole,
   getSessionUser,
@@ -27,12 +30,19 @@ function subscribe(cb: () => void) {
 }
 const getHash = () => window.location.hash
 
-export function PassportPlaceholder() {
+// Module-level so its identity is stable: PassportPage reloads whenever the loader changes.
+const loadPassport: PassportLoader = (token) => fetchPassport(token)
+
+/**
+ * The public passport page (#/passport/:token and #/passport-sample). It has its own header, main and
+ * footer, so it renders outside Layout. The demo banner shows only for the Demo_Token, never for
+ * another passport. The key remounts the page when the token in the hash changes.
+ */
+export function PassportRoute({ token }: { token: string }) {
   return (
     <>
-      <h1>Vehicle passport</h1>
-      <p>The vehicle passport page is coming soon.</p>
-      <p><a href="#/">Back to the home page</a></p>
+      {token === DEMO_PASSPORT_TOKEN && <DemoBanner />}
+      <PassportPage key={token} token={token} loader={loadPassport} />
     </>
   )
 }
@@ -89,6 +99,10 @@ export default function App() {
     }
   }, [sessionReady, route, signedIn])
 
+  // Public passport pages never wait for, or depend on, the staff session.
+  if (route === 'passport-sample') return <PassportRoute token={DEMO_PASSPORT_TOKEN} />
+  if (route === 'passport') return <PassportRoute token={passportTokenFromHash(hash) ?? ''} />
+
   if (!sessionReady) {
     return (
       <Layout signedIn={false}>
@@ -108,7 +122,6 @@ export default function App() {
     <Layout signedIn={signedIn} workshopName={workshop?.name} role={role}>
       {demoSession && <DemoBanner />}
       {route === 'landing' && (!signedIn || !workshop) && <Landing />}
-      {route === 'passport-sample' && <PassportPlaceholder />}
       {route === 'privacy' && <Privacy />}
       {route === 'sign-in' && <SignInScreen />}
       {route === 'settings' && <SettingsScreen />}

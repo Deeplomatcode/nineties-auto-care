@@ -8,6 +8,14 @@ import { after, before, describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { Cleanup, alwaysLocalQuery, anonClient, serviceClient, signUpUser, type TestUser } from './helpers.ts'
 import { intervalProgress } from '../src/lib/passportModel.ts'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import Landing from '../src/components/Landing.tsx'
+import { PassportRoute } from '../src/App.tsx'
+import { DEMO_PASSPORT_TOKEN } from '../src/demo.ts'
+import { passportTokenFromHash, resolveRoute } from '../src/route.ts'
 
 const DEMO_WORKSHOP = 'd0000000-0000-4000-9000-000000000001'
 const DEMO_VEHICLE = 'd3000000-0000-4000-9000-000000000004'
@@ -234,5 +242,53 @@ describe('the reset text has no bypass (Requirement 14.14)', () => {
        from pg_proc where oid = 'public.reset_demo_workshop()'::regprocedure`,
     )[0]
     assert.deepEqual(r, { a: 'false', u: 'false', s: 'true' })
+  })
+})
+
+// ---------------------------------------------------------------------------------------------
+// UI wiring (13.1). Needs no network and no local stack: server-render only (effects do not run).
+// Requirements: 14.3, 14.7, 14.8, 16.12
+// ---------------------------------------------------------------------------------------------
+describe('UI wiring (13.1)', () => {
+  const BANNER = 'Demo: fictional data, resets every night.'
+  const OTHER_TOKEN = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+  it('the landing link opens the Demo_Token route, which resolves to the passport page with that token', () => {
+    const html = renderToStaticMarkup(createElement(Landing))
+    const href = html.match(/<a class="landing-btn landing-btn--outline" href="([^"]+)">Scan a sample passport<\/a>/)![1]
+    assert.equal(href, `#/passport/${DEMO_PASSPORT_TOKEN}`)
+    assert.equal(resolveRoute(href), 'passport')
+    assert.equal(passportTokenFromHash(href), DEMO_PASSPORT_TOKEN)
+  })
+  it('the sample passport (Demo_Token) shows the demo banner above the page', () => {
+    const html = renderToStaticMarkup(createElement(PassportRoute, { token: DEMO_PASSPORT_TOKEN }))
+    assert.equal((html.match(/class="demo-banner"/g) ?? []).length, 1)
+    assert.ok(html.includes(BANNER))
+    assert.ok(html.indexOf(BANNER) < html.indexOf('class="passport"'))
+    assert.ok(html.includes('Loading passport'), 'the page itself renders inside the wrapper')
+  })
+  it('any other token shows the page without the banner', () => {
+    const html = renderToStaticMarkup(createElement(PassportRoute, { token: OTHER_TOKEN }))
+    assert.ok(!html.includes(BANNER))
+    assert.ok(!html.includes('demo-banner'))
+    assert.ok(html.includes('Loading passport'))
+  })
+  it('App sends both passport routes to PassportRoute, public and outside the sign-in guard', () => {
+    const src = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
+    assert.match(src, /route === 'passport-sample'\) return <PassportRoute token=\{DEMO_PASSPORT_TOKEN\} \/>/)
+    assert.match(src, /route === 'passport'\) return <PassportRoute token=\{passportTokenFromHash\(hash\)/)
+    assert.match(src, /token === DEMO_PASSPORT_TOKEN && <DemoBanner \/>/)
+    assert.match(src, /key=\{token\}/)
+  })
+  it('the old "coming soon" placeholder text exists nowhere in src/', () => {
+    const hits: string[] = []
+    const walk = (dir: string) => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name)
+        if (e.isDirectory()) walk(p)
+        else if (/\.(tsx?|css|html|json|md)$/.test(e.name) && /coming soon/i.test(readFileSync(p, 'utf8'))) hits.push(p)
+      }
+    }
+    walk(new URL('../src', import.meta.url).pathname)
+    assert.deepEqual(hits, [])
   })
 })

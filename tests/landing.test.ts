@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Landing from '../src/components/Landing.tsx'
-import { PassportPlaceholder } from '../src/App.tsx'
+import { DEMO_PASSPORT_TOKEN } from '../src/demo.ts'
 import { resolveRoute } from '../src/route.ts'
 
 const html = renderToStaticMarkup(createElement(Landing))
@@ -70,8 +70,8 @@ test('footer has privacy link, source link and the Lagos line', () => {
 test('both buttons exist and the passport target resolves inside the app', () => {
   assert.match(html, /<button type="button" class="landing-btn landing-btn--primary">Try the live demo<\/button>/)
   const href = html.match(/<a class="landing-btn landing-btn--outline" href="([^"]+)">Scan a sample passport<\/a>/)![1]
-  assert.equal(resolveRoute(href), 'passport-sample')
-  assert.match(renderToStaticMarkup(createElement(PassportPlaceholder)), /The vehicle passport page is coming soon/)
+  assert.equal(href, `#/passport/${DEMO_PASSPORT_TOKEN}`)
+  assert.equal(resolveRoute(href), 'passport')
   assert.equal(resolveRoute(''), 'landing')
   assert.equal(resolveRoute('#/'), 'landing')
 })

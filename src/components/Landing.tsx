@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { getBackend } from '../backend'
-import { tryTheLiveDemo } from '../demo'
+import { DEMO_PASSPORT_TOKEN, tryTheLiveDemo } from '../demo'
 
 import { HEADLINE, PROBLEM_LINE, STEPS } from '../lib/landingCopy'
 export { HEADLINE, PROBLEM_LINE, STEPS }
@@ -110,7 +110,7 @@ export default function Landing() {
             <button type="button" className="landing-btn landing-btn--primary" onClick={onTryTheLiveDemo} disabled={busy}>
               {busy ? 'Starting the demo…' : 'Try the live demo'}
             </button>
-            <a className="landing-btn landing-btn--outline" href="#/passport-sample">Scan a sample passport</a>
+            <a className="landing-btn landing-btn--outline" href={`#/passport/${DEMO_PASSPORT_TOKEN}`}>Scan a sample passport</a>
           </div>
           {error && <p className="auth-error" role="alert">{error}</p>}
         </div>

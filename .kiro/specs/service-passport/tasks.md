@@ -321,7 +321,7 @@ Rules that hold for every task:
       demo data or the passport copy.
     - **Validates: Requirements 9.1 to 9.4, 9.10, 16.11**
 
-- [ ] 12. Public passport page and styles
+- [x] 12. Public passport page and styles
   - `src/components/PassportPage.tsx` and `src/components/passport/*` (`Hero`, `IntervalBar`,
     `VehicleSpec`, `HistoryList`, `VerifiedStamp`, `ReportButton`) and `src/styles/passport.css`, as laid
     out in `design.md`: states for loading, network error with a "Try again" button, invalid link, and the
@@ -352,13 +352,13 @@ Rules that hold for every task:
       third-party URL.
     - **Validates: Requirements 1.7, 1.8, 6.9, 15.1 to 15.5, 15.7, 15.8, 15.12, 16.10**
 
-- [ ] 13. Wire the page into the app and the landing page
+- [x] 13. Wire the page into the app and the landing page
   - `src/App.tsx`: remove `PassportPlaceholder`; render `PassportPage` for the `passport` and
     `passport-sample` routes. `src/components/Landing.tsx`: "Scan a sample passport" opens
     `#/passport/<DEMO_PASSPORT_TOKEN>`. Show `DemoBanner` on the page only when the token equals the
     Demo_Token.
   - _Requirements: 14.3, 14.7, 14.8_
-  - [ ]* 13.1 Tests for the landing button and the banner
+  - [x]* 13.1 Tests for the landing button and the banner
     - Update `tests/landing.test.ts` only if it asserts the old placeholder (show the edit and wait for
       approval first). `tests/passport-demo.test.ts` (UI part): the landing link target equals the
       Demo_Token route; the sample page shows the banner "Demo: fictional data, resets every night." and
