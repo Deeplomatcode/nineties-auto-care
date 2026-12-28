@@ -238,7 +238,7 @@ Rules that hold for every task:
       of Saloon, SUV, Pickup or Hatchback has the matching `body_type` and every Bus car has null.
     - **Validates: Requirements 14.1, 14.2, 14.4 to 14.6, 14.9, 14.10, 14.11**
 
-- [ ] 7. Checkpoint B
+- [x] 7. Checkpoint B
   - With the user's go for `cd /Users/mohammedbakare/Projects/nineties-auto-care && aws amplifygen3 local reset --yes`, replay all migrations from empty.
   - **Recreating local sign-ins: stop and ask the user.** The local demo and owner users and the staff
     users need passwords. The user types them in themselves. The agent does not read, generate, print or
