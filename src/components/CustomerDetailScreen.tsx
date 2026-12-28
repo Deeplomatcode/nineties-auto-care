@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { getBackend } from '../backend'
 import { getSessionCountryCode, getSessionRole, getSessionUser, getSessionWorkshop } from '../session'
 import {
@@ -8,10 +8,12 @@ import {
 import { addVehicle, editVehicle, getVehicle, listVehiclesForCustomer, type VehicleDetails, type VehicleInput, type VehicleSummary } from '../vehicles'
 import { getLatestMileage, listServiceHistory, submitServiceRecord, type ServiceHistoryRow, type ServiceRecordInput } from '../serviceRecords'
 import { CustomerForm, ConsentSection } from './Customers'
-import { VehicleForm, VehiclesListView } from './Vehicles'
+import { VehicleForm, VehiclesListView, type VehicleFormProps } from './Vehicles'
 import { ServiceRecordForm } from './ServiceRecordForm'
 import ReadingHistory from './ReadingHistory'
+import PassportPanel, { useOnline, type PassportInfo } from './PassportPanel'
 import { toLocalPhoneFormat } from '../lib/display'
+import { maskPlate } from '../lib/passportLinks'
 
 export interface CustomerDetailScreenProps {
   customerId: string
@@ -26,6 +28,8 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
   const [customer, setCustomer] = useState<CustomerDetails | null>(null)
   const [vehicles, setVehicles] = useState<VehicleSummary[]>([])
   const [historyByVehicle, setHistoryByVehicle] = useState<Record<string, ServiceHistoryRow[]>>({})
+  const [passportByVehicle, setPassportByVehicle] = useState<Record<string, PassportInfo>>({})
+  const online = useOnline()
   const [consents, setConsents] = useState<CurrentConsent[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -51,6 +55,20 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
       byVehicle[veh.id] = histories[i].history
     })
     setHistoryByVehicle(byVehicle)
+    // One read for every vehicle's passport. If it fails the map stays empty and the panel offers "Create passport".
+    const passports: Record<string, PassportInfo> = {}
+    if (v.vehicles.length > 0) {
+      const p = await getBackend()
+        .from('vehicle_passports')
+        .select('vehicle_id, public_token, active')
+        .in('vehicle_id', v.vehicles.map((veh) => veh.id))
+      if (!p.error) {
+        for (const row of (p.data ?? []) as unknown as Array<{ vehicle_id: string; public_token: string; active: boolean }>) {
+          if (row.public_token) passports[row.vehicle_id] = { token: row.public_token, active: row.active !== false }
+        }
+      }
+    }
+    setPassportByVehicle(passports)
     setLoading(false)
   }
 
@@ -98,6 +116,7 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
   if (view === 'add-vehicle') {
     return (
       <VehicleForm
+        role={role}
         busy={busy}
         error={formError}
         onSubmit={async (input: VehicleInput) => {
@@ -122,6 +141,7 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
     return (
       <EditVehicleForm
         vehicleId={vehicleId}
+        role={role}
         busy={busy}
         error={formError}
         onSaved={async () => {
@@ -201,14 +221,24 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
       />
 
       {vehicles.map((v) => (
-        <ReadingHistory
-          key={v.id}
-          vehicleId={v.id}
-          vehicleLabel={[[v.make, v.model].filter(Boolean).join(' ') || 'Vehicle', v.plate_normalised].filter(Boolean).join(' ')}
-          client={getBackend()}
-          role={role}
-          userId={getSessionUser()?.id ?? null}
-        />
+        <Fragment key={v.id}>
+          <ReadingHistory
+            vehicleId={v.id}
+            vehicleLabel={[[v.make, v.model].filter(Boolean).join(' ') || 'Vehicle', v.plate_normalised].filter(Boolean).join(' ')}
+            client={getBackend()}
+            role={role}
+            userId={getSessionUser()?.id ?? null}
+          />
+          <PassportPanel
+            vehicleId={v.id}
+            workshopId={workshop.id}
+            role={role}
+            passport={passportByVehicle[v.id] ?? null}
+            online={online}
+            maskedPlate={v.plate_normalised ? maskPlate(v.plate_normalised) : null}
+            onChanged={(info) => setPassportByVehicle((m) => ({ ...m, [v.id]: info }))}
+          />
+        </Fragment>
       ))}
     </section>
   )
@@ -255,9 +285,10 @@ function ServiceRecordFormForVehicle({
 
 /** Small helper so editing an existing vehicle loads its current details first. */
 function EditVehicleForm({
-  vehicleId, busy, error, onSaved, onCancel, setBusy, setFormError,
+  vehicleId, role, busy, error, onSaved, onCancel, setBusy, setFormError,
 }: {
   vehicleId: string
+  role?: VehicleFormProps['role']
   busy?: boolean
   error?: string | null
   onSaved: () => void
@@ -273,6 +304,7 @@ function EditVehicleForm({
   return (
     <VehicleForm
       initial={vehicle}
+      role={role}
       busy={busy}
       error={error}
       onSubmit={async (input: VehicleInput) => {

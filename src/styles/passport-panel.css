@@ -1,0 +1,60 @@
+/* Staff Passport_Panel (service-passport task 14). Design-system tokens only, mobile-first from 360px.
+ * Every button and link is at least 48 x 48. No animation and no transition anywhere in this file.
+ * The sticker is always light with dark ink (the two fixed QR tokens), so it reads the same in Night. */
+.pp {
+  display: flex; flex-direction: column; gap: var(--space-3);
+  margin-top: var(--space-3); padding: var(--space-4);
+  background: var(--color-surface); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-lg);
+}
+.pp-title { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); }
+.pp-note { margin: 0; color: var(--color-muted); overflow-wrap: anywhere; }
+.pp-off { margin: 0; font-weight: 600; }
+.pp-address {
+  margin: 0; font-family: var(--font-data); font-weight: 500; font-size: var(--text-small);
+  overflow-wrap: anywhere; user-select: all;
+}
+.pp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pp-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-width: 48px; min-height: 48px; padding: 0 var(--space-4);
+  background: transparent; color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-md);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-body); line-height: 1.2;
+  text-align: center; text-decoration: none; cursor: pointer;
+}
+.pp-btn:hover { background: var(--color-surface-alt); }
+.pp-btn--primary { background: var(--color-brand); color: var(--color-on-brand); border-color: var(--color-brand); }
+.pp-btn--primary:hover { background: var(--color-brand); filter: brightness(0.92); }
+.pp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.pp-btn:focus-visible, .pp-select:focus-visible, .pp-confirm__text:focus-visible {
+  outline: 3px solid var(--color-volt); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-on-volt);
+}
+.pp-select { min-height: 48px; box-sizing: border-box; }
+.pp-confirm { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: var(--border-hairline); border-radius: var(--radius-md); }
+.pp-confirm__text { margin: 0; font-weight: 600; }
+.pp-reason { margin: 0; font-weight: 600; }
+.pp-error { margin: 0; font-weight: 600; color: var(--status-overdue-text); }
+.pp-live { margin: 0; min-height: 1.5em; font-weight: 600; }
+
+/* The sticker: QR, one line, masked plate. Fixed light colours so it scans in Daylight and Night. */
+.pp-sticker {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+  align-self: flex-start; width: 100%; max-width: 20rem; box-sizing: border-box; padding: var(--space-3);
+  background: var(--color-on-brand); color: var(--color-on-volt);
+  border: var(--border-hairline); border-radius: var(--radius-md);
+}
+.pp-qr { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; }
+.pp-sticker__line { margin: 0; font-weight: 600; text-align: center; }
+.pp-sticker__plate { margin: 0; font-family: var(--font-data); font-weight: 700; font-size: var(--text-h2); letter-spacing: 0.08em; }
+
+/* Print: show only the sticker of the panel being printed (its section carries data-printing). */
+@media print {
+  body * { visibility: hidden; }
+  .pp[data-printing="true"] .pp-sticker,
+  .pp[data-printing="true"] .pp-sticker * { visibility: visible; }
+  .pp[data-printing="true"] .pp-sticker {
+    position: absolute; top: 0; left: 0; width: 100%; max-width: none; padding: 0; border: 0;
+  }
+  .pp[data-printing="true"] .pp-qr { width: 8cm; height: 8cm; margin: 0 auto; }
+}

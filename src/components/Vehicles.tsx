@@ -3,7 +3,9 @@ import type { VehicleDetails, VehicleInput, VehicleSummary } from '../vehicles'
 import { VEHICLE_USE_LABELS, VEHICLE_USE_OPTIONS } from '../vehicles'
 import type { ServiceHistoryRow } from '../serviceRecords'
 import { formatDisplayDate } from '../lib/display'
+import type { WorkshopRole } from '../workshops'
 import { DueStatusBadge } from './DueStatusBadge'
+import { BodyTypeSelect, toBodyType } from './BodyTypeSelect'
 
 export interface VehiclesListViewProps {
   vehicles: VehicleSummary[]
@@ -81,22 +83,25 @@ export interface VehicleFormProps {
   initial?: VehicleDetails
   busy?: boolean
   error?: string | null
+  /** The signed-in role; the body type choice shows only for owner, manager and service adviser. */
+  role?: WorkshopRole | null
   onSubmit?: (input: VehicleInput) => void
   onCancel?: () => void
 }
 
 const emptyInput: VehicleInput = {
-  make: '', model: '', year: '', vehicleUse: 'private', plate: '', vin: '', fuelType: '', currentMileage: '', notes: '',
+  make: '', model: '', year: '', vehicleUse: 'private', plate: '', vin: '', fuelType: '', bodyType: '', currentMileage: '', notes: '',
 }
 
 /** Add/edit a vehicle (Requirement 6.1, 6.3, 6.4, 6.5). No delete control. */
-export function VehicleForm({ initial, busy, error, onSubmit, onCancel }: VehicleFormProps) {
+export function VehicleForm({ initial, busy, error, role, onSubmit, onCancel }: VehicleFormProps) {
   const [input, setInput] = useState<VehicleInput>(
     initial
       ? {
           make: initial.make ?? '', model: initial.model ?? '', year: initial.year ? String(initial.year) : '',
           vehicleUse: (initial.vehicle_use as VehicleInput['vehicleUse']) ?? 'private',
           plate: initial.plate_normalised ?? '', vin: initial.vin ?? '', fuelType: initial.fuel_type ?? '',
+          bodyType: toBodyType(initial.body_type),
           currentMileage: initial.current_mileage !== null ? String(initial.current_mileage) : '', notes: initial.notes ?? '',
         }
       : emptyInput,
@@ -153,6 +158,11 @@ export function VehicleForm({ initial, busy, error, onSubmit, onCancel }: Vehicl
           <option value="Other">Other</option>
         </select>
       </div>
+      <BodyTypeSelect
+        role={role}
+        value={toBodyType(input.bodyType)}
+        onChange={(bodyType) => setInput((i) => ({ ...i, bodyType }))}
+      />
       <div className="auth-field">
         <label htmlFor="vehicle-plate">Plate number</label>
         <input id="vehicle-plate" name="plate" type="text" value={input.plate} onChange={set('plate')} />

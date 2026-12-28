@@ -365,7 +365,7 @@ Rules that hold for every task:
       a different token does not; the old "coming soon" text exists nowhere in `src/`.
     - **Validates: Requirements 14.3, 14.7, 14.8, 16.12**
 
-- [ ] 14. Staff Passport_Panel, body type and QR
+- [x] 14. Staff Passport_Panel, body type and QR
   - `src/components/PassportPanel.tsx` on the vehicle screen for staff roles only: before first creation
     the lock warning text; "Create passport" (insert through the existing grant, offline-disabled with
     "You're offline."); once created, the full address, "Copy link", "Open passport", the QR (one
@@ -378,7 +378,7 @@ Rules that hold for every task:
   - `Vehicles.tsx` form: the Body_Type select ("Not set", "Saloon", "SUV", "Pickup", "Hatchback"), staff
     roles only.
   - _Requirements: 9.7, 10.1 to 10.11, 11.1 to 11.3, 11.6, 11.12, 11.13, 14.11_
-  - [ ]* 14.1 Render tests for the panel
+  - [x]* 14.1 Render tests for the panel
     - `tests/passport-panel-render.test.ts`: panel absent for a mechanic; create button and warning before
       creation; address, copy, open, QR and print after; no QR while switched off; re-issue shown to owner
       and manager only, with the confirming tap and the announcement; offline disables create and re-issue

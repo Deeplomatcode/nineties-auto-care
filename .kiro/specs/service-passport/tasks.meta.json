@@ -355,6 +355,25 @@
         "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
         "timestamp": 1798472736976
       }
+    ],
+    "14. Staff Passport_Panel, body type and QR": [
+      {
+        "executionId": "3ee300fd-9c41-4000-991c-6012a33f8024",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798474113135
+      },
+      {
+        "executionId": "28ef990e-7ca7-4483-9ff8-cbf0adfb80f2",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798480681632
+      }
+    ],
+    "14.1 Render tests for the panel": [
+      {
+        "executionId": "28ef990e-7ca7-4483-9ff8-cbf0adfb80f2",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798480681589
+      }
     ]
   }
 }

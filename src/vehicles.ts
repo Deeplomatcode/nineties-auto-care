@@ -20,6 +20,7 @@ export interface VehicleDetails extends VehicleSummary {
   year: number | null
   vin: string | null
   fuel_type: string | null
+  body_type: string | null
   current_mileage: number | null
   notes: string | null
 }
@@ -37,7 +38,7 @@ export const VEHICLE_USE_LABELS: Readonly<Record<VehicleUse, string>> = {
 
 export const VEHICLE_USE_OPTIONS: readonly VehicleUse[] = ['private', 'ride_hailing', 'commercial', 'fleet']
 
-const VEHICLE_COLUMNS = 'id, customer_id, make, model, year, vehicle_use, plate_normalised, vin, fuel_type, current_mileage, notes'
+const VEHICLE_COLUMNS = 'id, customer_id, make, model, year, vehicle_use, plate_normalised, vin, fuel_type, body_type, current_mileage, notes'
 
 export async function listVehiclesForCustomer(
   client: VehicleClient,
@@ -69,6 +70,8 @@ export interface VehicleInput {
   plate: string
   vin: string
   fuelType: string
+  /** Optional: only forms that show the body type choice set it (saloon, suv, pickup, hatchback, or '' for none). */
+  bodyType?: string
   currentMileage: string
   notes: string
 }
@@ -97,6 +100,8 @@ function toRow(input: VehicleInput) {
     plate_normalised: input.plate.trim() ? normalisePlate(input.plate) : null,
     vin: input.vin.trim() || null,
     fuel_type: input.fuelType.trim() || null,
+    // Only sent when the form supplied it, so editing from a screen without the select never clears it.
+    ...(input.bodyType !== undefined ? { body_type: input.bodyType || null } : {}),
     current_mileage: input.currentMileage.trim() ? Number(input.currentMileage) : null,
     notes: input.notes.trim() || null,
   }
