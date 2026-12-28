@@ -253,7 +253,7 @@ Rules that hold for every task:
 
 ### Checkpoint C — Pure logic and the QR wrapper
 
-- [ ] 8. Route and data access
+- [x] 8. Route and data access
   - `src/route.ts`: add route `passport` for `#/passport/<token>`, `passportTokenFromHash()`; keep
     `#/passport-sample` resolving to the Demo_Token; both stay public (never in `isSignedInOnlyRoute`).
   - `src/demo.ts`: export `DEMO_PASSPORT_TOKEN = 'de0de0de0de0de0de0de0de0de0de0de'`.
@@ -261,7 +261,7 @@ Rules that hold for every task:
     `{ status: 'ok', data }`, `{ status: 'invalid' }` (no rows) or `{ status: 'network' }`, and reads no
     table. Add the new columns to `src/db.types.ts` by the project's usual generation step; show the diff.
   - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 14.3_
-  - [ ]* 8.1 Write unit tests for routing and fetching
+  - [x]* 8.1 Write unit tests for routing and fetching
     - `tests/passport-route.test.ts`: the route resolves for a token and for `#/passport-sample`; neither is
       signed-in-only; `passportTokenFromHash` returns the token and nothing else; `fetchPassport` maps rows,
       no rows and a thrown network error to the three results; the module imports no table access.

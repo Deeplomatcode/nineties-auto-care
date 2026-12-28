@@ -6,6 +6,9 @@ import { signInWithEmail } from './auth'
 import { setSessionUser, setSessionWorkshop } from './session'
 import { decideWorkshopStep, getMyRole, listMyWorkshops, setChosenWorkshopId, type WorkshopRole, type WorkshopSummary } from './workshops'
 
+/** Fictional, public by design: the Demo_Token of the demo vehicle's passport (32 lowercase hex).
+ * Must equal the token in the passport migrations (reissue_vehicle_passport / reset_demo_workshop_passport). */
+export const DEMO_PASSPORT_TOKEN = 'de0de0de0de0de0de0de0de0de0de0de'
 export const DEMO_EMAIL = 'demo@example.com'
 
 export interface TryLiveDemoResult {

@@ -11,6 +11,32 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      ai_usage: {
+        Row: {
+          ai_day: string
+          calls: number
+          workshop_id: string
+        }
+        Insert: {
+          ai_day: string
+          calls?: number
+          workshop_id: string
+        }
+        Update: {
+          ai_day?: string
+          calls?: number
+          workshop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_usage_workshop_id_fkey"
+            columns: ["workshop_id"]
+            isOneToOne: false
+            referencedRelation: "workshops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -93,8 +119,15 @@ export type Database = {
           ai_category: string | null
           ai_confidence: number | null
           ai_extracted_mileage: number | null
+          ai_key_words: string[] | null
+          ai_latency_ms: number | null
+          ai_model: string | null
+          ai_prompt_version: string | null
           ai_reason: string | null
           capture_method: string | null
+          captured_by: string | null
+          created_at: string
+          final_category: string | null
           id: string
           needs_callback: boolean
           reminder_id: string
@@ -107,8 +140,15 @@ export type Database = {
           ai_category?: string | null
           ai_confidence?: number | null
           ai_extracted_mileage?: number | null
+          ai_key_words?: string[] | null
+          ai_latency_ms?: number | null
+          ai_model?: string | null
+          ai_prompt_version?: string | null
           ai_reason?: string | null
           capture_method?: string | null
+          captured_by?: string | null
+          created_at?: string
+          final_category?: string | null
           id?: string
           needs_callback?: boolean
           reminder_id: string
@@ -121,8 +161,15 @@ export type Database = {
           ai_category?: string | null
           ai_confidence?: number | null
           ai_extracted_mileage?: number | null
+          ai_key_words?: string[] | null
+          ai_latency_ms?: number | null
+          ai_model?: string | null
+          ai_prompt_version?: string | null
           ai_reason?: string | null
           capture_method?: string | null
+          captured_by?: string | null
+          created_at?: string
+          final_category?: string | null
           id?: string
           needs_callback?: boolean
           reminder_id?: string
@@ -201,6 +248,9 @@ export type Database = {
           reading_km: number
           source: string | null
           vehicle_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
           workshop_id: string
         }
         Insert: {
@@ -212,6 +262,9 @@ export type Database = {
           reading_km: number
           source?: string | null
           vehicle_id: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
           workshop_id: string
         }
         Update: {
@@ -223,6 +276,9 @@ export type Database = {
           reading_km?: number
           source?: string | null
           vehicle_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
           workshop_id?: string
         }
         Relationships: [
@@ -333,8 +389,47 @@ export type Database = {
           },
         ]
       }
+      service_record_corrections: {
+        Row: {
+          corrected_at: string
+          corrected_by: string
+          id: string
+          kind: string
+          reason: string
+          record_id: string
+          workshop_id: string
+        }
+        Insert: {
+          corrected_at?: string
+          corrected_by: string
+          id?: string
+          kind: string
+          reason: string
+          record_id: string
+          workshop_id: string
+        }
+        Update: {
+          corrected_at?: string
+          corrected_by?: string
+          id?: string
+          kind?: string
+          reason?: string
+          record_id?: string
+          workshop_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_record_corrections_record_fk"
+            columns: ["workshop_id", "record_id"]
+            isOneToOne: false
+            referencedRelation: "service_records"
+            referencedColumns: ["workshop_id", "id"]
+          },
+        ]
+      }
       service_records: {
         Row: {
+          corrects_record_id: string | null
           id: string
           last_service_date: string | null
           last_service_mileage: number | null
@@ -344,6 +439,8 @@ export type Database = {
           notes: string | null
           parts_used: Json | null
           photos: Json
+          recorded_at: string
+          replaced_at: string | null
           service_interval_days: number | null
           service_type: string | null
           status: string | null
@@ -353,6 +450,7 @@ export type Database = {
           workshop_id: string
         }
         Insert: {
+          corrects_record_id?: string | null
           id?: string
           last_service_date?: string | null
           last_service_mileage?: number | null
@@ -362,6 +460,8 @@ export type Database = {
           notes?: string | null
           parts_used?: Json | null
           photos?: Json
+          recorded_at?: string
+          replaced_at?: string | null
           service_interval_days?: number | null
           service_type?: string | null
           status?: string | null
@@ -371,6 +471,7 @@ export type Database = {
           workshop_id: string
         }
         Update: {
+          corrects_record_id?: string | null
           id?: string
           last_service_date?: string | null
           last_service_mileage?: number | null
@@ -380,6 +481,8 @@ export type Database = {
           notes?: string | null
           parts_used?: Json | null
           photos?: Json
+          recorded_at?: string
+          replaced_at?: string | null
           service_interval_days?: number | null
           service_type?: string | null
           status?: string | null
@@ -389,6 +492,13 @@ export type Database = {
           workshop_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "service_records_corrects_fk"
+            columns: ["workshop_id", "corrects_record_id"]
+            isOneToOne: false
+            referencedRelation: "service_records"
+            referencedColumns: ["workshop_id", "id"]
+          },
           {
             foreignKeyName: "service_records_vehicle_fk"
             columns: ["workshop_id", "vehicle_id"]
@@ -401,18 +511,21 @@ export type Database = {
       vehicle_passports: {
         Row: {
           active: boolean
+          issued_at: string
           public_token: string
           vehicle_id: string
           workshop_id: string
         }
         Insert: {
           active?: boolean
+          issued_at?: string
           public_token?: string
           vehicle_id: string
           workshop_id: string
         }
         Update: {
           active?: boolean
+          issued_at?: string
           public_token?: string
           vehicle_id?: string
           workshop_id?: string
@@ -429,6 +542,7 @@ export type Database = {
       }
       vehicles: {
         Row: {
+          body_type: string | null
           current_mileage: number | null
           customer_id: string
           fuel_type: string | null
@@ -446,6 +560,7 @@ export type Database = {
           year: number | null
         }
         Insert: {
+          body_type?: string | null
           current_mileage?: number | null
           customer_id: string
           fuel_type?: string | null
@@ -463,6 +578,7 @@ export type Database = {
           year?: number | null
         }
         Update: {
+          body_type?: string | null
           current_mileage?: number | null
           customer_id?: string
           fuel_type?: string | null
@@ -528,6 +644,7 @@ export type Database = {
       workshops: {
         Row: {
           city: string | null
+          country_code: string
           created_at: string
           default_km_per_day: number
           id: string
@@ -536,6 +653,7 @@ export type Database = {
         }
         Insert: {
           city?: string | null
+          country_code?: string
           created_at?: string
           default_km_per_day?: number
           id?: string
@@ -544,6 +662,7 @@ export type Database = {
         }
         Update: {
           city?: string | null
+          country_code?: string
           created_at?: string
           default_km_per_day?: number
           id?: string
@@ -579,6 +698,31 @@ export type Database = {
       }
     }
     Functions: {
+      claim_ai_call: {
+        Args: { p_cap: number; p_workshop_id: string }
+        Returns: boolean
+      }
+      confirm_reply: {
+        Args: {
+          p_final_category: string
+          p_mileage_km?: number
+          p_reply_id: string
+        }
+        Returns: Json
+      }
+      correct_service_record: {
+        Args: {
+          p_last_service_date?: string
+          p_last_service_mileage?: number
+          p_mileage_interval?: number
+          p_reason: string
+          p_record_id: string
+          p_service_interval_days?: number
+          p_service_type?: string
+          p_withdraw?: boolean
+        }
+        Returns: string
+      }
       create_workshop: {
         Args: { city?: string; name: string }
         Returns: string
@@ -586,15 +730,60 @@ export type Database = {
       get_vehicle_passport: {
         Args: { p_token: string }
         Returns: {
+          body_type: string
+          corrected_on: string
+          fuel_type: string
+          last_updated: string
           make: string
           masked_plate: string
           model: string
+          next_due_date: string
+          next_due_mileage: number
+          record_reference: string
           service_date: string
+          service_interval_days: number
+          service_mileage: number
           service_type: string
           workshop_name: string
+          workshop_whatsapp: string
           year: number
         }[]
       }
+      record_ai_result: {
+        Args: {
+          p_category: string
+          p_confidence: number
+          p_key_words: string[]
+          p_latency_ms: number
+          p_mileage: number
+          p_model: string
+          p_prompt_version: string
+          p_reply_id: string
+        }
+        Returns: boolean
+      }
+      record_service: {
+        Args: {
+          p_invoice_reference?: string
+          p_labour_cost?: number
+          p_last_service_date?: string
+          p_last_service_mileage?: number
+          p_mileage_interval?: number
+          p_notes?: string
+          p_service_interval_days?: number
+          p_service_type: string
+          p_technician?: string
+          p_total_cost?: number
+          p_vehicle_id: string
+          p_workshop_id: string
+        }
+        Returns: string
+      }
+      reissue_vehicle_passport: {
+        Args: { p_vehicle_id: string }
+        Returns: string
+      }
+      reset_demo_workshop: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

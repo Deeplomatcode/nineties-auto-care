@@ -312,6 +312,25 @@
         "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
         "timestamp": 1798463857478
       }
+    ],
+    "8. Route and data access": [
+      {
+        "executionId": "eed6110c-a8db-48ab-97cb-943370f52c70",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798464614895
+      },
+      {
+        "executionId": "f7e21e56-966f-4cf9-87ef-a115d2e67ac7",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798467294255
+      }
+    ],
+    "8.1 Write unit tests for routing and fetching": [
+      {
+        "executionId": "f7e21e56-966f-4cf9-87ef-a115d2e67ac7",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798467294205
+      }
     ]
   }
 }
