@@ -250,3 +250,13 @@
 .reading-sheet__reason { margin: 0; font-weight: 600; }
 .reading-sheet__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .reading-sheet__actions .auth-button { flex: 1 1 12rem; width: auto; }
+.correct-sheet__choices { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; border: 0; min-width: 0; }
+.correct-sheet__choice { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; }
+.correct-sheet__choice input { width: 1.5rem; height: 1.5rem; flex: none; }
+.service-history__item { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) 0; }
+.service-history__item--corrected { color: var(--color-muted); }
+.service-history__line, .service-history__note, .service-history__status { margin: 0; }
+.service-history__mark { font-weight: 700; }
+.service-history__item .auth-button { width: auto; align-self: flex-start; }
+.service-history__reason { margin: 0; font-weight: 600; }
+.service-history__live { margin: 0; min-height: 1.5em; font-weight: 600; }

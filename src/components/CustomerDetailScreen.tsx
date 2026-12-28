@@ -14,6 +14,8 @@ import ReadingHistory from './ReadingHistory'
 import PassportPanel, { useOnline, type PassportInfo } from './PassportPanel'
 import { toLocalPhoneFormat } from '../lib/display'
 import { maskPlate } from '../lib/passportLinks'
+import CorrectRecordSheet from './CorrectRecordSheet'
+import { canCorrectRecords, CORRECTED_ANNOUNCEMENT, listCorrections, type CorrectionRow } from '../lib/correction'
 
 export interface CustomerDetailScreenProps {
   customerId: string
@@ -30,6 +32,9 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
   const [historyByVehicle, setHistoryByVehicle] = useState<Record<string, ServiceHistoryRow[]>>({})
   const [passportByVehicle, setPassportByVehicle] = useState<Record<string, PassportInfo>>({})
   const online = useOnline()
+  const [corrections, setCorrections] = useState<Record<string, CorrectionRow>>({})
+  const [correctTarget, setCorrectTarget] = useState<{ vehicleId: string; row: ServiceHistoryRow } | null>(null)
+  const [correctionNote, setCorrectionNote] = useState<{ vehicleId: string; text: string } | null>(null)
   const [consents, setConsents] = useState<CurrentConsent[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -38,8 +43,8 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
   const [formError, setFormError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
-  async function load() {
-    setLoading(true)
+  async function load(quiet = false) {
+    if (!quiet) setLoading(true)
     const [c, v, k] = await Promise.all([
       getCustomer(getBackend(), customerId),
       listVehiclesForCustomer(getBackend(), customerId),
@@ -55,6 +60,9 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
       byVehicle[veh.id] = histories[i].history
     })
     setHistoryByVehicle(byVehicle)
+    // Who corrected a record, and why, is read only for owner and manager (the database shows nobody else these rows).
+    const replacedIds = Object.values(byVehicle).flat().filter((h) => h.replaced_at).map((h) => h.id)
+    setCorrections(canCorrectRecords(role) ? await listCorrections(getBackend(), replacedIds) : {})
     // One read for every vehicle's passport. If it fails the map stays empty and the panel offers "Create passport".
     const passports: Record<string, PassportInfo> = {}
     if (v.vehicles.length > 0) {
@@ -212,6 +220,19 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
       <VehiclesListView
         vehicles={vehicles}
         historyByVehicle={historyByVehicle}
+        role={role}
+        passportVehicleIds={new Set(Object.keys(passportByVehicle))}
+        corrections={corrections}
+        currentUserId={getSessionUser()?.id ?? null}
+        online={online}
+        announcement={correctionNote?.text ?? ''}
+        announcementVehicleId={correctionNote?.vehicleId}
+        onCorrect={(row) => {
+          const vehicleId = vehicles.find((veh) => (historyByVehicle[veh.id] ?? []).some((h) => h.id === row.id))?.id
+          if (!vehicleId) return
+          setCorrectionNote(null)
+          setCorrectTarget({ vehicleId, row })
+        }}
         onAddNew={() => setView('add-vehicle')}
         onEdit={(vehicleId) => setView({ editVehicle: vehicleId })}
         onRecordService={(vehicleId) => {
@@ -220,6 +241,26 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
         }}
       />
 
+      {correctTarget && (
+        <CorrectRecordSheet
+          row={correctTarget.row}
+          client={getBackend()}
+          online={online}
+          onClose={() => {
+            const opener = `correct-record-${correctTarget.row.id}`
+            setCorrectTarget(null)
+            setTimeout(() => document.getElementById(opener)?.focus(), 0)
+          }}
+          onCorrected={async () => {
+            const { vehicleId } = correctTarget
+            setCorrectTarget(null)
+            await load(true)
+            setCorrectionNote({ vehicleId, text: CORRECTED_ANNOUNCEMENT })
+            // The button that opened the sheet is gone, so focus returns to that vehicle's history.
+            setTimeout(() => document.getElementById(`service-history-${vehicleId}`)?.focus(), 0)
+          }}
+        />
+      )}
       {vehicles.map((v) => (
         <Fragment key={v.id}>
           <ReadingHistory

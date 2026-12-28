@@ -2,28 +2,63 @@ import { useState } from 'react'
 import type { VehicleDetails, VehicleInput, VehicleSummary } from '../vehicles'
 import { VEHICLE_USE_LABELS, VEHICLE_USE_OPTIONS } from '../vehicles'
 import type { ServiceHistoryRow } from '../serviceRecords'
-import { formatDisplayDate } from '../lib/display'
+import { formatDisplayDate, formatLagosDateTime } from '../lib/display'
 import type { WorkshopRole } from '../workshops'
 import { DueStatusBadge } from './DueStatusBadge'
 import { BodyTypeSelect, toBodyType } from './BodyTypeSelect'
+import {
+  canCorrectRecords, correctedByLabel, isLockedRecord, CORRECT_ACTION_LABEL, CORRECTED_LABEL,
+  CORRECTION_OFFLINE_REASON, LOCKED_LABEL, type CorrectionRow,
+} from '../lib/correction'
 
 export interface VehiclesListViewProps {
   vehicles: VehicleSummary[]
   /** Keyed by vehicle id; a vehicle with no entry here is treated as "not loaded yet", not "no history". */
   historyByVehicle?: Record<string, ServiceHistoryRow[]>
+  /** The signed-in role. "Correct this record" and the corrected details show to owner and manager only. */
+  role?: WorkshopRole | null
+  /** Vehicle ids that have a passport; their completed records are locked. */
+  passportVehicleIds?: ReadonlySet<string>
+  /** Corrections by record id; the database returns rows to owner and manager only. */
+  corrections?: Record<string, CorrectionRow>
+  currentUserId?: string | null
+  /** False while the browser is offline: "Correct this record" is disabled with the reason. */
+  online?: boolean
+  /** What the polite live region says, for example "Record corrected." once a correction has saved. */
+  announcement?: string
+  /** The vehicle the announcement belongs to; when omitted every vehicle's region carries it. */
+  announcementVehicleId?: string
   onAddNew?: () => void
   onEdit?: (vehicleId: string) => void
   onRecordService?: (vehicleId: string) => void
+  onCorrect?: (row: ServiceHistoryRow) => void
 }
 
 /** One vehicle's service history, latest first, with its due status (Overdue/Due soon/OK, from
  * whichever of date or mileage comes first) and the next due date/mileage from the generated
  * columns. Shown inline under the vehicle row it belongs to. */
-function ServiceHistory({ history, currentMileage }: { history: ServiceHistoryRow[]; currentMileage: number | null }) {
+function ServiceHistory({
+  vehicleId, history, currentMileage, role, hasPassport, corrections, currentUserId, online, announcement, onCorrect,
+}: {
+  vehicleId: string
+  history: ServiceHistoryRow[]
+  currentMileage: number | null
+  role?: WorkshopRole | null
+  hasPassport: boolean
+  corrections?: Record<string, CorrectionRow>
+  currentUserId?: string | null
+  online: boolean
+  announcement?: string
+  onCorrect?: (row: ServiceHistoryRow) => void
+}) {
   if (history.length === 0) return <p className="auth-note">No service history yet.</p>
   const latest = history[0]
+  const management = canCorrectRecords(role)
+  const offlineId = `correct-offline-${vehicleId}`
+  const anyLocked = history.some((h) => isLockedRecord(h, hasPassport))
   return (
-    <div className="auth-note">
+    <div className="auth-note" id={`service-history-${vehicleId}`} tabIndex={-1}>
+      {hasPassport && <p className="service-history__live" role="status" aria-live="polite">{announcement ?? ''}</p>}
       <DueStatusBadge
         due={{ nextDueDate: latest.next_due_date, nextDueMileage: latest.next_due_mileage, currentMileage }}
       />
@@ -33,13 +68,42 @@ function ServiceHistory({ history, currentMileage }: { history: ServiceHistoryRo
           {latest.next_due_mileage ? ` or ${latest.next_due_mileage.toLocaleString()} km` : ''}, whichever comes first.
         </p>
       )}
+      {management && !online && anyLocked && <p id={offlineId} className="service-history__reason">{CORRECTION_OFFLINE_REASON}</p>}
       <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-        {history.map((h) => (
-          <li key={h.id}>
-            {formatDisplayDate(h.last_service_date)} — {h.service_type ?? 'Service'}
-            {h.last_service_mileage ? ` at ${h.last_service_mileage.toLocaleString()} km` : ''}
-          </li>
-        ))}
+        {history.map((h) => {
+          const locked = isLockedRecord(h, hasPassport)
+          const correction = corrections?.[h.id]
+          // Every role sees that a record was corrected; only owner and manager see why, by whom and when.
+          const corrected = correction !== undefined || Boolean(h.replaced_at)
+          return (
+            <li key={h.id} className={corrected ? 'service-history__item service-history__item--corrected' : 'service-history__item'}>
+              <p className="service-history__line">
+                {formatDisplayDate(h.last_service_date)} — {h.service_type ?? 'Service'}
+                {h.last_service_mileage ? ` at ${h.last_service_mileage.toLocaleString()} km` : ''}
+                {corrected && <span className="service-history__mark"> {'\u00b7'} {CORRECTED_LABEL}</span>}
+              </p>
+              {corrected && management && correction && (
+                <p className="service-history__note">
+                  Reason: {correction.reason}. Corrected by {correctedByLabel(correction.corrected_by, currentUserId)} on{' '}
+                  {formatLagosDateTime(correction.corrected_at)}.
+                </p>
+              )}
+              {locked && <p className="service-history__status">{LOCKED_LABEL}</p>}
+              {locked && management && (
+                <button
+                  type="button"
+                  id={`correct-record-${h.id}`}
+                  className="app-tap auth-button"
+                  disabled={!online}
+                  aria-describedby={!online ? offlineId : undefined}
+                  onClick={() => onCorrect?.(h)}
+                >
+                  {CORRECT_ACTION_LABEL}
+                </button>
+              )}
+            </li>
+          )
+        })}
       </ul>
     </div>
   )
@@ -47,7 +111,10 @@ function ServiceHistory({ history, currentMileage }: { history: ServiceHistoryRo
 
 /** Vehicles belonging to one customer (shown on the customer detail screen). No delete control
  * anywhere (Requirement 6.1/6.4): only edit and record-a-service actions exist per vehicle. */
-export function VehiclesListView({ vehicles, historyByVehicle, onAddNew, onEdit, onRecordService }: VehiclesListViewProps) {
+export function VehiclesListView({
+  vehicles, historyByVehicle, role, passportVehicleIds, corrections, currentUserId, online = true, announcement, announcementVehicleId,
+  onAddNew, onEdit, onRecordService, onCorrect,
+}: VehiclesListViewProps) {
   return (
     <section className="auth-section" aria-labelledby="vehicles-title">
       <h2 id="vehicles-title" className="auth-h2">Vehicles</h2>
@@ -67,7 +134,20 @@ export function VehiclesListView({ vehicles, historyByVehicle, onAddNew, onEdit,
                 Record service
               </button>
             </div>
-            {historyByVehicle?.[v.id] && <ServiceHistory history={historyByVehicle[v.id]} currentMileage={v.current_mileage} />}
+            {historyByVehicle?.[v.id] && (
+              <ServiceHistory
+                vehicleId={v.id}
+                history={historyByVehicle[v.id]}
+                currentMileage={v.current_mileage}
+                role={role}
+                hasPassport={passportVehicleIds?.has(v.id) ?? false}
+                corrections={corrections}
+                currentUserId={currentUserId}
+                online={online}
+                announcement={announcementVehicleId === undefined || announcementVehicleId === v.id ? announcement : ''}
+                onCorrect={onCorrect}
+              />
+            )}
           </li>
         ))}
       </ul>

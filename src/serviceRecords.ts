@@ -117,6 +117,10 @@ export interface ServiceHistoryRow {
   next_due_date: string | null
   next_due_mileage: number | null
   status: string | null
+  /** Set when a correction replaced or withdrew this record (service-passport). Optional so older callers still type-check. */
+  replaced_at?: string | null
+  service_interval_days?: number | null
+  mileage_interval?: number | null
 }
 
 /** Lists one vehicle's service history, latest first (Requirement: customer page per-vehicle
@@ -127,7 +131,9 @@ export async function listServiceHistory(
 ): Promise<{ history: ServiceHistoryRow[]; error: string | null }> {
   const { data, error } = await client
     .from('service_records')
-    .select('id, service_type, last_service_date, last_service_mileage, next_due_date, next_due_mileage, status')
+    .select(
+      'id, service_type, last_service_date, last_service_mileage, next_due_date, next_due_mileage, status, replaced_at, service_interval_days, mileage_interval',
+    )
     .eq('vehicle_id', vehicleId)
     .order('last_service_date', { ascending: false, nullsFirst: false })
   if (error) return { history: [], error: "We couldn't load the service history. Please try again." }

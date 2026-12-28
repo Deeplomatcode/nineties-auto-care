@@ -386,7 +386,7 @@ Rules that hold for every task:
       the masked plate; Body_Type select labels and roles.
     - **Validates: Requirements 9.7, 10.1 to 10.10, 11.1 to 11.3, 11.6, 11.12, 11.13**
 
-- [ ] 15. Correction sheet and locked labels
+- [x] 15. Correction sheet and locked labels
   - `src/components/CorrectRecordSheet.tsx`, built like `VoidReadingSheet` (labelled dialog or bottom sheet,
     focus returns to the opener, 48 px controls): reason field with the 3 to 200 rule and the exact refusal
     text, corrected details prefilled from the record or a "Withdraw this record" choice, offline-disabled,
@@ -397,7 +397,7 @@ Rules that hold for every task:
     management on replaced or withdrawn records; show `record_locked` as "This record is on the vehicle
     passport, so it can't be edited. Use Correct this record."
   - _Requirements: 12.3, 12.4, 13.1 to 13.4, 13.15, 13.18, 13.19, 13.20_
-  - [ ]* 15.1 Render tests for the correction UI
+  - [x]* 15.1 Render tests for the correction UI
     - `tests/passport-correction-render.test.ts`: action shown to owner and manager only; read-only locked
       label; reason refusal text; withdraw choice; offline disabled with the reason; announcement; corrected
       label with reason visible to management and absent for other roles; friendly error texts and no raw
