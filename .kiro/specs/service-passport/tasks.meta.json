@@ -281,6 +281,25 @@
         "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
         "timestamp": 1798403723204
       }
+    ],
+    "6. Migration M5: demo reset with the fixed passport": [
+      {
+        "executionId": "de2e6a6b-c227-44ef-b6da-2141d9f737ee",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798416241873
+      },
+      {
+        "executionId": "846c9723-a9a7-4b31-87f8-ed2d3f8707f0",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798421241261
+      }
+    ],
+    "6.1 Write integration tests for the reset": [
+      {
+        "executionId": "846c9723-a9a7-4b31-87f8-ed2d3f8707f0",
+        "chatSessionId": "sess_130da44d-f98b-47fa-b88a-de26d005d85d",
+        "timestamp": 1798421241115
+      }
     ]
   }
 }

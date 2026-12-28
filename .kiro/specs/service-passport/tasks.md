@@ -215,7 +215,7 @@ Rules that hold for every task:
       `anon` EXECUTE on one function only.
     - **Validates: Requirements 8.2, 8.3**
 
-- [ ] 6. Migration M5: demo reset with the fixed passport
+- [x] 6. Migration M5: demo reset with the fixed passport
   - `local migration create --description "reset demo workshop passport"`. Copy the body of the latest
     applied `reset_demo_workshop()` (`20261219141307_reset_demo_workshop_sample_replies.sql`) verbatim, then
     add only: the `service_record_corrections` delete before `service_records`; `body_type` on the 15 demo
@@ -226,7 +226,7 @@ Rules that hold for every task:
     (the existing `app.confirming_reply` lines stay as they are).
   - Show the full file, **stop for the user's go**, then apply.
   - _Requirements: 9.9, 14.1, 14.2, 14.4, 14.5, 14.6, 14.9, 14.10, 14.14_
-  - [ ]* 6.1 Write integration tests for the reset
+  - [x]* 6.1 Write integration tests for the reset
     - `tests/passport-demo.test.ts`: the reset succeeds on a database with a passport, locked records and a
       same-day correction present, and with the protection trigger present; after two resets the
       Demo_Passport token is `de0de0de0de0de0de0de0de0de0de0de` both times; the demo vehicle has at least
