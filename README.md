@@ -65,8 +65,7 @@ Once you're in, in about two minutes you can:
 5. The **mechanic view** hides every customer name, phone number and cost, enforced by database
    policy and proven by an exhaustive test, not a sample — see
    [`tests/mechanic-view.test.ts`](tests/mechanic-view.test.ts).
-6. On a local run (the live preview does not have the passport yet), click
-   **"Scan a sample passport"** on the landing page to open a real service passport for a
+6. Click **"Scan a sample passport"** on the landing page to open a real service passport for a
    fictional demo car, with its "Service history" and a "Recorded by" stamp on each entry. It
    shows no owner name, phone number or cost.
 
@@ -210,7 +209,7 @@ This app was built with the AWS Agent Toolkit's AWS Amplify skill (aws-amplify, 
 
 This is a build done in order. The Pit Wall queue, one-tap WhatsApp, booking and Mark lost are
 built, and so is AI reply sorting with paste reply capture (Spec 4b), now running on the preview
-environment. The public QR service passport is built too, but it is not on the preview environment yet, so the live link above does not have it. Not yet built:
+environment. The public QR service passport is built too, and is live on the preview environment. Not yet built:
 - **Android Share** as a way to bring a customer's reply in. Replies are pasted in today.
 - Working offline (a stated stretch goal, not committed). The Pit Wall shows an offline banner and
   disables its actions, but there is no offline queue.
