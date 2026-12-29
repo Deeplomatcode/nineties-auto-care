@@ -447,7 +447,7 @@ Rules that hold for every task:
 
 ### Checkpoint F — Final checks
 
-- [ ] 18. Final checkpoint
+- [x] 18. Final checkpoint
   - Run the full suite in the background and show the results. Confirm: no migration applied to the
     Preview_Environment, no deploy, no commit, no push, no new AWS service, only `uqr@0.1.3` added, no real
     data, no car brand, none of `.amplify/`, `.secrets/`, `amplify.local.json`, `.env*`, `docs/build-evidence/`, `.DS_Store`, `dist/`, `.aws-sam/`, `out.json` or `server/dist/` in `git status`. Summarise what changed,
