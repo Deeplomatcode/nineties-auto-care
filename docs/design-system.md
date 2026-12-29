@@ -123,19 +123,31 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Feel:** a race-car spec sheet meets a stamped service book.
 
-- **Hero:** "Next service due", with date **or** mileage and an interval bar ("80% of interval").
+- **Header:** the workshop's name and the Daylight/Night toggle. The page asks search engines not to index it and sends no referrer.
 
-- **Vehicle spec:** make, model, year, fuel type and masked plate only.
+- **Hero:** "Next service due", with the due date, the due mileage, or both (labelled "By date" and "By mileage" when both show), and an interval bar labelled "N% of interval", or "Overdue by N days" once the interval has passed. The due state is a word with an icon, never colour alone: "On schedule", "Due soon" (from 80% of the interval) or "Overdue" (more than the whole interval).
 
-- **History:** completed services, newest first: date, mileage, plain-English service type, and a "Verified by [workshop]" stamp drawn in CSS/SVG. No technician name.
+- **Vehicle spec:** make, model, year, fuel type and masked plate only. The plate shows `*` for every character except the last three. Next to it sits one generic car drawing (saloon, SUV, pickup or hatchback, taken from the vehicle's body type; a saloon when none is set). The four drawings are made for this project, use design-system colour tokens only, carry no badge, logo or lettering, and weigh under 40 KB together.
 
-- **"Contact workshop" button:** a click-to-chat link to the **workshop's** number only.
+- **History:** the heading is "Service history", with the line "Completed records are locked. Any correction is added as a new, dated entry." Completed services come newest first. Each entry shows the plain-English service type, the date and the mileage, a record reference, and a "Recorded by [workshop]" stamp drawn in CSS/SVG. The stamp says only that the workshop recorded the entry, and makes no other claim about it. No technician name.
 
-- **Never shown:** owner name, phone, email, address, VIN, prices, technician, notes or internal codes.
+- **Record reference:** "Record" followed by eight upper-case hexadecimal characters, `upper(left(md5(id::text), 8))` of the service record's id. It is the same every time for one record, differs between records, and reveals nothing about the id. It lets a reader quote one entry when reporting a mistake.
 
-- **Footer:** "This passport shows verified workshop records only. No owner contact details or prices are published."
+- **"Corrected on [date]":** an entry that replaces an earlier record shows this line, with the date only. The reason, who corrected it and the kind of correction are never on the public page. A withdrawn record is not shown at all.
 
-- **Image:** a generic CSS/SVG vehicle silhouette, never a real car photo or brand shape. Under 100KB of critical assets.
+- **Stamp motion:** each stamp presses in once on load (scale 1.04 to 1 over the tap time of Section 7), each one 40ms after the one before it (the delay stops growing after the fifth stamp). Nothing loops. Under reduced motion the stamps do not animate.
+
+- **"Contact workshop" button:** a click-to-chat link to the **workshop's** number only. Each entry also has a "Report an error" link that opens a ready-written message to the workshop quoting the record reference. When the workshop has no WhatsApp number, the page says so and shows no buttons.
+
+- **Never shown:** owner name, phone, email, address, VIN, full plate, prices, technician, notes or internal codes.
+
+- **Footer:** "This passport shows the workshop's own records only. No owner contact details or prices are published." and "Last updated [date]".
+
+- **Invalid link:** a link that was re-issued, switched off or mistyped shows "This passport link is no longer valid" and "Please ask the workshop for the current QR code." No vehicle detail appears.
+
+- **Image:** generic SVG vehicle drawings, never a real car photo or brand shape. The page's critical assets (HTML, CSS, one car drawing, fonts excluded) stay under 100KB.
+
+- **QR sticker (staff side, vehicle screen):** the QR code is drawn as one SVG path in two fixed colours, `--color-on-brand` (paper) and `--color-on-volt` (ink), in Daylight and in Night, so it scans in both. The printed sticker holds only the QR code, "Scan for service history" and the masked plate. Owners, managers and service advisers see this panel; mechanics do not.
 
 ## 7. Motion
 
@@ -177,7 +189,7 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Buttons:** two primary actions, same button styling as the rest of the app (no gradients, no shadow beyond `--shadow-sheet` where a sheet opens):
   - **"Try the live demo"** — opens the dashboard signed in as a demo account.
-  - **"Scan a sample passport"** — opens a sample QR passport page (Section 6) directly, no camera needed on desktop.
+  - **"Scan a sample passport"** — opens a real passport page (Section 6) directly, no camera needed on desktop. It is loaded from the database like any other passport: the demo vehicle "Orbit Crossover Two" (made-up make and model), whose link never changes and cannot be re-issued. The Demo banner shows on it, and it is restored every night with the rest of the Demo Workshop.
 
 - **Demo banner:** shown across every screen reached from "Try the live demo", including the sample passport: "Demo: fictional data, resets every night." A calm, neutral strip: `background: var(--color-ink); color: var(--color-bg);` — the two tokens swap together under `[data-theme="night"]`, so the banner stays dark-on-light in Daylight and light-on-dark in Night, always readable, never a fixed colour that could wash out in either theme. Never the amber of the offline banner in Section 5, so the two are never mistaken for each other: amber only ever means a connection problem, never means "this is a demo".
 

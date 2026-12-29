@@ -30,6 +30,12 @@ one built, tested and reviewed before the next began:
    mileage reminders, corrects each vehicle's mileage estimate and resets the demo.
 4. [`pit-wall-queue`](.kiro/specs/pit-wall-queue): the Pit Wall queue screen, one-tap WhatsApp,
    booking and Mark lost.
+5. [`reply-capture-ai`](.kiro/specs/reply-capture-ai): reply sorting. A customer's reply is
+   pasted in, AI sorts it into book, reschedule, unhappy, stop or other, and a person confirms
+   before anything changes.
+6. [`service-passport`](.kiro/specs/service-passport): the public QR service passport page for
+   each vehicle, locked service records, corrections by an owner or manager, and re-issuing a
+   passport link.
 
 The day-to-day account of what was built and why is in
 [`docs/build-diary.md`](docs/build-diary.md).
@@ -59,6 +65,10 @@ Once you're in, in about two minutes you can:
 5. The **mechanic view** hides every customer name, phone number and cost, enforced by database
    policy and proven by an exhaustive test, not a sample — see
    [`tests/mechanic-view.test.ts`](tests/mechanic-view.test.ts).
+6. On a local run (the live preview does not have the passport yet), click
+   **"Scan a sample passport"** on the landing page to open a real service passport for a
+   fictional demo car, with its "Service history" and a "Recorded by" stamp on each entry. It
+   shows no owner name, phone number or cost.
 
 ## Architecture
 
@@ -122,10 +132,21 @@ Once you're in, in about two minutes you can:
 - A full analysis of this trade-off and its mitigations lives in the project's own design
   documentation and build diary (`docs/build-diary.md`), not here.
 
+## What to install first
+
+- **Node.js and npm.** It was built and tested with Node.js 26 and npm 11.
+- **The AWS CLI, version 2,** with the Amplify commands (`aws amplifygen3 ...`). Every local
+  command below uses it. The local commands need no AWS account sign-in.
+- **Docker Desktop (or another Docker runtime), running.** The local backend (the PostgreSQL
+  database, sign-in and the Data API) runs in Docker containers, so the database is not installed
+  on your machine directly.
+
 ## Running it locally
 
 ```bash
 npm install
+mkdir -p .secrets
+printf %s "$(openssl rand -base64 24)" > .secrets/demo-password   # once; the file is git-ignored
 aws amplifygen3 local run  # boots the local Postgres + auth backend AND the Vite dev server together
 npm test                   # full test suite (see "Testing", below), in a separate terminal
 npm run build               # production build -> dist/
@@ -137,9 +158,25 @@ runs the frontend's own dev server in the foreground, because the backend only t
 server that `local run` itself started. Running the backend and `npm run dev` apart is not
 supported.
 
+### Load the demo data and create the local demo login
+
+Run these in a second terminal while `local run` is going. The demo password is read from
+`.secrets/demo-password`, a local file that is never committed. The app reads it when the dev
+server starts and when it is built, so the file must exist before `local run`. Do not print it or
+paste it anywhere.
+
+```bash
+cat .secrets/demo-password | aws amplifygen3 local backend user create --email demo@example.com --email-verified
+aws amplifygen3 local backend seed --file seed-demo-workshop.sql
+```
+
+Create the demo user first. The seed file runs the same function as the nightly demo reset, which
+fills the fictional Demo Workshop and gives the demo user access to it. After that, **"Try the
+live demo"** on the local landing page signs in as that user.
+
 ## Testing
 
-- **907 tests** pass as of 22 Dec 2026, run with `npm test`
+- **1328 tests** pass as of 29 Dec 2026, run with `npm test`
   (`tsx --test --test-concurrency=1`, deliberately not run in parallel — several tests touch the
   same seeded rows). This count will grow with each later spec; look at the test runner's own
   summary line for the current total rather than treating this number as fixed.
@@ -173,10 +210,8 @@ This app was built with the AWS Agent Toolkit's AWS Amplify skill (aws-amplify, 
 
 This is a build done in order. The Pit Wall queue, one-tap WhatsApp, booking and Mark lost are
 built, and so is AI reply sorting with paste reply capture (Spec 4b), now running on the preview
-environment. Not yet built:
+environment. The public QR service passport is built too, but it is not on the preview environment yet, so the live link above does not have it. Not yet built:
 - **Android Share** as a way to bring a customer's reply in. Replies are pasted in today.
-- The **public QR service passport** page (the landing page's link to it is a "coming soon"
-  placeholder today).
 - Working offline (a stated stretch goal, not committed). The Pit Wall shows an offline banner and
   disables its actions, but there is no offline queue.
 - A nightly job that skips cycles that already have a booking.

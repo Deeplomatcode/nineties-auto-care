@@ -422,7 +422,7 @@ Rules that hold for every task:
 
 ### Checkpoint E — Documentation
 
-- [ ] 17. Update the docs
+- [x] 17. Update the docs
   - `docs/design-system.md` §6: the Record_Reference, the "Corrected on" label, the stamp press motion, the
     fixed-colour QR and the hero state words; §10: the sample passport opens a real passport. Keep every
     claim verified against what was built.
