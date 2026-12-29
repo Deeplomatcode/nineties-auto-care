@@ -129,7 +129,7 @@ Every status always shows icon + text label + position. Never colour alone.
 
 - **Vehicle spec:** make, model, year, fuel type and masked plate only. The plate shows `*` for every character except the last three. Next to it sits one generic car drawing (saloon, SUV, pickup or hatchback, taken from the vehicle's body type; a saloon when none is set). The four drawings are made for this project, use design-system colour tokens only, carry no badge, logo or lettering, and weigh under 40 KB together.
 
-- **History:** the heading is "Service history", with the line "Completed records are locked. Any correction is added as a new, dated entry." Completed services come newest first. Each entry shows the plain-English service type, the date and the mileage, a record reference, and a "Recorded by [workshop]" stamp drawn in CSS/SVG. The stamp says only that the workshop recorded the entry, and makes no other claim about it. No technician name.
+- **History:** the heading is "Service history", with the line "Completed records are locked. Any correction is added as a new, dated entry." Completed services come newest first. Each entry shows the plain-English service type, the date and the mileage with a middle dot between them ("19 Nov 2026 · 95,200 km"), a record reference, and a "Recorded by [workshop]" stamp drawn in CSS/SVG. The stamp says only that the workshop recorded the entry, and makes no other claim about it. No technician name.
 
 - **Record reference:** "Record" followed by eight upper-case hexadecimal characters, `upper(left(md5(id::text), 8))` of the service record's id. It is the same every time for one record, differs between records, and reveals nothing about the id. It lets a reader quote one entry when reporting a mistake.
 

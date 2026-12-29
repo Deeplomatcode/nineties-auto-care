@@ -29,6 +29,7 @@ export default function HistoryList({
                 <h3 className="passport-entry__title">{e.title}</h3>
                 <p className="passport-entry__meta">
                   {e.dateText && <span className="passport-num">{e.dateText}</span>}
+                  {e.dateText && <span className="passport-entry__sep" aria-hidden="true">{'\u00b7'}</span>}
                   <span className="passport-num">{e.mileageText}</span>
                 </p>
                 {e.reference && <p className="passport-entry__ref">{'Record '}<span className="passport-num">{e.reference}</span></p>}

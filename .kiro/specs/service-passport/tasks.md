@@ -404,7 +404,7 @@ Rules that hold for every task:
       error.
     - **Validates: Requirements 12.3, 12.4, 13.1 to 13.4, 13.15, 13.18, 13.19, 13.20**
 
-- [ ] 16. Checkpoint D
+- [x] 16. Checkpoint D
   - Run `cd /Users/mohammedbakare/Projects/nineties-auto-care && npx tsc --noEmit` and `cd /Users/mohammedbakare/Projects/nineties-auto-care && npm run build`; confirm the bundle's passport assets stay
     in budget; run the full suite in the background (command in the rules, log in `/tmp`) and show the
     results.
@@ -418,6 +418,17 @@ Rules that hold for every task:
     - contrast, the stamp motion (one press per stamp, none under reduced motion), and that the car
       drawings look generic.
   - Record the user's findings in the chat and fix any problem before moving on.
+  - **Automatic checks (29 Dec 2026):** `npx tsc --noEmit` clean; `npm run build` passed, passport critical
+    assets about 68 KB (HTML 1.35 KB, CSS 61.6 KB, one drawing 5.6 KB), under 100 KB; full suite 1328 of 1328
+    passed.
+  - **Manual browser check, 29 Dec 2026, local, all passed:** sample passport in Night and Daylight (unique
+    record numbers, oil change latest, Orbit Crossover Two, Petrol, "Recorded by" stamp not red, lock line,
+    footer); 360 px width (no sideways scroll, nothing cut off); 200% zoom (nothing cut off); invalid link;
+    staff passport panel (create, QR, print preview, re-issue makes the old link invalid); correction of a
+    locked record with the "Corrected" label; reduced motion.
+  - **One polish item from the check:** a middle dot between the date and the mileage on each passport record
+    ("19 Nov 2026 · 95,200 km"), display only (`HistoryList.tsx`). The two passport render tests that pin that
+    line in `tests/passport-render.test.ts` were updated; all 415 passport tests and `tsc` pass.
   - _Requirements: 15.6, 15.8, 15.10, 15.12, 16.9, 16.15_
 
 ### Checkpoint E — Documentation

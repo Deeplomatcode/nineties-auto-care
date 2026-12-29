@@ -130,7 +130,8 @@ test('history: ul list, newest first, title, date, mileage, reference, stamp tex
   const second = html.indexOf('Oil change')
   assert.ok(first > -1 && second > first, 'newest entry comes first, and oil_change is shown as "Oil change"')
   const text = textOf(html)
-  assert.match(text, /1 Sep 2026 58,000 km/)
+  assert.match(text, /1 Sep 2026 \u00b7 58,000 km/)
+  assert.equal(count(html, /class="passport-entry__sep" aria-hidden="true"/g), 2)
   assert.ok(text.includes(MILEAGE_NOT_RECORDED))
   assert.match(text, /Record A1B2C3D4/)
   assert.match(text, /Record OLD00001/)
@@ -195,7 +196,7 @@ test('the page renders only returned text plus its own labels', () => {
   const allowed = [
     'Fictional Test Workshop', 'Service passport', 'Daylight', 'Next service due', 'By date', 'By mileage', 'Mon 1 Mar 2027', '61,000 km',
     'On schedule', '55% of interval', 'Vehicle details', 'Make', 'Model', 'Year', 'Fuel', 'Plate', 'Make One', 'Model Two', '2015', 'Petrol', '*****-XY',
-    'Service history', 'Completed records are locked. Any correction is added as a new, dated entry.', 'Brake pad change', 'Oil change', '1 Sep 2026', '1 Mar 2026', '58,000 km', MILEAGE_NOT_RECORDED, 'Record', 'A1B2C3D4', 'OLD00001',
+    'Service history', 'Completed records are locked. Any correction is added as a new, dated entry.', 'Brake pad change', 'Oil change', '1 Sep 2026', '1 Mar 2026', '58,000 km', '\u00b7', MILEAGE_NOT_RECORDED, 'Record', 'A1B2C3D4', 'OLD00001',
     'Corrected on 5 Oct 2026', 'Recorded by Fictional Test Workshop', 'Report an error', 'Contact workshop', FOOTER, 'Last updated 8 Dec 2026',
   ]
   let rest = text
