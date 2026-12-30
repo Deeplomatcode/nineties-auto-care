@@ -4,6 +4,50 @@
 
 Built for the AWS **"Amplify Your Ideas"** competition · Category: Commercial Potential.
 *All people, phone numbers and vehicle records shown anywhere in this project are fictional.*
+## In 60 seconds
+**Who it's for.** The owner of a small car workshop, and the people who bring their cars to it.
+**The problem.** Customers don't leave a workshop on purpose. They forget the next service, or
+they drive more than expected and pass the due mileage before anyone reminds them.
+**What the app does.** The workshop keeps its customers, cars and services in one place. Each day
+the app works out which cars are due, by date or by mileage, whichever comes first. Staff send the
+reminder, handle the reply and book the car in. Customers get a service history that belongs to the car.
+**Try it.** Open the live app: https://preview-5n7d--nineties-auto-care.amplify.app
+1. On the landing page, tap **Try the live demo**. You are signed in at once, with no sign-up and
+   nothing to type, into a Demo Workshop full of fictional data.
+2. On the Pit Wall (the home screen), tap **Send on WhatsApp** on any row to see the reminder.
+3. Go back to the landing page and tap **Scan a sample passport** to see what a car owner sees.
+
+**What is new**
+- **QR service passport.** Each car has a public page behind a QR code. Service records are locked
+  once saved. A mistake is fixed by an owner or manager adding a correction as a new entry, so the
+  history is never rewritten. The page shows no owner name, phone number or prices.
+- **One-tap WhatsApp booking.** The reminder opens in WhatsApp already written, and the adviser
+  sends it. No paid messaging API is involved.
+- **AI reply sorting, with staff always confirming.** A customer's pasted reply is sorted into
+  book, reschedule, unhappy, stop or other. Nothing changes until a staff member confirms. It sorted
+  36 of 40 fictional test replies correctly. Only the reply text goes to the model, never a name or
+  phone number.
+- **Mileage-based due dates.** The app estimates how far each car drives each day and gives a due
+  date from mileage as well as time. It sends the reminder for whichever comes first.
+
+**AWS services used**
+- **AWS Amplify (Gen 3):** hosts the web app and its small server, and provides the backend.
+- **Managed PostgreSQL through Amplify:** stores all records, with row-level security so one
+  workshop can never see another's data.
+- **Amazon Bedrock (through the Amplify integration):** sorts customer replies, using an EU Nova Lite profile.
+- **AWS Lambda:** runs the nightly job that makes the reminders and resets the demo.
+- **Amazon EventBridge Scheduler:** starts that job at 02:00 Lagos time each night.
+
+```mermaid
+flowchart LR
+  Staff["Workshop staff (phone browser)"] --> App["Amplify: web app and API server"]
+  Owner["Car owner scans QR"] --> App
+  App --> DB[("Amplify PostgreSQL with row-level security")]
+  App -->|"reply text only"| AI["Amazon Bedrock (EU Nova Lite)"]
+  Sched["EventBridge Scheduler, 02:00 Lagos"] --> Job["AWS Lambda nightly job"]
+  Job --> DB
+  App -->|"opens WhatsApp with message ready"| WA["WhatsApp (customer's own app)"]
+```
 
 **Customers don't leave. They forget.** A Lagos workshop's service adviser used to track visits
 in a paper book, so a reminder depended on memory — and a customer with a long commute could
@@ -193,7 +237,7 @@ live demo"** on the local landing page signs in as that user.
 ## How the AWS Amplify skill was used
 This app was built with the AWS Agent Toolkit's AWS Amplify skill (aws-amplify, version 3), used in Kiro. Where its guidance shaped this repo:
 - **Node.js adapter deploy:** `@aws-amplifygen3/adapter-nodejs` packages the site plus the `/api` server
-  (`amplify.jsonc`, `scripts/deploy-preview.sh`), and the `.amplify` folder is uploaded prebuilt with
+  (`amplify.jsonc`, `scripts/deploy-env.sh`), and the `.amplify` folder is uploaded prebuilt with
   `deploy --prebuilt` (`references/getting-started.md`, `references/deployment-ci-cd.md`).
 - **Migrations and backup:** `local migration create` and `local migration apply` locally, the deploy applies
   `migrations/` to preview, `migration list --env preview` confirms none are pending, and `db dump --env preview`

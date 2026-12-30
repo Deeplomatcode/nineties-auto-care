@@ -2,11 +2,18 @@
 # Builds and deploys the nightly Reminder_Job Lambda stack for one environment. The only supported
 # way to deploy it: the bundle is always rebuilt first, so a stale bundle cannot ship.
 #   npm run deploy:job:preview
-# Steps: account check -> backend info -> build:job -> secrets check -> sam validate --lint -> sam deploy.
+#   CONFIRM_PRODUCTION=yes npm run deploy:job:production
+# Production is refused unless CONFIRM_PRODUCTION is exactly "yes" (a second lock, not a replacement
+# for the explicit go-ahead in chat). Preview ignores it.
+# Steps: environment check -> account check -> backend info -> build:job -> secrets check -> sam validate --lint -> sam deploy.
 set -euo pipefail
-ENV_NAME="${1:?Usage: deploy-job.sh <preview>}"
-if [ "$ENV_NAME" != "preview" ]; then
-  echo "Only preview is supported. Production needs its own explicit go-ahead." >&2
+ENV_NAME="${1:?Usage: deploy-job.sh <preview|production>}"
+if [ "$ENV_NAME" != "preview" ] && [ "$ENV_NAME" != "production" ]; then
+  echo "Unknown environment '$ENV_NAME'. Use preview or production." >&2
+  exit 1
+fi
+if [ "$ENV_NAME" = "production" ] && [ "${CONFIRM_PRODUCTION:-}" != "yes" ]; then
+  echo "Production deploy refused. Run it only after your explicit go-ahead, with CONFIRM_PRODUCTION=yes set for that one command." >&2
   exit 1
 fi
 : "${AWS_PROFILE:?AWS_PROFILE is not set. Refusing to guess which AWS identity to deploy with.}"

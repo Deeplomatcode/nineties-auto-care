@@ -13,13 +13,14 @@
     "build:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/build-for-env.sh preview",
     "build:production": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/build-for-env.sh production",
     "check:no-localhost": "scripts/check-no-localhost.sh",
-    "deploy:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-preview.sh preview",
-    "deploy:production": "npm run build:production && AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 aws amplifygen3 deploy --prebuilt dist -e production",
+    "deploy:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-env.sh preview",
+    "deploy:production": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-env.sh production",
     "build:job": "esbuild functions/daily-reminder-job/index.mjs --bundle --platform=node --format=esm --target=node22 --minify --outfile=functions/daily-reminder-job/dist/index.mjs --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
     "build:api": "node scripts/build-api.mjs",
     "eval:replies": "tsx scripts/eval-replies.ts",
     "dev:api": "AMPLIFY_TARGET_ENV=local AI_FAKE_MODEL=1 tsx watch server/index.ts",
-    "deploy:job:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-job.sh preview"
+    "deploy:job:preview": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-job.sh preview",
+    "deploy:job:production": "AWS_PROFILE=nineties-comp AWS_REGION=eu-west-1 scripts/deploy-job.sh production"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

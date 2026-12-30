@@ -180,8 +180,9 @@ at all: a non-local build with no real `AMPLIFY_BACKEND_URL`/`AMPLIFY_BACKEND_PU
 the shell now fails the build outright (`vite.config.ts`'s `backendTarget()`), and
 `scripts/check-no-localhost.sh` fails the build again, independently, if the local stack's own
 URL or publishable key ever ends up in `dist/` regardless of how it got there. `deploy:preview`
-and `deploy:production` (`package.json`) are now the only supported way to build and deploy:
-each fetches its environment's real values from `aws amplifygen3 backend info -e <env>` first.
+(`package.json`) is now the only supported way to build and deploy to preview, and
+`deploy:production` is prepared but not yet run. Both go through `scripts/deploy-env.sh`, which
+fetches the environment's real values from `aws amplifygen3 backend info -e <env>` first.
 
 **Also fixed:** sign-in (the demo button and the normal sign-in form both go through the same
 `signInWithEmail`) had no timeout at all — an unreachable backend meant an indefinite spinner
