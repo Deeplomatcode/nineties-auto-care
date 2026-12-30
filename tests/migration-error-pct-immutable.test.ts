@@ -48,7 +48,7 @@ describe('error_pct immutability trigger: catalog', () => {
       'odometer_insert_all_roles:INSERT', 'odometer_select_all_roles:SELECT', 'odometer_void_management:UPDATE',
     ])
     const idx = localQuery(`select indexname from pg_indexes where schemaname = 'public' and tablename = 'odometer_readings' order by 1`)
-    assert.deepEqual(idx.map((i) => i.indexname), ['odometer_readings_pkey'])
+    assert.deepEqual(idx.map((i) => i.indexname), ['odometer_readings_pkey', 'odometer_readings_workshop_vehicle_idx'])
     const grants = localQuery(
       `select grantee, privilege_type from information_schema.role_table_grants
        where table_schema = 'public' and table_name = 'odometer_readings' and grantee in ('authenticated', 'anon') order by 1, 2`,

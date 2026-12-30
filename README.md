@@ -5,12 +5,16 @@
 Built for the AWS **"Amplify Your Ideas"** competition · Category: Commercial Potential.
 *All people, phone numbers and vehicle records shown anywhere in this project are fictional.*
 ## In 60 seconds
+
 **Who it's for.** The owner of a small car workshop, and the people who bring their cars to it.
+
 **The problem.** Customers don't leave a workshop on purpose. They forget the next service, or
 they drive more than expected and pass the due mileage before anyone reminds them.
+
 **What the app does.** The workshop keeps its customers, cars and services in one place. Each day
 the app works out which cars are due, by date or by mileage, whichever comes first. Staff send the
 reminder, handle the reply and book the car in. Customers get a service history that belongs to the car.
+
 **Try it.** Open the live app: https://preview-5n7d--nineties-auto-care.amplify.app
 1. On the landing page, tap **Try the live demo**. You are signed in at once, with no sign-up and
    nothing to type, into a Demo Workshop full of fictional data.
