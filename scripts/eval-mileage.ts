@@ -2,7 +2,7 @@
 // It reads nothing from the network or the database and writes nothing: it prints a report.
 // Usage: npx tsx scripts/eval-mileage.ts [--seed N]
 // Plain-words write-up of the results: docs/mileage-test.md.
-import { resolveKmPerDayTier, type ReadingPoint } from '../src/lib/kmPerDayTiers.ts'
+import { HABIT_CHANGE_THRESHOLD, resolveKmPerDayTier, type ReadingPoint } from '../src/lib/kmPerDayTiers.ts'
 import { effectiveDaysToDue, estimatedCurrentMileage, wholeDaysBetween } from '../src/lib/effectiveDaysToDue.ts'
 
 const DAY_MS = 86_400_000
@@ -113,17 +113,26 @@ export function buildFleet(seed: number): Car[] {
   return cars
 }
 
-export type Method = 'current' | 'recent'
+export type Method = 'current' | 'recent' | 'mixed'
+export const METHODS: Method[] = ['current', 'recent', 'mixed']
+export const THRESHOLDS = [0.2, 0.3, 0.4]
 
 const points = (c: Car, readings = c.readings): ReadingPoint[] => readings.map((r) => ({ reading_km: r.km, read_at: iso(r.day) }))
 
 /** Predicted due day for a car, using the real functions from src/lib. Null when no prediction is possible. */
-export function predictDueDay(car: Car, fleet: Car[], method: Method): number | null {
+export function predictDueDay(car: Car, fleet: Car[], method: Method, threshold = HABIT_CHANGE_THRESHOLD): number | null {
   const peers = fleet.filter((o) => o.id !== car.id).map((o) => points(o))
-  const all = resolveKmPerDayTier({ ownReadings: points(car), peerReadings: peers, vehicleUse: 'private' })
+  // 'current' = the long-history rate only (mixed rule switched off). 'mixed' = the real rule in src/lib.
+  const all = resolveKmPerDayTier({
+    ownReadings: points(car),
+    peerReadings: peers,
+    vehicleUse: 'private',
+    asOf: iso(AS_OF_DAY),
+    habitChangeThreshold: method === 'mixed' ? threshold : null,
+  })
   let rate = all.value
   if (method === 'recent') {
-    const recent = resolveKmPerDayTier({ ownReadings: points(car, car.readings.slice(-RECENT_READINGS)), peerReadings: [], vehicleUse: 'private' })
+    const recent = resolveKmPerDayTier({ ownReadings: points(car, car.readings.slice(-RECENT_READINGS)), peerReadings: [], vehicleUse: 'private', habitChangeThreshold: null })
     // Use the recent rate only when it really comes from the car's own recent readings.
     if (recent.source === 'own_history') rate = recent.value
   }
@@ -157,11 +166,15 @@ export interface CarResult {
   signedError: Record<Method, number | null>
 }
 
-export function evaluate(fleet: Car[]): CarResult[] {
+export function evaluate(fleet: Car[], threshold = HABIT_CHANGE_THRESHOLD): CarResult[] {
   return fleet.map((car) => {
-    const predicted = { current: predictDueDay(car, fleet, 'current'), recent: predictDueDay(car, fleet, 'recent') }
+    const predicted = {
+      current: predictDueDay(car, fleet, 'current'),
+      recent: predictDueDay(car, fleet, 'recent'),
+      mixed: predictDueDay(car, fleet, 'mixed', threshold),
+    }
     const signed = (m: Method) => (predicted[m] === null ? null : predicted[m]! - car.trueDueDay)
-    return { car, predicted, signedError: { current: signed('current'), recent: signed('recent') } }
+    return { car, predicted, signedError: { current: signed('current'), recent: signed('recent'), mixed: signed('mixed') } }
   })
 }
 
@@ -182,47 +195,54 @@ export function score(results: CarResult[], method: Method): Score {
 }
 
 const f1 = (n: number) => n.toFixed(1)
-
+const pct = (t: number) => `${Math.round(t * 100)}%`
 function printScore(label: string, results: CarResult[]) {
-  const c = score(results, 'current')
-  const r = score(results, 'recent')
-  console.log(`${label.padEnd(18)} n=${String(c.cars).padStart(2)}  mean err days: current ${f1(c.meanErrorDays).padStart(6)} | recent ${f1(r.meanErrorDays).padStart(6)}   ` +
-    `too late: current ${c.tooLate} | recent ${r.tooLate}   too late >7d: current ${c.tooLateOverWeek} | recent ${r.tooLateOverWeek}   median: current ${f1(c.medianErrorDays)} | recent ${f1(r.medianErrorDays)}`)
+  const sc = METHODS.map((m) => score(results, m))
+  const cell = (pick: (s: Score) => string) => METHODS.map((m, i) => `${m} ${pick(sc[i]).padStart(5)}`).join(' | ')
+  console.log(`${label.padEnd(16)} n=${String(sc[0].cars).padStart(2)}  mean err days: ${cell((s) => f1(s.meanErrorDays))}   too late >7d: ${cell((s) => String(s.tooLateOverWeek))}`)
 }
-
+function stability(threshold: number) {
+  const keys = ['all', ...GROUPS]
+  const stats: Record<string, Record<Method, { err: number; late: number; late7: number }>> = {}
+  for (const k of keys) stats[k] = Object.fromEntries(METHODS.map((m) => [m, { err: 0, late: 0, late7: 0 }])) as never
+  for (let s = 1000; s < 1200; s++) {
+    const res = evaluate(buildFleet(s), threshold)
+    for (const k of keys) {
+      const sub = k === 'all' ? res : res.filter((x) => x.car.group === k)
+      for (const m of METHODS) {
+        const sc = score(sub, m)
+        stats[k][m].err += sc.meanErrorDays / 200
+        stats[k][m].late += sc.tooLate / 200
+        stats[k][m].late7 += sc.tooLateOverWeek / 200
+      }
+    }
+  }
+  return stats
+}
 function main() {
   const seedArg = process.argv.indexOf('--seed')
   const seed = seedArg > -1 ? Number(process.argv[seedArg + 1]) : 1
   const fleet = buildFleet(seed)
-  const results = evaluate(fleet)
+  const th = HABIT_CHANGE_THRESHOLD
+  const results = evaluate(fleet, th)
   console.log(`Fictional fleet of ${fleet.length} cars, seed ${seed}. Prediction made on day ${AS_OF_DAY}; ${REMAINING_KM} km left to the due mileage.`)
-  console.log(`current = the app's own-history rate (src/lib/kmPerDayTiers.ts). recent = rate from the last ${RECENT_READINGS} readings (falls back to current).\n`)
+  console.log(`current = long-history rate only. recent = rate from the last ${RECENT_READINGS} readings (falls back to current).`)
+  console.log(`mixed = long-history rate, switching to the recent rate only on a real habit change (src/lib/kmPerDayTiers.ts, threshold ${pct(th)}).\n`)
   printScore('ALL CARS', results)
   for (const g of GROUPS) printScore(g, results.filter((r) => r.car.group === g))
   console.log('\nPer car (signed error in days: + means reminder would come after the true due day):')
   for (const r of results) {
     const e = (m: Method) => (r.signedError[m] === null ? 'n/a' : (r.signedError[m]! > 0 ? '+' : '') + r.signedError[m])
-    console.log(`#${String(r.car.id).padStart(2)} ${r.car.group.padEnd(16)} true due in ${String(r.car.trueDueDay - AS_OF_DAY).padStart(4)}d  current ${e('current').padStart(5)}  recent ${e('recent').padStart(5)}  ${r.car.note}`)
+    console.log(`#${String(r.car.id).padStart(2)} ${r.car.group.padEnd(16)} true due in ${String(r.car.trueDueDay - AS_OF_DAY).padStart(4)}d  current ${e('current').padStart(5)}  recent ${e('recent').padStart(5)}  mixed ${e('mixed').padStart(5)}  ${r.car.note}`)
   }
-  console.log('\nStability check over 200 other fictional fleets (seeds 1000-1199):')
-  const stats = { all: { c: 0, r: 0, cl: 0, rl: 0 } } as Record<string, { c: number; r: number; cl: number; rl: number }>
-  for (const g of GROUPS) stats[g] = { c: 0, r: 0, cl: 0, rl: 0 }
-  for (let s = 1000; s < 1200; s++) {
-    const res = evaluate(buildFleet(s))
-    for (const key of ['all', ...GROUPS]) {
-      const sub = key === 'all' ? res : res.filter((x) => x.car.group === key)
-      const c = score(sub, 'current')
-      const r = score(sub, 'recent')
-      stats[key].c += c.meanErrorDays / 200
-      stats[key].r += r.meanErrorDays / 200
-      stats[key].cl += c.tooLate / 200
-      stats[key].rl += r.tooLate / 200
-    }
-  }
-  for (const key of Object.keys(stats)) {
-    const s = stats[key]
-    console.log(`${key.padEnd(18)} avg of mean err days: current ${f1(s.c).padStart(6)} | recent ${f1(s.r).padStart(6)}   avg cars too late: current ${f1(s.cl)} | recent ${f1(s.rl)}`)
+  console.log("\nStability check over 200 other fictional fleets (seeds 1000-1199). Average of each fleet's mean error, in days.")
+  console.log('group              current   recent | mixed 20%  mixed 30%  mixed 40%   (cars more than 7 days late, per fleet)')
+  const sweeps = THRESHOLDS.map((t) => ({ t, st: stability(t) }))
+  for (const k of ['all', ...GROUPS]) {
+    const base = sweeps[0].st[k]
+    const errs = sweeps.map((w) => f1(w.st[k].mixed.err).padStart(9)).join('  ')
+    const lates = sweeps.map((w) => f1(w.st[k].mixed.late7)).join(' / ')
+    console.log(`${k.padEnd(16)} ${f1(base.current.err).padStart(8)} ${f1(base.recent.err).padStart(8)} | ${errs}   late>7d: current ${f1(base.current.late7)}, recent ${f1(base.recent.late7)}, mixed ${lates}`)
   }
 }
-
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop() as string)) main()

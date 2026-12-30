@@ -8,12 +8,22 @@ const MS_PER_DAY = 86_400_000
 export const MIN_HISTORY_DAYS = 14
 export const MIN_WORKSHOP_VEHICLES = 5
 export const MAX_PLAUSIBLE_KM_PER_DAY = 1000
+/** Mixed rule: how many of the latest readings make the "recent" rate. */
+export const RECENT_READING_COUNT = 3
+/** Mixed rule: the recent readings must span at least this many days... */
+export const MIN_RECENT_SPAN_DAYS = 14
+/** ...and the oldest of them must be no older than this many days before today. */
+export const RECENT_WINDOW_DAYS = 120
+/** Mixed rule: the recent rate replaces the long-history rate only when it differs by more than this share. */
+export const HABIT_CHANGE_THRESHOLD = 0.2
 
 /** A confirmed odometer reading: only the two fields these functions need. */
 export interface ReadingPoint {
   reading_km: number
   /** ISO timestamp. */
   read_at: string
+  /** Set when the reading was voided; voided readings are never used for a rate. */
+  voided_at?: string | null
 }
 
 export type KmPerDaySource = 'own_history' | 'workshop_average' | 'default'
@@ -50,10 +60,39 @@ export function clampTier1Rate(rate: number): number | null {
   return rate
 }
 
-/** A usable tier-1 rate: enough history and a plausible value. */
+const activeReadings = (readings: readonly ReadingPoint[]) => readings.filter((r) => !r.voided_at)
+
+/** A usable tier-1 rate: enough history and a plausible value (long history only). */
 function usableTier1Rate(readings: readonly ReadingPoint[]): number | null {
-  const raw = tier1Rate(readings)
+  const raw = tier1Rate(activeReadings(readings))
   return raw === null ? null : clampTier1Rate(raw)
+}
+
+/**
+ * Mixed rule. The long-history rate stands unless the car's habit has really changed: the last 3
+ * non-voided readings span at least 14 days, all fall within the last 120 days, and their rate
+ * differs from the long-history rate by more than `threshold` (a share, 0.3 = 30%). Then the
+ * recent rate is used. With too few or too old recent readings, or an implausible recent rate, the
+ * long-history rate is kept.
+ */
+export function mixedTier1Rate(
+  readings: readonly ReadingPoint[],
+  asOf: Date | string | number = Date.now(),
+  threshold: number = HABIT_CHANGE_THRESHOLD,
+): number | null {
+  const active = activeReadings(readings)
+  const long = tier1Rate(active)
+  const longRate = long === null ? null : clampTier1Rate(long)
+  if (longRate === null) return null
+  if (active.length < RECENT_READING_COUNT) return longRate
+  const recent = [...active].sort((a, b) => Date.parse(a.read_at) - Date.parse(b.read_at)).slice(-RECENT_READING_COUNT)
+  const oldestMs = Date.parse(recent[0].read_at)
+  if (new Date(asOf).getTime() - oldestMs > RECENT_WINDOW_DAYS * MS_PER_DAY) return longRate
+  const recentRaw = tier1Rate(recent) // null when the three span less than 14 days
+  const recentRate = recentRaw === null ? null : clampTier1Rate(recentRaw)
+  if (recentRate === null) return longRate
+  const changed = longRate === 0 ? recentRate > 0 : Math.abs(recentRate - longRate) / longRate > threshold
+  return changed ? recentRate : longRate
 }
 
 /**
@@ -72,6 +111,10 @@ export interface ResolveInput {
   /** The confirmed readings of each OTHER vehicle in the same workshop with the same vehicle_use. */
   peerReadings: readonly (readonly ReadingPoint[])[]
   vehicleUse: string | null | undefined
+  /** "Today" for the recent-readings window. Defaults to now. */
+  asOf?: Date | string | number
+  /** Habit-change threshold as a share. Defaults to HABIT_CHANGE_THRESHOLD; null turns the mixed rule off. */
+  habitChangeThreshold?: number | null
 }
 
 export interface ResolvedKmPerDay {
@@ -87,7 +130,10 @@ export interface ResolvedKmPerDay {
  * one bad vehicle cannot stop the nightly run.
  */
 export function resolveKmPerDayTier(input: ResolveInput): ResolvedKmPerDay {
-  const own = usableTier1Rate(input.ownReadings)
+  const own =
+    input.habitChangeThreshold === null
+      ? usableTier1Rate(input.ownReadings)
+      : mixedTier1Rate(input.ownReadings, input.asOf, input.habitChangeThreshold)
   if (own !== null) return { value: own, source: 'own_history' }
   const average = workshopAverageRate(input.peerReadings.map((r) => ({ tier1Rate: usableTier1Rate(r) })))
   if (average !== null) return { value: average, source: 'workshop_average' }

@@ -1,8 +1,7 @@
 # Mileage prediction test
 
 This is an offline test of how well the app predicts the day a car reaches its due mileage. It uses
-invented cars only. It does not touch the database or the network, and it changes no prediction
-code. Run it again with `npx tsx scripts/eval-mileage.ts` (add `--seed 7` for a different fleet).
+invented cars only. It does not touch the database or the network. Run it again with `npx tsx scripts/eval-mileage.ts` (add `--seed 7` for a different fleet).
 It is not part of `npm test`.
 
 ## What was tested
@@ -22,7 +21,7 @@ to 40% either side of the car's habit, so no car is perfectly regular. At the en
 each car has 2,000 km left until its next service. The test asks each method for the day the car
 reaches that mileage, then compares it with the day it really does.
 
-Two methods were compared:
+Three methods were compared (the third, "mixed", was added later and is now what the app does, see "What we changed"):
 
 1. **Ours (current).** The app's own function: the car's km per day is its first reading to its
    latest reading (`resolveKmPerDayTier` in `src/lib/kmPerDayTiers.ts`), then the app's own
@@ -30,6 +29,11 @@ Two methods were compared:
    imported from `src`, not copied.
 2. **Recent readings.** The same functions, but the km per day comes from only the car's last 3
    readings. If the last 3 readings are less than 14 days apart, it falls back to ours.
+
+3. **Mixed.** Ours, except when the car's habit has really changed. The last 3 readings are used
+   only when they span at least 14 days, all fall within the last 120 days, and their rate differs
+   from the long-history rate by more than a set share. Otherwise the long-history rate stays.
+   Voided readings are ignored.
 
 Only the mileage figure was tested. The test leaves out the date-based due date, because the app
 uses whichever comes first and this test is about the mileage side.
@@ -93,9 +97,42 @@ fleet of 40: 14.8 for ours and 13.1 for recent readings.
 - It compares two methods only. Other methods, such as weighting recent readings more heavily, were
   not tried.
 
-## Decision for the owner
+## What we changed
 
-No prediction code was changed. Switching to recent readings would improve changing habits and
-gaps, and would cost a little accuracy on low-mileage cars. A mixed rule is also possible (for
-example, recent readings only for cars that have enough readings in the last few months). The choice
-is yours.
+Before: the app used one rate for every car, the whole history from first reading to latest. That
+rate is steady, but it keeps believing an old habit after a driver changes.
+
+Now: the app still uses the whole history. It switches to the rate from the last 3 readings only when
+those readings really show a new habit. That means the last 3 readings are at least 14 days apart,
+all within the last 120 days, and their rate differs from the long-history rate by more than 20%.
+Voided readings never count. A car with fewer than 3 readings, or with no recent readings, behaves
+exactly as before. The rule is one function, `mixedTier1Rate` in `src/lib/kmPerDayTiers.ts`. The
+nightly job calls it through `resolveKmPerDayTier` and stores the result in `vehicles.km_per_day`,
+which the app and the API read. No SQL works out this rate, so no migration was needed. The nightly
+job's bundled copy is rebuilt and redeployed only when you decide to deploy.
+
+The 20% was chosen by trying 20%, 30% and 40% on the 200 other fleets. Average error in days
+(average of each fleet's mean error):
+
+| Group | Before | Recent readings | Mixed 20% | Mixed 30% | Mixed 40% |
+|---|---|---|---|---|---|
+| All cars | 19.3 | 8.6 | **11.4** | 12.4 | 15.0 |
+| Steady drivers | 1.7 | 2.1 | 1.7 | 1.7 | 1.7 |
+| Changing habits | 29.2 | 2.4 | 2.4 | 3.1 | 11.8 |
+| Low mileage | 3.5 | 5.7 | 3.5 | 3.5 | 3.5 |
+| Gap in readings | 42.8 | 24.1 | 38.2 | 41.2 | 42.8 |
+
+All three thresholds are as good as before on steady and low-mileage cars. 20% has the lowest average
+error, so it was chosen. On the first fleet of 40 cars the average error went from 21.3 to 13.3 days,
+and cars more than 7 days late went from 7 to 3.
+
+What mixed gives up compared with using recent readings everywhere:
+- **Gaps in readings.** Recent readings alone averaged 24.1 days of error on the 200 fleets, mixed
+  38.2. When a car has no recent readings, mixed keeps the long-history rate on purpose. Overall
+  that is 11.4 days for mixed against 8.6 for recent readings.
+- **Cars with a gap and a changed habit.** Still 100 to 155 days off, as before. A new reading is
+  the only fix.
+- **Small changes.** A habit shift smaller than 20% is not picked up.
+
+In return, mixed does not hurt low-mileage cars (3.5 days, the same as before, against 5.7 for
+recent readings alone).
