@@ -202,7 +202,7 @@ visitor, not only for the Node smoke tests. No console errors.
 
 **Logged for later, not fixed now** (none of these block Checkpoint I):
 
-- The customer page's vehicle row ("Mazda CX-5 · DEM107DD · Private") wraps into a narrow column
+- The customer page's vehicle row ("Orbit Crossover Two · DEM107DD · Private") wraps into a narrow column
   next to the Edit/Record service buttons on a desktop viewport. A layout fix for a later UI
   review pass.
 - The due-date format is inconsistent: "14 Sept 2026" uses four letters while other months use

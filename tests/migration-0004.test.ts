@@ -144,8 +144,8 @@ describe('migration 0004: parent links cannot be repointed', () => {
       if (error) throw new Error(`membership setup failed: ${error.message}`)
     }
     const customer = await makeCustomer(users.owner, cleanup, workshop)
-    vehicleA = await makeVehicle(users.owner, cleanup, workshop, customer, { make: 'Toyota' })
-    vehicleB = await makeVehicle(users.owner, cleanup, workshop, customer, { make: 'Honda' })
+    vehicleA = await makeVehicle(users.owner, cleanup, workshop, customer, { make: 'Orbit' })
+    vehicleB = await makeVehicle(users.owner, cleanup, workshop, customer, { make: 'Orbit', model: 'Hatch Two' })
     recordA = await makeServiceRecord(users.owner, cleanup, workshop, vehicleA)
     recordB = await makeServiceRecord(users.owner, cleanup, workshop, vehicleA)
     costA = await makeServiceCost(users.owner, cleanup, workshop, recordA)

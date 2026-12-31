@@ -197,7 +197,7 @@ describe('Property 27: audit completeness and non-leakage', () => {
       fc.asyncProperty(secretsArb, async (secrets) => {
         const ins = must(
           await owner.client.from('vehicles')
-            .insert({ workshop_id: workshop, customer_id: customer, make: 'Toyota', model: secrets[0], notes: secrets[1] })
+            .insert({ workshop_id: workshop, customer_id: customer, make: 'Orbit', model: secrets[0], notes: secrets[1] })
             .select('id').single(),
           'vehicle insert',
         )

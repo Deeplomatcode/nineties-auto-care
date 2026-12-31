@@ -77,7 +77,7 @@ interface Rel {
 
 const RELS: Rel[] = [
   { name: 'vehicles -> customers', table: 'vehicles', fk: 'vehicles_customer_fk', authInsert: true,
-    row: () => ({ customer_id: p.customer, make: 'Toyota', model: 'Corolla' }) },
+    row: () => ({ customer_id: p.customer, make: 'Orbit', model: 'Saloon One' }) },
   { name: 'consents -> customers', table: 'consents', fk: 'consents_customer_fk', authInsert: true,
     row: () => ({ customer_id: p.customer, channel: 'sms', purpose: 'marketing', status: 'given' }) },
   { name: 'odometer_readings -> vehicles', table: 'odometer_readings', fk: 'odometer_readings_vehicle_fk', authInsert: true,

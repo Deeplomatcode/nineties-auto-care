@@ -176,13 +176,13 @@ const enumColumns: EnumColumn[] = [
     name: 'vehicles.vehicle_use',
     allowed: ['private', 'ride_hailing', 'fleet', 'commercial'],
     insert: (vehicle_use) =>
-      viaSvc('vehicles', { workshop_id: ownerWorkshop, customer_id: customer, make: 'Toyota', vehicle_use }, (id) => cleanup.trackVehicle(id)),
+      viaSvc('vehicles', { workshop_id: ownerWorkshop, customer_id: customer, make: 'Orbit', vehicle_use }, (id) => cleanup.trackVehicle(id)),
   },
   {
     name: 'vehicles.km_per_day_source',
     allowed: ['own_history', 'workshop_average', 'default'],
     insert: (km_per_day_source) =>
-      viaSvc('vehicles', { workshop_id: ownerWorkshop, customer_id: customer, make: 'Toyota', km_per_day_source }, (id) => cleanup.trackVehicle(id)),
+      viaSvc('vehicles', { workshop_id: ownerWorkshop, customer_id: customer, make: 'Orbit', km_per_day_source }, (id) => cleanup.trackVehicle(id)),
   },
   {
     name: 'odometer_readings.source',

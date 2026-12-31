@@ -106,7 +106,7 @@ describe('Property 25: passport field exclusion', () => {
         const c = await makeCustomer(owner, cleanup, workshop, {
           full_name: g.name, phone_e164: g.phone, whatsapp_e164: g.phone, email: g.email, address: g.address, notes: g.notes,
         })
-        const v = await makeVehicle(owner, cleanup, workshop, c, { make: 'Honda', model: 'Accord', year: 2010, vin: g.vin, plate_normalised: 'KJA123AA', notes: g.notes })
+        const v = await makeVehicle(owner, cleanup, workshop, c, { make: 'Orbit', model: 'Hatch Two', year: 2010, vin: g.vin, plate_normalised: 'KJA123AA', notes: g.notes })
         for (let i = 0; i < g.services; i++) {
           const r = await makeServiceRecord(owner, cleanup, workshop, v, {
             status: 'completed', last_service_date: `2025-0${i + 1}-10`, service_type: `type ${i}`, technician: g.technician, notes: g.notes,

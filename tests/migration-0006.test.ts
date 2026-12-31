@@ -95,7 +95,7 @@ describe('migration 0006: passport fixed scenario', () => {
       full_name: 'Zzfictional Customer', phone_e164: '+2348000000001', email: 'zz@example.com', address: '1 Nowhere Street',
     })
     const vehicle = await makeVehicle(owner, cleanup, workshop, customer, {
-      make: 'Toyota', model: 'Camry', year: 2012, plate_normalised: 'ABC123XY', vin: 'ZZVINSECRET0000001',
+      make: 'Orbit', model: 'Saloon One', year: 2012, plate_normalised: 'ABC123XY', vin: 'ZZVINSECRET0000001',
     })
     const record = await makeServiceRecord(owner, cleanup, workshop, vehicle, {
       status: 'completed', last_service_date: '2025-03-14', service_type: 'brake service',
@@ -118,7 +118,7 @@ describe('migration 0006: passport fixed scenario', () => {
     assert.equal(lagos.length, 1)
     assert.deepEqual(res.data, [
       {
-        workshop_name: 'Fictional Motors Lagos', workshop_whatsapp: null, make: 'Toyota', model: 'Camry', year: 2012,
+        workshop_name: 'Fictional Motors Lagos', workshop_whatsapp: null, make: 'Orbit', model: 'Saloon One', year: 2012,
         fuel_type: null, body_type: null,
         masked_plate: '*****3XY',
         last_updated: lagos[0].d,

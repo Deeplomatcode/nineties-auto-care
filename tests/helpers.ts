@@ -208,7 +208,7 @@ export async function makeVehicle(
 ) {
   const { data, error } = await user.client
     .from('vehicles')
-    .insert({ workshop_id: workshopId, customer_id: customerId, make: 'Toyota', model: 'Corolla', ...extra })
+    .insert({ workshop_id: workshopId, customer_id: customerId, make: 'Orbit', model: 'Saloon One', ...extra })
     .select('id')
     .single()
   if (error) throw new Error(`vehicle insert failed: ${error.message}`)

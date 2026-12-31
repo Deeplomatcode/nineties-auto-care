@@ -214,7 +214,7 @@ function insertPayload(table: Table, w: Ws, callerId: string): Record<string, un
     case 'customers': return { ...base, id: randomUUID(), full_name: 'ZZ-TEST Extra Customer' }
     case 'consents':
       return { ...base, customer_id: w.customer, channel: 'sms', purpose: 'marketing', status: 'given', captured_by: callerId }
-    case 'vehicles': return { ...base, id: randomUUID(), customer_id: w.customer, make: 'Toyota', model: 'Camry' }
+    case 'vehicles': return { ...base, id: randomUUID(), customer_id: w.customer, make: 'Orbit', model: 'Saloon One' }
     case 'odometer_readings':
       return { ...base, id: randomUUID(), vehicle_id: w.vehicle, reading_km: 2000, source: 'staff', confirmed_by: callerId }
     case 'service_records': return { ...base, id: randomUUID(), vehicle_id: w.vehicle, service_type: 'ZZ-TEST' }
