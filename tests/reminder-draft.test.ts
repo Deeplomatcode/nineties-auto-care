@@ -198,7 +198,7 @@ test('compose: a failing cap check uses the template and makes no model call', a
 })
 test('compose: a model that is not an EU Nova profile is refused before the cap is claimed', async () => {
   let claims = 0
-  for (const modelId of ['global.amazon.nova-lite-v1:0', 'us.amazon.nova-lite-v1:0', 'anthropic.other', '']) {
+  for (const modelId of ['global.amazon.nova-lite-v1:0', 'us.amazon.nova-lite-v1:0', 'other.vendor-model-v1', '']) {
     const r = await composeReminderDraft(REQ, VALUES, { model: stub(GOOD_EN), modelId, claimCall: async () => { claims++; return true } })
     assert.equal(r.source, 'template')
     assert.equal(r.fallbackReason, 'model_profile')
