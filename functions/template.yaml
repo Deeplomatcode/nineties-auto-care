@@ -39,6 +39,7 @@ Resources:
         Daily:
           Type: ScheduleV2
           Properties:
+            Name: !Sub 'DailyReminderJobDaily-${ResetTargetEnv}'
             ScheduleExpression: 'cron(0 2 * * ? *)'
             ScheduleExpressionTimezone: Africa/Lagos
 
