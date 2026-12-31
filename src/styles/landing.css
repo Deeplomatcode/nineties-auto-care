@@ -3,7 +3,29 @@
 .landing-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); align-items: center; }
 .landing-hero__text { min-width: 0; }
 .landing-title { font-size: var(--text-display); line-height: 1.1; margin: 0 0 var(--space-3); overflow-wrap: break-word; }
-.landing-problem { margin: 0 0 var(--space-6); font-size: 1.125rem; color: var(--color-muted); }
+.landing-problem { margin: 0 0 var(--space-3); font-size: 1.125rem; color: var(--color-muted); }
+.landing-safety { margin: 0 0 var(--space-6); font-size: 1.125rem; color: var(--color-ink); }
+/* Two small static previews under the buttons (sample passport card, sample reminder message).
+ * They reuse the passport components; the passport's stamp motion is switched off here so the
+ * hero tilt stays the only motion on this page. */
+.landing-previews { margin-top: var(--space-6); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+.landing-preview { margin: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.landing-preview__caption { font-weight: 600; font-size: var(--text-small); color: var(--color-muted); overflow-wrap: anywhere; }
+.landing-preview__body { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.landing-preview .passport-stamp { animation: none; }
+.landing-preview .passport-hero__number, .landing-preview .passport-state { font-size: var(--text-h2); }
+.landing-chat { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.landing-chat__bubble {
+  margin: 0; padding: var(--space-3) var(--space-4); max-width: 100%;
+  background: var(--color-surface-alt); color: var(--color-ink);
+  border: var(--border-hairline); border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--space-1);
+  font-size: var(--text-small); overflow-wrap: anywhere;
+}
+.landing-chat__send {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--space-4);
+  background: var(--color-brand); color: var(--color-on-brand); border: 2px solid var(--color-brand); border-radius: var(--radius-md);
+  font-weight: 600; font-size: var(--text-body);
+}
 .landing-h2 { font-family: var(--font-display); font-weight: 700; font-size: var(--text-h2); margin: 0 0 var(--space-4); }
 
 /* Buttons: flat fill, border only */

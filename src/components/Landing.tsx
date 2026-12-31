@@ -2,8 +2,12 @@ import { useState, type ReactNode } from 'react'
 import { getBackend } from '../backend'
 import { DEMO_PASSPORT_TOKEN, tryTheLiveDemo } from '../demo'
 
-import { HEADLINE, PROBLEM_LINE, STEPS } from '../lib/landingCopy'
-export { HEADLINE, PROBLEM_LINE, STEPS }
+import { HEADLINE, PROBLEM_LINE, SAFETY_LINE, STEPS } from '../lib/landingCopy'
+import { buildReminderMessage } from '../lib/whatsappMessage'
+import { formatPassportDate, formatServiceMileage, type HistoryEntry, type PassportView } from '../lib/passportModel'
+import Hero from './passport/Hero'
+import HistoryList from './passport/HistoryList'
+export { HEADLINE, PROBLEM_LINE, SAFETY_LINE, STEPS }
 export const REPO_URL = 'https://github.com/Deeplomatcode/nineties-auto-care'
 export const FOOTER_LINE = 'Made for Lagos workshops. Designed for any workshop.'
 export const AWS_LINE = 'Built on AWS Amplify, with Amazon Bedrock for AI reply sorting.'
@@ -18,6 +22,40 @@ export const HERO_ROWS: { rank: string; status: Status; label: string; who: stri
   { rank: 'P4', status: 'booked', label: 'Booked', who: 'Red hatchback · DEM 427 DD', reason: 'Booked Thursday' },
 ]
 
+// Fictional, static data for the two small previews under the buttons. Nothing is loaded from the
+// network, and the dates are fixed so the sample never changes with the clock.
+export const PREVIEW_WORKSHOP = 'Demo Workshop'
+const PREVIEW_DUE_DATE = '2027-01-15'
+export const PREVIEW_HERO: PassportView['hero'] = {
+  kind: 'next_service',
+  dateText: formatPassportDate(PREVIEW_DUE_DATE),
+  mileageText: null,
+  progress: { elapsedDays: 150, pct: 83, fill: 83, overdue: false, overdueDays: 0, label: '83% of interval' },
+  state: 'due_soon',
+  stateWord: 'Due soon',
+}
+export const PREVIEW_HISTORY: HistoryEntry[] = [
+  {
+    reference: 'A1B2C3D4',
+    title: 'Oil and filter change',
+    dateText: formatPassportDate('2026-07-15'),
+    mileageText: formatServiceMileage(45200),
+    correctedOnText: null,
+  },
+]
+// Built with the same function the Pit Wall uses for the real message. "there" stands in for the
+// customer's first name, so no name appears on this page.
+export const PREVIEW_MESSAGE = buildReminderMessage({
+  customerName: 'there',
+  workshopName: PREVIEW_WORKSHOP,
+  vehicleLabel: 'black SUV',
+  plate: 'DEM 318 CC',
+  serviceType: 'Oil and filter change',
+  trigger: 'date',
+  dueDate: PREVIEW_DUE_DATE,
+  dueMileage: null,
+  overdue: false,
+})
 export const COMPARISON: { without: string; with: string }[] = [
   { without: 'Reminders depend on memory', with: 'Your staff get a list of who to remind, by date or mileage' },
   { without: 'Customer details sit in a notebook or WhatsApp chats', with: 'Every customer and vehicle is in one place' },
@@ -82,6 +120,27 @@ function HeroCard() {
   )
 }
 
+function Previews() {
+  return (
+    <div className="landing-previews">
+      <figure className="landing-preview" aria-labelledby="landing-preview-passport">
+        <figcaption id="landing-preview-passport" className="landing-preview__caption">What the customer sees: a sample service passport</figcaption>
+        <div className="landing-preview__body">
+          <Hero hero={PREVIEW_HERO} />
+          <HistoryList entries={PREVIEW_HISTORY} workshopName={PREVIEW_WORKSHOP} reportHref={() => null} />
+        </div>
+      </figure>
+      <figure className="landing-preview" aria-labelledby="landing-preview-message">
+        <figcaption id="landing-preview-message" className="landing-preview__caption">What your staff send: a sample reminder</figcaption>
+        <div className="landing-chat">
+          <p className="landing-chat__bubble">{PREVIEW_MESSAGE}</p>
+          {/* Looks like the Pit Wall's send button but is a sample only, so it is not a control. */}
+          <span className="landing-chat__send" aria-hidden="true">Send on WhatsApp</span>
+        </div>
+      </figure>
+    </div>
+  )
+}
 export default function Landing() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -106,6 +165,7 @@ export default function Landing() {
         <div className="landing-hero__text">
           <h1 id="landing-title" className="landing-title">{HEADLINE}</h1>
           <p className="landing-problem">{PROBLEM_LINE}</p>
+          <p className="landing-safety">{SAFETY_LINE}</p>
           <div className="landing-actions">
             <button type="button" className="landing-btn landing-btn--primary" onClick={onTryTheLiveDemo} disabled={busy}>
               {busy ? 'Starting the demo…' : 'Try the live demo'}
@@ -113,6 +173,7 @@ export default function Landing() {
             <a className="landing-btn landing-btn--outline" href={`#/passport/${DEMO_PASSPORT_TOKEN}`}>Scan a sample passport</a>
           </div>
           {error && <p className="auth-error" role="alert">{error}</p>}
+          <Previews />
         </div>
         <HeroCard />
       </section>

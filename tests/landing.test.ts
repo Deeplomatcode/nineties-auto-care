@@ -42,7 +42,9 @@ test('six-step strip has exactly 6 items', () => {
   assert.match(html, /Your staff send a reminder/)
   assert.match(html, /The reply is sorted: book, another day, not happy, stop, something else\./)
   assert.doesNotMatch(html, /Reminders go out automatically/)
-  assert.match(html, /Remind[\s\S]*Reply[\s\S]*AI understands[\s\S]*Action[\s\S]*Customer returns \(or not\)[\s\S]*System learns/)
+  assert.match(html, /Remind[\s\S]*Reply[\s\S]*AI understands[\s\S]*Action[\s\S]*Customer returns \(or not\)[\s\S]*Sharper dates/)
+  assert.match(html, /Each new mileage reading sharpens the next due date\./)
+  assert.doesNotMatch(html, /System learns|Future reminders and mileage estimates get more accurate/)
 })
 
 test('before/after table has two labelled columns', () => {
@@ -76,6 +78,51 @@ test('both buttons exist and the passport target resolves inside the app', () =>
   assert.equal(resolveRoute('#/'), 'landing')
 })
 
+test('safety line sits between the problem line and the buttons; the demo button comes first', () => {
+  assert.match(html, /Regular servicing keeps cars safer on the road, and workshops keep the customers they already have\./)
+  const iProblem = html.indexOf('landing-problem')
+  const iSafety = html.indexOf('landing-safety')
+  const iPrimary = html.indexOf('landing-btn--primary')
+  const iOutline = html.indexOf('landing-btn--outline')
+  assert.ok(iProblem < iSafety && iSafety < iPrimary && iPrimary < iOutline)
+})
+test('two static previews sit directly under the buttons, before the sample reminders card', () => {
+  assert.ok(html.indexOf('landing-btn--outline') < html.indexOf('landing-previews'))
+  assert.ok(html.indexOf('landing-previews') < html.indexOf('landing-hero-card'))
+  assert.equal(count(/<figure class="landing-preview"/g), 2)
+})
+test('passport preview: due date, Service history and one locked record recorded by Demo Workshop', () => {
+  const p = html.match(/<figure class="landing-preview" aria-labelledby="landing-preview-passport">[\s\S]*?<\/figure>/)![0]
+  assert.match(p, /Next service due/)
+  assert.match(p, /15 Jan 2027/)
+  assert.match(p, /<h2[^>]*>Service history<\/h2>/)
+  assert.match(p, /Completed records are locked\./)
+  assert.equal((p.match(/<li class="passport-entry"/g) ?? []).length, 1)
+  assert.match(p, /Recorded by Demo Workshop/)
+  assert.doesNotMatch(p, /<(a|button|input|img)\b/)
+})
+test('reminder preview: a plain chat bubble and a button-styled label that is not a control', () => {
+  const m = html.match(/<figure class="landing-preview" aria-labelledby="landing-preview-message">[\s\S]*?<\/figure>/)![0]
+  assert.match(m, /<p class="landing-chat__bubble">Hello there, this is Demo Workshop\. Your black SUV \(DEM 318 CC\) is due for its oil and filter change on 15 Jan 2027\./)
+  assert.match(m, /<span class="landing-chat__send" aria-hidden="true">Send on WhatsApp<\/span>/)
+  assert.doesNotMatch(m, /<(a|button|input|img|svg)\b/)
+})
+test('previews carry no logo, price, person name, phone number or the word verified', () => {
+  const previews = html.match(/<div class="landing-previews">[\s\S]*?<\/figure><\/div>/)![0]
+  assert.doesNotMatch(previews, /verified|₦|NGN|\bN\d|\$|\+\d|<img|<svg[^>]*class="[^"]*logo/i)
+  assert.doesNotMatch(previews, /Toyota|Honda|Lexus|Kia|Corolla|Accord/)
+})
+test('previews are static: the landing sources make no network call', () => {
+  const src = readFileSync(new URL('../src/components/Landing.tsx', import.meta.url), 'utf8')
+  const body = src.slice(src.indexOf('function Previews'), src.indexOf('export default function Landing'))
+  assert.doesNotMatch(body, /fetch\(|getBackend|useEffect|XMLHttpRequest/)
+})
+test('preview CSS adds no motion, gradient or fixed pixel width, and switches the stamp press-in off', () => {
+  assert.match(css, /\.landing-preview \.passport-stamp \{ animation: none; \}/)
+  const block = css.slice(css.indexOf('.landing-previews'), css.indexOf('/* Buttons'))
+  assert.doesNotMatch(block, /\b[1-9]\d{2,}px/)
+  assert.doesNotMatch(block, /width:\s*\d+px/)
+})
 test('tilt CSS matches design-system §10 and is switched off under reduced motion', () => {
   assert.match(css, /\.landing-hero-card__inner \{\s*transition: transform var\(--motion-enter\) var\(--ease-race\);\s*transform: rotateY\(-6deg\) rotate\(-1deg\);/)
   assert.match(css, /:focus-within \.landing-hero-card__inner \{\s*transform: rotateY\(0deg\) rotate\(0deg\);/)
