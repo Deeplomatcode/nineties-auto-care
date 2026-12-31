@@ -15,6 +15,7 @@ import PassportPanel, { useOnline, type PassportInfo } from './PassportPanel'
 import { toLocalPhoneFormat } from '../lib/display'
 import { maskPlate } from '../lib/passportLinks'
 import CorrectRecordSheet from './CorrectRecordSheet'
+import CustomerLoadError, { CUSTOMER_LOAD_FAILED } from './CustomerLoadError'
 import { canCorrectRecords, CORRECTED_ANNOUNCEMENT, listCorrections, type CorrectionRow } from '../lib/correction'
 
 export interface CustomerDetailScreenProps {
@@ -45,6 +46,16 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
 
   async function load(quiet = false) {
     if (!quiet) setLoading(true)
+    try {
+      await loadAll()
+    } catch {
+      // A thrown network error must not leave the page on "Loading…" for ever.
+      setCustomer(null)
+      setError(CUSTOMER_LOAD_FAILED)
+      setLoading(false)
+    }
+  }
+  async function loadAll() {
     const [c, v, k] = await Promise.all([
       getCustomer(getBackend(), customerId),
       listVehiclesForCustomer(getBackend(), customerId),
@@ -96,7 +107,8 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
     )
   }
 
-  if (loading || !customer) return <p role="status" aria-live="polite">Loading…</p>
+  if (loading) return <p role="status" aria-live="polite">Loading…</p>
+  if (!customer) return <CustomerLoadError message={error} onRetry={() => void load()} />
 
   if (view === 'edit-customer') {
     return (
@@ -193,7 +205,12 @@ export default function CustomerDetailScreen({ customerId }: CustomerDetailScree
       <p><a className="auth-link" href="#/customers">&larr; Back to customers</a></p>
       <h1 id="customer-detail-title">{customer.full_name}</h1>
       {success && <p className="auth-success" role="status">{success}</p>}
-      {error && <p className="auth-error" role="alert">{error}</p>}
+      {error && (
+        <>
+          <p className="auth-error" role="alert">{error}</p>
+          <button type="button" className="app-tap auth-button" onClick={() => void load()}>Try again</button>
+        </>
+      )}
       <p>{customer.phone_e164 ? toLocalPhoneFormat(customer.phone_e164, getSessionCountryCode()) : 'No phone on file'}</p>
       <button type="button" className="app-tap auth-button" onClick={() => setView('edit-customer')}>
         Edit customer

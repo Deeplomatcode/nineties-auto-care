@@ -13,6 +13,7 @@ import WorkshopHealthStrip from './WorkshopHealthStrip'
 import { ChevronIcon } from './icons'
 
 export const LOADING_TEXT = "Loading today's reminders\u2026"
+export const REFRESH_FAILED_TEXT = "We couldn't refresh the list. You are seeing the last list we loaded."
 export const NOTHING_DUE_TEXT = 'No cars need action today. New reminders are added every night.'
 export const GETTING_STARTED_LINE = "Reminders appear here the morning after a car's service is recorded."
 
@@ -32,6 +33,10 @@ export interface PitWallProps {
   offline: boolean
   demo: boolean
   onRetry?: () => void
+  /** True when a refresh behind a list that is already on screen failed (the list may be out of date). */
+  refreshFailed?: boolean
+  /** Reloads the list quietly, keeping the old list on screen while it runs. */
+  onRefresh?: () => void
   /** Polite announcements of status changes (Requirement 15.6). */
   announcement?: string
   /** The action wiring for each row (Checkpoint E): callbacks, the armed Mark lost, busy, messages. */
@@ -108,6 +113,12 @@ function ReadyQueue(props: PitWallProps & { state: Extract<PitWallState, { kind:
   )
   return (
     <>
+      {props.refreshFailed && !props.offline && (
+        <div className="pw-refresh-failed" role="status">
+          <p>{REFRESH_FAILED_TEXT}</p>
+          <button type="button" className="pw-action" onClick={props.onRefresh}>Refresh</button>
+        </div>
+      )}
       <RaceControlStrip counts={counts} total={state.rows.length} filter={filter} onFilter={props.onFilter} />
       <WorkshopHealthStrip returnRate={state.returnRate} accuracy={state.accuracy} agreement={state.agreement} demo={props.demo} />
       {state.rows.length === 0 ? (

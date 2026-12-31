@@ -109,6 +109,8 @@ function ServiceHistory({
   )
 }
 
+export const NO_VEHICLES_TEXT = "No vehicles yet. Add this customer's car, then record its service to start reminders."
+
 /** Vehicles belonging to one customer (shown on the customer detail screen). No delete control
  * anywhere (Requirement 6.1/6.4): only edit and record-a-service actions exist per vehicle. */
 export function VehiclesListView({
@@ -151,7 +153,7 @@ export function VehiclesListView({
           </li>
         ))}
       </ul>
-      {vehicles.length === 0 && <p>No vehicles yet.</p>}
+      {vehicles.length === 0 && <p>{NO_VEHICLES_TEXT}</p>}
       <button type="button" className="app-tap auth-button auth-button--primary" onClick={onAddNew}>
         Add a vehicle
       </button>

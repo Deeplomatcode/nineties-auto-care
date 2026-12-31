@@ -48,6 +48,7 @@ export default function PitWallScreen() {
   const [busyRow, setBusyRow] = useState<string | null>(null)
   const [rowMessages, setRowMessages] = useState<Record<string, string>>({})
   const [announcement, setAnnouncement] = useState('')
+  const [refreshFailed, setRefreshFailed] = useState(false)
   const hasList = useRef(false)
   hasList.current = state.kind === 'ready'
   const opener = useRef<HTMLElement | null>(null)
@@ -57,6 +58,7 @@ export default function PitWallScreen() {
     if (!quiet) setState({ kind: 'loading' })
     const res = await loadPitWall(getBackend(), workshop.id, role)
     if (res.kind === 'ok') {
+      setRefreshFailed(false)
       const now = new Date()
       setState({
         kind: 'ready',
@@ -67,7 +69,11 @@ export default function PitWallScreen() {
         agreement: aiAgreement(res.input.replies ?? []),
       })
     } else if (!quiet || !hasList.current) {
+      setRefreshFailed(false)
       setState({ kind: 'error', message: res.kind === 'error' ? res.message : LOAD_FAILED })
+    } else {
+      // A quiet refresh failed behind a list that is already on screen: keep the list, say it may be out of date.
+      setRefreshFailed(true)
     }
   }, [workshop?.id, role])
 
@@ -268,6 +274,8 @@ export default function PitWallScreen() {
       offline={offline}
       demo={isDemoSession()}
       onRetry={() => void load()}
+      refreshFailed={refreshFailed}
+      onRefresh={() => void load(true)}
       announcement={announcement}
       sheet={sheetNode}
       rowActions={(row) => ({
